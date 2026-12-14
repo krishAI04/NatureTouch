@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="352" height="352" viewBox="65 51 352 352">
+  <title>NatureCare leaf-in-hand symbol</title>
+  <desc>Three green leaves held by a stylized blue hand and protective curved stroke. No text or glow.</desc>
+  <defs>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1684C8"/>
+      <stop offset="1" stop-color="#07509A"/>
+    </linearGradient>
+    <linearGradient id="green" x1="0" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#8BCB20"/>
+      <stop offset="1" stop-color="#43A51F"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Outer protective sweep -->
+  <path fill="url(#blue)" d="
+    M255 55
+    C346 63 405 137 405 228
+    C405 313 347 378 267 395
+    C201 409 132 383 89 334
+    C119 365 161 381 205 379
+    C286 377 353 316 357 235
+    C361 155 319 91 255 75
+    C247 73 247 57 255 55 Z"/>
+
+  <!-- Cupped palm and fingers -->
+  <path fill="url(#blue)" d="
+    M77 307
+    C86 297 98 298 108 307
+    L145 340
+    C151 345 158 345 164 341
+    L119 301
+    C109 292 120 278 131 286
+    L180 326
+    C187 332 195 331 201 326
+    L159 290
+    C149 281 161 268 172 276
+    L220 313
+    C233 323 251 325 267 318
+    C281 312 297 318 301 332
+    C280 357 249 370 214 367
+    C158 363 108 339 77 307 Z"/>
+
+  <!-- Tall central leaf -->
+  <path fill="url(#green)" d="
+    M231 284
+    C198 238 191 161 251 77
+    C312 143 326 216 273 281
+    C260 298 243 302 231 284 Z"/>
+  <path d="M250 277 C263 223 260 164 251 100"
+        fill="none" stroke="#DDF0B9" stroke-width="5" stroke-linecap="round"/>
+
+  <!-- Left leaf -->
+  <path fill="#8BCB24" d="
+    M235 293
+    C165 299 101 264 99 194
+    C166 201 222 231 254 281
+    C252 290 245 294 235 293 Z"/>
+  <path d="M239 285 C197 249 154 220 113 204"
+        fill="none" stroke="#DDF0B9" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- Right leaf -->
+  <path fill="#258C2B" d="
+    M270 289
+    C279 226 322 187 382 183
+    C376 242 337 282 270 289 Z"/>
+  <path d="M280 282 C315 244 346 216 371 193"
+        fill="none" stroke="#B9DF8D" stroke-width="4" stroke-linecap="round"/>
+</svg>
