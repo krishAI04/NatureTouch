@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createPlot, brush, resizeGrid, tally, isFinished, nextKind, act, contactHref, plotNote } from './sculpt.ts';
+import { createPlot, brush, resizeGrid, tally, isFinished, nextKind, act, contactHref, plotNote, quests, nextTool } from './sculpt.ts';
 
 const at = (p: ReturnType<typeof createPlot>, x: number, y: number) => p.H[Math.round(y / p.cs) * p.cols + Math.round(x / p.cs)];
 
@@ -75,4 +75,19 @@ test('contactHref carries the plot into the contact form', () => {
   assert.equal(plotNote(new URLSearchParams(href.split('?')[1]).get('plot')), 'I sketched my plot on your site: 0 mounds · 1 pond · 1 tree.');
   assert.equal(plotNote(null), '');
   assert.equal(plotNote('x'.repeat(200)), '', 'ignores anything that is not a tally');
+});
+
+test('quests tick off in order and point at the next tool', () => {
+  const p = createPlot(400, 300);
+  assert.deepEqual(quests(p).map((q) => q.done), [false, false, false]);
+  assert.equal(nextTool(p), 'raise');
+  act(p, 'raise', 100, 100);
+  assert.deepEqual(quests(p).map((q) => q.done), [true, false, false]);
+  assert.equal(nextTool(p), 'dig');
+  act(p, 'dig', 300, 200); act(p, 'plant', 10, 10); act(p, 'plant', 20, 20);
+  assert.equal(quests(p)[2].label, 'Plant 3 trees · 2/3');
+  assert.equal(nextTool(p), 'plant');
+  act(p, 'plant', 30, 30);
+  assert.deepEqual(quests(p).map((q) => q.done), [true, true, true]);
+  assert.equal(nextTool(p), null);
 });

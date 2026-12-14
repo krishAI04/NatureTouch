@@ -78,22 +78,31 @@ function chain(segs: number[]): number[][] {
 
 export type ContourPath = { d: string; major: boolean };
 
-/** A seeded rolling landscape (a few soft hills and hollows) traced into SVG path data. */
-export function contourPaths(opts: { w: number; h: number; seed: number; levels: number; step?: number }): ContourPath[] {
-  const { w, h, seed, levels, step = 16 } = opts;
+/** A seeded rolling landscape over a w × h area: a few soft hills and hollows on a long swell.
+ *  Returns height at (x, y); t shifts the swell slowly for a living map. */
+export function terrain(w: number, h: number, seed: number) {
   const rnd = mulberry32(seed);
   const hills = Array.from({ length: 5 }, () => ({
     x: rnd() * w, y: rnd() * h, r: (0.18 + rnd() * 0.3) * Math.max(w, h), a: (rnd() - 0.35) * 2,
   }));
   const fx = 2 + rnd() * 3, fy = 2 + rnd() * 3, ph = rnd() * 6.28;
+  return (x: number, y: number, t = 0) => {
+    let v = Math.sin((x / w) * fx + ph + t) * 0.35 + Math.cos((y / h) * fy - ph - t * 0.8) * 0.3;
+    for (const k of hills) v += k.a * Math.exp(-((x - k.x) ** 2 + (y - k.y) ** 2) / (k.r * k.r));
+    return v;
+  };
+}
+
+/** A seeded rolling landscape (a few soft hills and hollows) traced into SVG path data. */
+export function contourPaths(opts: { w: number; h: number; seed: number; levels: number; step?: number }): ContourPath[] {
+  const { w, h, seed, levels, step = 16 } = opts;
+  const field = terrain(w, h, seed);
   const cols = Math.ceil(w / step) + 2, rows = Math.ceil(h / step) + 2;
   const H = new Float32Array(cols * rows);
   let lo = Infinity, hi = -Infinity;
   for (let j = 0; j < rows; j++) {
     for (let i = 0; i < cols; i++) {
-      const x = i * step, y = j * step;
-      let v = Math.sin((x / w) * fx + ph) * 0.35 + Math.cos((y / h) * fy - ph) * 0.3;
-      for (const k of hills) v += k.a * Math.exp(-((x - k.x) ** 2 + (y - k.y) ** 2) / (k.r * k.r));
+      const v = field(i * step, j * step);
       H[j * cols + i] = v;
       lo = Math.min(lo, v); hi = Math.max(hi, v);
     }

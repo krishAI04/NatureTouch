@@ -1,35 +1,222 @@
 ---
+// Selected gardens, on the dark ground so the photos glow. Desktop: the project names as a big list on the left,
+// a large photo stage on the right; the active project advances on its own (a thin lime bar fills in its row),
+// hover or focus a name to show it, the small photos below swap the view. Phones: a swipe rail of tall cards.
+// Photos: tools/make_featured.py (sharp native-size originals, graded vibrant).
+import { Image } from 'astro:assets';
 import { projects } from '../../content/site';
-import ProjectTile from '../project/ProjectTile.astro';
-// the three gardens from the approved mockup: one large, two tall
-const pick = ['khanuj-khanna', 'vinay-bajaj-farm-house', 'raipur-airport'];
-const items = pick.map((slug) => projects.find((p) => p.slug === slug)!);
+import Contour from '../Contour.astro';
+const shots = import.meta.glob<{ default: ImageMetadata }>('../../assets/featured/*.jpg', { eager: true });
+const photosFor = (slug: string) => Object.entries(shots)
+  .filter(([k]) => k.includes(`/featured/${slug}-`)).sort(([a], [b]) => a.localeCompare(b)).map(([, m]) => m.default);
+const alts: Record<string, string[]> = {
+  'khanuj-khanna': ['A timber pergola and deck beside a lawn with young palms', 'A circular lawn ringed by a stone path, planting and palms', 'A palm-lined path curving through flowering beds'],
+  'raipur-airport': ['A fountain playing on the lawns in front of the airport terminal', 'An hourglass pond with a planted rock island', 'Flowering trees beside the airport approach road'],
+  'jspl-naya-raipur': ['A roundabout garden with rings of red and green planting and palms', 'A palm-lined median curving along a campus road'],
+};
+const items = ['khanuj-khanna', 'raipur-airport', 'jspl-naya-raipur'].map((slug) => ({
+  p: projects.find((x) => x.slug === slug)!,
+  photos: photosFor(slug),
+  alts: alts[slug],
+}));
+const w = (img: ImageMetadata, list: number[]) => list.filter((x) => x <= img.width);
+const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 ---
-<section class="feat" aria-labelledby="feat-title">
-  <div class="wrap sec-head" data-reveal>
-    <div>
-      <p class="mono kicker">Selected gardens</p>
-      <h2 id="feat-title">Gardens we have built</h2>
+<section class="show on-dark" aria-labelledby="feat-title" data-show>
+  <Contour seed={44} tone="lime" opacity={0.06} />
+  <div class="wrap show__in">
+    <div class="sec-head" data-reveal>
+      <div>
+        <p class="mono kicker">Selected gardens</p>
+        <h2 id="feat-title">Gardens we have built</h2>
+      </div>
+      <a class="link show__all" href="/projects/">All {projects.length} case studies</a>
     </div>
-    <a class="link" href="/projects/">All {projects.length} case studies</a>
+
+    <!-- desktop: list + stage -->
+    <div class="show__desk">
+      <ol class="show__list">
+        {items.map(({ p }, i) => (
+          <li class:list={['show__row', { 'is-active': i === 0 }]} data-row={i}>
+            <a href={`/projects/${p.slug}/`} data-go={i}>
+              <span class="show__n mono">{String(i + 1).padStart(2, '0')}</span>
+              <span class="show__name">{p.name}</span>
+              <span class="show__meta mono">{p.type} · {p.area} · {p.place}</span>
+              <span class="show__view" aria-hidden="true">View the garden <span set:html={arrow} /></span>
+              <span class="show__bar" aria-hidden="true"><i></i></span>
+            </a>
+          </li>
+        ))}
+      </ol>
+      <div class="show__stage" aria-hidden="true">
+        {items.map(({ p, photos }, i) => (
+          <div class:list={['show__set', { 'is-active': i === 0 }]} data-set={i}>
+            {photos.map((img, k) => (
+              <Image src={img} alt="" widths={w(img, [640, 960, 1280, 1600, 1920])} sizes="(min-width: 1440px) 820px, 56vw" quality={80}
+                class:list={['show__img', { 'is-on': k === 0 }]} loading={i === 0 && k === 0 ? 'eager' : 'lazy'}
+                style={k === 0 ? `view-transition-name: p-${p.slug}; view-transition-class: proj` : undefined} />
+            ))}
+          </div>
+        ))}
+      </div>
+      <div class="show__thumbs">
+        {items.map(({ p, photos, alts }, i) => (
+          <div class:list={['show__strip', { 'is-active': i === 0 }]} data-strip={i} role="group" aria-label={`${p.name} photos`}>
+            {photos.map((img, k) => (
+              <button type="button" class:list={['show__thumb', { 'is-on': k === 0 }]} data-thumb={k} aria-label={alts[k]} aria-pressed={k === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
+                <Image src={img} alt="" width={160} height={108} fit="cover" quality={70} loading="lazy" />
+              </button>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <!-- phones: a swipe rail of tall cards -->
+    <ul class="show__rail" aria-label="Selected gardens">
+      {items.map(({ p, photos, alts }) => (
+        <li>
+          <a href={`/projects/${p.slug}/`} class="rail__card">
+            <Image src={photos[0]} alt={alts[0]} widths={w(photos[0], [480, 720, 960])} sizes="84vw" quality={78} class="rail__img" loading="lazy" />
+            <span class="rail__text">
+              <span class="show__name">{p.name}</span>
+              <span class="show__meta mono">{p.type} · {p.area}</span>
+            </span>
+            <span class="rail__go" aria-hidden="true" set:html={arrow} />
+          </a>
+        </li>
+      ))}
+    </ul>
   </div>
-  <ul class="wrap feat__grid">
-    {items.map((p, i) => (
-      <li data-reveal style={`--i:${i}`}>
-        <ProjectTile project={p} n={projects.indexOf(p) + 1} class={i === 0 ? 'feat__big' : ''}
-          sizes={i === 0 ? '(min-width: 900px) 42vw, 92vw' : '(min-width: 900px) 28vw, 92vw'} />
-      </li>
-    ))}
-  </ul>
 </section>
 
 <style>
-  .feat { padding-block: var(--section) 0; }
-  .feat__grid { list-style: none; margin-top: clamp(28px, 5vh, 48px); padding: 0; display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 14px; }
-  .feat__grid li { display: grid; }
-  .feat__grid :global(.feat__big) { aspect-ratio: auto; min-height: 100%; }
+  .show { position: relative; overflow: hidden; padding-block: var(--section); }
+  .show__in { position: relative; }
+  .sec-head h2 { color: var(--mint); }
+  .show__all { color: var(--lime); }
+
+  /* ---------- desktop ---------- */
+  .show__desk {
+    margin-top: clamp(32px, 6vh, 56px); display: grid; gap: 18px clamp(28px, 4vw, 64px);
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto auto;
+  }
+  .show__list { grid-row: 1 / span 2; list-style: none; margin: 0; padding: 0; align-self: center; border-top: 1px solid var(--line-dark); }
+  .show__row { border-bottom: 1px solid var(--line-dark); }
+  .show__row a { position: relative; display: grid; grid-template-columns: 3em 1fr; gap: 6px 0; padding: 26px 0 28px; text-decoration: none; color: var(--on-dark-muted); transition: color 0.4s var(--ease-out); }
+  .show__n { padding-top: 0.9em; color: inherit; }
+  .show__name { font: 400 clamp(1.9rem, 1.2rem + 1.9vw, 3.1rem)/1.02 var(--display); letter-spacing: -0.01em; }
+  .show__meta { grid-column: 2; font-size: 0.68rem; color: var(--on-dark-muted); }
+  .show__view { grid-column: 2; display: inline-flex; align-items: center; gap: 8px; margin-top: 6px; font-weight: 600; font-size: var(--step--1); color: var(--lime);
+    max-height: 0; opacity: 0; overflow: hidden; transition: max-height 0.5s var(--ease-out), opacity 0.4s var(--ease-out); }
+  .show__view :global(svg) { width: 16px; height: 16px; }
+  .show__row.is-active a { color: var(--mint); }
+  .show__row.is-active .show__n { color: var(--lime); }
+  .show__row.is-active .show__view { max-height: 2em; opacity: 1; }
+  /* the timer: a lime line that fills under the active name, then the next garden comes up */
+  .show__bar { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; overflow: hidden; }
+  .show__bar i { display: block; height: 100%; width: 100%; background: var(--lime); transform: scaleX(0); transform-origin: left; }
+  .show__row.is-active .show__bar i { animation: fill 6.5s linear forwards; }
+  .show.is-paused .show__row.is-active .show__bar i, .show:not(.is-seen) .show__row.is-active .show__bar i { animation-play-state: paused; }
+  @keyframes fill { to { transform: scaleX(1); } }
+
+  .show__stage { position: relative; aspect-ratio: 4 / 3; border-radius: 6px; overflow: hidden; background: var(--jungle-2); box-shadow: 0 40px 80px -40px rgb(0 0 0 / 0.7); }
+  .show__set { position: absolute; inset: 0; clip-path: inset(100% 0 0 0); transition: clip-path 0.9s var(--ease-in-out); }
+  .show__set.is-active { clip-path: inset(0 0 0 0); z-index: 1; }
+  .show__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.06); transition: opacity 0.7s var(--ease-out), transform 7s cubic-bezier(0.2, 0.6, 0.2, 1); }
+  .show__img.is-on { opacity: 1; }
+  .show__set.is-active .show__img.is-on { transform: scale(1); }
+
+  .show__thumbs { position: relative; min-height: 76px; }
+  .show__strip { position: absolute; inset: 0 auto auto 0; display: flex; gap: 10px; opacity: 0; visibility: hidden; transition: opacity 0.4s var(--ease-out), visibility 0s 0.4s; }
+  .show__strip.is-active { opacity: 1; visibility: visible; transition: opacity 0.4s var(--ease-out) 0.3s, visibility 0s; }
+  .show__thumb { padding: 0; border: 0; border-radius: 4px; overflow: hidden; cursor: pointer; width: 112px; aspect-ratio: 3 / 2; background: var(--jungle-2); opacity: 0.55; box-shadow: 0 0 0 2px transparent; transition: opacity 0.3s var(--ease-out), box-shadow 0.3s var(--ease-out); }
+  .show__thumb :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .show__thumb.is-on { opacity: 1; box-shadow: 0 0 0 2px var(--lime); }
+  .show__thumb:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
+  @media (hover: hover) and (pointer: fine) {
+    .show__row a:hover { color: var(--mint); }
+    .show__thumb:hover { opacity: 1; }
+  }
+
+  /* ---------- phones and small tablets: the rail ---------- */
+  .show__rail { display: none; }
   @media (max-width: 899px) {
-    .feat__grid { grid-template-columns: 1fr; }
-    .feat__grid :global(.feat__big) { aspect-ratio: 4 / 5; }
+    .show__desk { display: none; }
+    .show__rail {
+      display: flex; gap: 14px; list-style: none; margin: 28px calc(-1 * var(--gutter)) 0; padding: 0 var(--gutter) 6px;
+      overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); scrollbar-width: none; overscroll-behavior-x: contain;
+    }
+    .show__rail::-webkit-scrollbar { display: none; }
+    .show__rail li { flex: 0 0 84%; scroll-snap-align: start; }
+    .rail__card { position: relative; display: block; aspect-ratio: 3 / 4; border-radius: 6px; overflow: hidden; text-decoration: none; color: #fff; background: var(--jungle-2); }
+    .rail__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .rail__card::after { content: ''; position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, rgb(10 20 14 / 0.85)); }
+    .rail__text { position: absolute; z-index: 1; left: 18px; right: 70px; bottom: 18px; display: grid; gap: 8px; }
+    .rail__text .show__name { font-size: 1.8rem; }
+    .rail__text .show__meta { grid-column: auto; color: var(--fern); }
+    .rail__go { position: absolute; z-index: 1; right: 16px; bottom: 18px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--lime); color: var(--jungle); }
+    .rail__go :global(svg) { width: 18px; height: 18px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .show__set, .show__img, .show__view, .show__strip, .show__thumb, .show__row a { transition: none; }
+    .show__row.is-active .show__bar i { animation: none; transform: scaleX(1); }
   }
 </style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-show]');
+  if (root) {
+    const rows = [...root.querySelectorAll<HTMLElement>('[data-row]')];
+    const sets = [...root.querySelectorAll<HTMLElement>('[data-set]')];
+    const strips = [...root.querySelectorAll<HTMLElement>('[data-strip]')];
+    let active = 0;
+
+    const show = async (i: number) => {
+      if (i === active) return;
+      active = i;
+      // never reveal a photo that hasn't arrived: wait for it to decode first
+      const img = sets[i].querySelector<HTMLImageElement>('.show__img.is-on');
+      if (img && !img.complete) { img.loading = 'eager'; await img.decode().catch(() => {}); if (active !== i) return; }
+      rows.forEach((r, k) => r.classList.toggle('is-active', k === i));
+      sets.forEach((s, k) => s.classList.toggle('is-active', k === i));
+      strips.forEach((s, k) => {
+        s.classList.toggle('is-active', k === i);
+        s.querySelectorAll('button').forEach((b) => (b.tabIndex = k === i ? 0 : -1));
+      });
+      // restart the timer line on the new row
+      const bar = rows[i].querySelector<HTMLElement>('.show__bar i');
+      if (bar) { bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = ''; }
+    };
+
+    // the timer line ending moves to the next garden
+    rows.forEach((r) => r.querySelector('.show__bar i')?.addEventListener('animationend', () => show((active + 1) % rows.length)));
+    // pointing at or focusing a name shows it
+    root.querySelectorAll<HTMLElement>('[data-go]').forEach((a) => {
+      const i = Number(a.dataset.go);
+      a.addEventListener('pointerenter', () => show(i));
+      a.addEventListener('focus', () => show(i));
+    });
+    // small photos swap the view within a garden
+    strips.forEach((s, i) => s.querySelectorAll<HTMLButtonElement>('[data-thumb]').forEach((b) => b.addEventListener('click', () => {
+      const k = Number(b.dataset.thumb);
+      s.querySelectorAll('button').forEach((x, n) => { x.classList.toggle('is-on', n === k); x.setAttribute('aria-pressed', String(n === k)); });
+      sets[i].querySelectorAll('.show__img').forEach((img, n) => img.classList.toggle('is-on', n === k));
+    })));
+    // pause while someone is reading or choosing, and while the section is off screen
+    const desk = root.querySelector<HTMLElement>('.show__desk')!;
+    desk.addEventListener('pointerenter', () => root.classList.add('is-paused'));
+    desk.addEventListener('pointerleave', () => root.classList.remove('is-paused'));
+    desk.addEventListener('focusin', () => root.classList.add('is-paused'));
+    desk.addEventListener('focusout', () => root.classList.remove('is-paused'));
+    new IntersectionObserver(([e]) => root.classList.toggle('is-seen', e.isIntersecting), { threshold: 0.35 }).observe(desk);
+    // once the section is close, fetch every stage photo so switching is instant
+    const near = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      root.querySelectorAll<HTMLImageElement>('.show__img').forEach((img) => (img.loading = 'eager'));
+      near.disconnect();
+    }, { rootMargin: '600px 0px' });
+    near.observe(desk);
+  }
+</script>

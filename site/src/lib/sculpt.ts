@@ -51,15 +51,15 @@ const KINDS: TreeKind[] = ['canopy', 'canopy', 'palm', 'flower', 'shrub', 'canop
 export const nextKind = (n: number): TreeKind => KINDS[n % KINDS.length];
 
 /** One deliberate action (a tap, a click, Enter on the board): starts a mound, a pond, or plants a tree. */
-export function act(p: Plot, tool: Tool, x: number, y: number): void {
+export function act(p: Plot, tool: Tool, x: number, y: number, R = 70): void {
   if (tool === 'plant') {
     p.trees.push({ x, y, kind: nextKind(p.trees.length), s: 0, rot: ((p.trees.length * 137.5) % 360) * (Math.PI / 180) });
   } else if (tool === 'raise') {
     p.mounds++;
-    brush(p, x, y, 0.5);
+    brush(p, x, y, 0.5, R);
   } else {
     p.ponds++;
-    brush(p, x, y, -0.9);
+    brush(p, x, y, -0.9, R);
   }
 }
 
@@ -77,3 +77,18 @@ export function plotNote(plot: string | null): string {
   if (!plot || !/^\d{1,3} mounds? · \d{1,3} ponds? · \d{1,4} trees?$/.test(plot)) return '';
   return `I sketched my plot on your site: ${plot}.`;
 }
+
+export type Quest = { id: 'mound' | 'pond' | 'trees'; tool: Tool; label: string; done: boolean };
+
+/** The three steps the game asks for, in order: a little brief that guides first-time players. */
+export function quests(p: Plot): Quest[] {
+  const t = Math.min(3, p.trees.length);
+  return [
+    { id: 'mound', tool: 'raise', label: 'Raise a mound', done: p.mounds > 0 },
+    { id: 'pond', tool: 'dig', label: 'Dig a pond', done: p.ponds > 0 },
+    { id: 'trees', tool: 'plant', label: t > 0 && t < 3 ? `Plant 3 trees · ${t}/3` : 'Plant 3 trees', done: t >= 3 },
+  ];
+}
+
+/** The tool for the first step not yet done, or null when the brief is complete. */
+export const nextTool = (p: Plot): Tool | null => quests(p).find((q) => !q.done)?.tool ?? null;

@@ -1,5 +1,5 @@
 ---
-import Contour from '../Contour.astro';
+import LiveContour from '../LiveContour.astro';
 // DEMO figures, as in the approved mockup
 const stats = [
   { n: '18', label: 'Gardens built' },
@@ -9,7 +9,7 @@ const stats = [
 ];
 ---
 <section class="intro on-dark" aria-labelledby="intro-title">
-  <Contour seed={12} tone="lime" opacity={0.09} />
+  <LiveContour seed={12} opacity={0.1} />
   <div class="wrap intro__grid">
     <div data-reveal>
       <p class="mono kicker">Who we are</p>

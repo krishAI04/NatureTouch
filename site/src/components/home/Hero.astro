@@ -4,13 +4,13 @@ import wide from '../../assets/hero/palm-walk.jpg';
 import tall from '../../assets/hero/palm-walk-m.jpg';
 // The palm walk at the Khanuj Khanna residence, graded vibrant in the file itself (tools/make_hero.py).
 // Nothing is drawn over the photo: only a light shade at the very top (menu) and the bottom (headline).
-const phone = await getImage({ src: tall, widths: [600, 900, 1200], format: 'webp', quality: 68 });
+const phone = await getImage({ src: tall, widths: [640, 960, 1024], format: 'webp', quality: 84 });
 ---
 <section class="hero" data-dark-hero aria-labelledby="hero-title">
   <picture>
     <source media="(max-width: 767px)" srcset={phone.srcSet.attribute} sizes="100vw" type="image/webp" />
     <Image src={wide} alt="A palm-lined stone walk between flowering beds at the Khanuj Khanna residence, Raipur, a garden by Nature Touch"
-      widths={[960, 1280, 1920, 2560]} sizes="100vw" loading="eager" fetchpriority="high" quality={70} class="hero__img" />
+      widths={[1280, 1920, 2560]} sizes="100vw" loading="eager" fetchpriority="high" quality={84} class="hero__img" />
   </picture>
   <div class="hero__copy wrap">
     <p class="mono hero__kicker">Landscape design &amp; build · Raipur</p>
@@ -31,18 +31,18 @@ const phone = await getImage({ src: tall, widths: [600, 900, 1200], format: 'web
   h1 i { color: var(--fern); }
 
   @media (max-width: 767px) {
-    /* the walk fills the tall screen: the photo is set a little taller than the screen and anchored at its foot, so less white sky */
-    .hero__img { top: auto; bottom: 0; height: 124%; object-position: 50% 100%; transform-origin: 50% 100%; }
+    /* shown at its real pixels (never stretched past them), anchored at its foot so the walk leads the eye */
+    .hero__img { object-position: 50% 100%; transform-origin: 50% 100%; }
     .hero__copy { bottom: calc(56px + 32px); }
     .hero::after { background: linear-gradient(180deg, rgb(10 20 14 / 0.5), transparent 16%, transparent 46%, rgb(10 20 14 / 0.75)); }
   }
 
   /* one slow zoom-out as the page opens, and the words rise once the photo is there */
   @media (prefers-reduced-motion: no-preference) {
-    .hero__img { animation: drift 16s cubic-bezier(0.2, 0.6, 0.2, 1) both; }
+    .hero__img { animation: drift 16s cubic-bezier(0.2, 0.6, 0.2, 1) backwards; }
     .hero__copy > * { animation: rise 1s var(--ease-out) both; animation-delay: calc(0.25s + var(--n, 0) * 110ms); }
     h1 { --n: 1; }
   }
-  @keyframes drift { from { transform: scale(1.1); } to { transform: scale(1); } }
+  @keyframes drift { from { transform: scale(1.1); } to { transform: none; } }
   @keyframes rise { from { transform: translateY(22px); opacity: 0; } }
 </style>

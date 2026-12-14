@@ -1,87 +1,149 @@
 ---
 // Sculpt your plot: raise mounds, dig ponds and plant trees on a live contour map, then talk to us about the real one.
 // The model lives in lib/sculpt.ts (tested); this file draws it and wires pointer, touch and keyboard.
+// Before anyone touches it, the board plays a short demo of itself so it reads as a game to play.
 import Contour from '../Contour.astro';
+const icon = {
+  raise: '<path d="M3 18c3-1 4-8 9-8s6 7 9 8" /><path d="M7 18c1.5-.6 2.5-4 5-4s3.5 3.4 5 4" />',
+  dig: '<path d="M12 3.5c3 3.6 5.5 6.7 5.5 9.7a5.5 5.5 0 0 1-11 0c0-3 2.5-6.1 5.5-9.7Z" />',
+  plant: '<circle cx="12" cy="10" r="6.5" /><path d="M12 16.5V21M9 21h6" />',
+  reset: '<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3" /><path d="M4 4v4.5h4.5" />',
+};
+const tools = [
+  { id: 'raise', label: 'Raise', key: '1' },
+  { id: 'dig', label: 'Dig a pond', key: '2' },
+  { id: 'plant', label: 'Plant', key: '3' },
+] as const;
 ---
-<section class="play" aria-labelledby="play-title">
-  <Contour seed={31} tone="leaf" opacity={0.14} />
+<section class="play on-dark" aria-labelledby="play-title">
+  <Contour seed={31} tone="lime" opacity={0.08} />
   <div class="wrap play__in">
     <div class="play__head" data-reveal>
       <div>
-        <p class="mono kicker">Try it · sculpt your plot</p>
-        <h2 id="play-title">Shape your own garden.</h2>
+        <p class="mono kicker">Play · 60 seconds</p>
+        <h2 id="play-title">Sculpt your plot.</h2>
       </div>
-      <p>Press and hold to raise a mound or dig a pond, then tap to plant trees. This is how our architects think about every site.</p>
+      <p>Raise the ground, dig a pond, plant a few trees. This is how our architects start every site, now it's your turn.</p>
     </div>
 
-    <div class="board" data-board>
-      <canvas class="board__canvas" tabindex="0" role="application" aria-roledescription="garden plot"
-        aria-label="Garden plot. Arrow keys move the marker, Enter or Space uses the chosen tool." aria-describedby="play-tally" data-canvas></canvas>
-      <div class="board__tools" role="toolbar" aria-label="Tools">
-        <button type="button" aria-pressed="true" data-tool="raise">Raise</button>
-        <button type="button" aria-pressed="false" data-tool="dig">Dig a pond</button>
-        <button type="button" aria-pressed="false" data-tool="plant">Plant</button>
-        <button type="button" data-reset>Reset</button>
+    <div class="game" data-board>
+      <div class="game__bar">
+        <div class="game__tools" role="toolbar" aria-label="Tools">
+          {tools.map((t, i) => (
+            <button type="button" class="tool" aria-pressed={i === 0 ? 'true' : 'false'} data-tool={t.id}>
+              <svg viewBox="0 0 24 24" aria-hidden="true" set:html={icon[t.id]} />
+              <span>{t.label}</span>
+              <kbd aria-hidden="true">{t.key}</kbd>
+            </button>
+          ))}
+          <button type="button" class="tool tool--reset" data-reset aria-label="Start again">
+            <svg viewBox="0 0 24 24" aria-hidden="true" set:html={icon.reset} />
+          </button>
+        </div>
+        <ol class="game__quests" aria-label="Your brief" data-quests>
+          <li data-q="mound"><i aria-hidden="true"></i><span>Raise a mound</span></li>
+          <li data-q="pond"><i aria-hidden="true"></i><span>Dig a pond</span></li>
+          <li data-q="trees"><i aria-hidden="true"></i><span>Plant 3 trees</span></li>
+        </ol>
       </div>
-      <p class="board__tally" id="play-tally" aria-live="polite" data-tally>0 mounds · 0 ponds · 0 trees</p>
-      <div class="board__done" data-done>
-        <span>Love it? We'll build it on your plot.</span>
-        <a class="btn" href="/contact/" tabindex="-1">Discuss your site</a>
+      <div class="game__board">
+        <canvas class="game__canvas" tabindex="0" role="application" aria-roledescription="garden plot"
+          aria-label="Garden plot. Arrow keys move the marker, Enter or Space uses the chosen tool, 1 2 3 pick a tool." aria-describedby="play-tally" data-canvas></canvas>
+        <p class="game__start" data-start aria-hidden="true"><span class="game__play"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5Z" /></svg></span>Tap the plot to start</p>
+        <p class="visually-hidden" id="play-tally" aria-live="polite" data-tally>0 mounds · 0 ponds · 0 trees</p>
+        <div class="game__done" data-done>
+          <span><b>Lovely plot.</b> We'll build it on yours.</span>
+          <a class="btn" href="/contact/" tabindex="-1">Discuss your site</a>
+        </div>
+        <noscript><p class="game__nojs">This plot needs JavaScript to play. <a href="/contact/">Discuss your site</a> instead.</p></noscript>
       </div>
-      <noscript><p class="board__nojs">This plot needs JavaScript to play. <a href="/contact/">Discuss your site</a> instead.</p></noscript>
     </div>
   </div>
 </section>
 
 <style>
-  .play { position: relative; overflow: hidden; background: var(--fern); padding-block: var(--section); }
+  .play { position: relative; overflow: hidden; padding-block: var(--section); }
   .play__in { position: relative; }
   .play__head { display: flex; justify-content: space-between; align-items: end; gap: 20px 4vw; flex-wrap: wrap; }
-  h2 { font-size: var(--step-3); margin-top: 10px; }
-  .play__head > p { max-width: 40ch; color: var(--muted); font-size: var(--step-0); }
+  h2 { font-size: var(--step-4); margin-top: 10px; line-height: 0.95; }
+  .play__head > p { max-width: 38ch; color: var(--on-dark-muted); font-size: var(--step-0); }
 
-  .board {
-    position: relative; margin-top: clamp(24px, 5vh, 48px); height: min(64svh, 600px); min-height: 420px;
-    border: 1.5px solid var(--jungle); border-radius: var(--radius); background: var(--mint); overflow: hidden;
+  /* the game: a lime-edged console with a tool bar and the brief, then the plot */
+  .game { margin-top: clamp(24px, 5vh, 44px); border-radius: 10px; padding: 8px; background: var(--lime); box-shadow: 0 30px 80px -30px rgb(0 0 0 / 0.6); }
+  .game__bar { display: flex; justify-content: space-between; align-items: center; gap: 10px 20px; flex-wrap: wrap; padding: 4px 4px 12px; color: var(--jungle); }
+  .game__tools { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tool {
+    position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 14px 0 12px;
+    border: 0; border-radius: 6px; cursor: pointer; background: rgb(19 37 26 / 0.1); color: var(--jungle);
+    font: 600 0.95rem/1 var(--text); transition: background-color 0.2s var(--ease-out), color 0.2s var(--ease-out), transform 0.16s var(--ease-out);
   }
-  .board__canvas { display: block; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
-  .board__canvas:focus-visible { outline: 3px solid var(--leaf); outline-offset: -3px; }
-  .board__tools { position: absolute; left: 14px; top: 14px; display: flex; gap: 8px; flex-wrap: wrap; }
-  .board__tools button {
-    min-height: 44px; padding: 0 16px; border: 1.5px solid var(--jungle); border-radius: 2px; cursor: pointer;
-    background: var(--mint); color: var(--jungle); font: 600 0.9rem/1 var(--text);
-    transition: background-color 0.2s var(--ease-out), color 0.2s var(--ease-out), transform 0.16s var(--ease-out);
+  .tool svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .tool kbd { font: 500 0.68rem/1 var(--mono); padding: 3px 5px; border-radius: 3px; border: 1px solid currentColor; opacity: 0.55; }
+  .tool:active { transform: scale(0.96); }
+  .tool[aria-pressed='true'] { background: var(--jungle); color: var(--lime); }
+  .tool--reset { padding: 0 12px; }
+  .tool:focus-visible { outline: 2px solid var(--jungle); outline-offset: 2px; }
+  /* the tool for the next step of the brief breathes, so a first-time player knows where to go */
+  .tool.is-next:not([aria-pressed='true'])::after { content: ''; position: absolute; inset: -3px; border-radius: 8px; border: 2px solid var(--jungle); animation: breathe 1.6s ease-in-out infinite; }
+  @media (hover: hover) and (pointer: fine) { .tool:hover:not([aria-pressed='true']) { background: rgb(19 37 26 / 0.18); } }
+
+  .game__quests { list-style: none; margin: 0; padding: 0; display: flex; gap: 6px 18px; flex-wrap: wrap; font: 500 0.72rem/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; }
+  .game__quests li { display: inline-flex; align-items: center; gap: 8px; min-height: 28px; }
+  .game__quests i { position: relative; width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--jungle); flex: none; transition: background-color 0.3s var(--ease-out); }
+  .game__quests li.is-done i { background: var(--jungle); }
+  .game__quests li.is-done i::after { content: ''; position: absolute; left: 5px; top: 2px; width: 4px; height: 8px; border: solid var(--lime); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  .game__quests li.is-done span { text-decoration: line-through; text-decoration-thickness: 1.5px; opacity: 0.7; }
+  .game__quests li.is-pop i { animation: pop 0.45s var(--ease-out); }
+
+  .game__board { position: relative; height: min(62svh, 580px); min-height: 400px; border-radius: 6px; overflow: hidden; background: var(--mint); color: var(--jungle); }
+  .game__canvas { display: block; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
+  .game__canvas:focus-visible { outline: 3px solid var(--leaf); outline-offset: -3px; }
+  .game__start {
+    position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 12px; white-space: nowrap;
+    padding: 10px 20px 10px 10px; border-radius: 999px; background: var(--jungle); color: var(--mint); font-weight: 600; pointer-events: none;
+    box-shadow: 0 12px 30px -10px rgb(19 37 26 / 0.6); transition: opacity 0.4s var(--ease-out), transform 0.4s var(--ease-out);
   }
-  .board__tools button:active { transform: scale(0.97); }
-  .board__tools button[aria-pressed='true'] { background: var(--jungle); color: var(--mint); }
-  .board__tally {
-    position: absolute; right: 14px; top: 14px; padding: 11px 14px; border: 1.5px solid var(--jungle); border-radius: 2px;
-    background: var(--mint); font: 500 0.8rem/1 var(--mono); pointer-events: none;
-  }
-  .board__done {
-    position: absolute; left: 50%; bottom: 18px; display: flex; gap: 18px; align-items: center; padding: 12px 12px 12px 20px; border-radius: 2px;
-    background: var(--jungle); color: var(--mint); font-weight: 500;
+  .game__start.is-off { opacity: 0; transform: translate(-50%, 12px); }
+  .game__play { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--lime); animation: breathe 1.6s ease-in-out infinite; }
+  .game__play svg { width: 18px; height: 18px; fill: var(--jungle); margin-left: 2px; }
+  .game__done {
+    position: absolute; left: 50%; bottom: 18px; display: flex; gap: 18px; align-items: center; padding: 12px 12px 12px 20px; border-radius: 8px;
+    background: var(--jungle); color: var(--mint); white-space: nowrap;
     opacity: 0; transform: translate(-50%, 16px); pointer-events: none; transition: opacity 0.5s var(--ease-out), transform 0.5s var(--ease-out);
   }
-  .board__done.is-on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
-  .board__done .btn { white-space: nowrap; flex: none; }
-  .board__done .btn:focus-visible { outline-color: var(--lime); }
-  .board__nojs { position: absolute; inset: auto 14px 14px; padding: 12px 16px; background: var(--jungle); color: var(--mint); }
-  @media (hover: hover) and (pointer: fine) { .board__tools button:hover:not([aria-pressed='true']) { background: #fff; } }
+  .game__done b { color: var(--lime); font-weight: 600; }
+  .game__done.is-on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+  .game__done .btn { flex: none; }
+  .game__done .btn:focus-visible { outline-color: var(--lime); }
+  .game__nojs { position: absolute; inset: auto 14px 14px; padding: 12px 16px; background: var(--jungle); color: var(--mint); }
+
+  @keyframes breathe { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.55; transform: scale(1.06); } }
+  @keyframes pop { 40% { transform: scale(1.35); } }
 
   @media (max-width: 767px) {
-    .board { height: min(70svh, 560px); }
-    .board__tools { left: 10px; right: 10px; top: 10px; gap: 6px; }
-    .board__tools button { padding: 0 12px; font-size: 0.85rem; }
-    .board__tally { top: auto; right: auto; left: 10px; bottom: 10px; }
-    .board__done { left: 10px; right: 10px; bottom: 56px; transform: translateY(16px); justify-content: space-between; gap: 12px; padding-left: 14px; font-size: 0.9rem; }
-    .board__done.is-on { transform: none; }
+    .game { padding: 6px; border-radius: 8px; }
+    .game__bar { padding: 2px 2px 8px; }
+    .game__tools { width: 100%; display: grid; grid-template-columns: 1fr 1.4fr 1fr auto; }
+    .tool { justify-content: center; padding: 0 8px; gap: 6px; font-size: 0.85rem; }
+    .tool kbd { display: none; }
+    .tool svg { width: 20px; height: 20px; }
+    .game__quests { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; font-size: 0.6rem; letter-spacing: 0.05em; line-height: 1.25; }
+    .game__quests li { gap: 6px; }
+    .game__quests i { width: 16px; height: 16px; }
+    .game__quests li.is-done i::after { left: 4px; top: 1px; }
+    .game__board { height: min(62svh, 520px); min-height: 360px; }
+    .game__done { left: 10px; right: 10px; bottom: 10px; transform: translateY(16px); justify-content: space-between; gap: 10px; padding-left: 14px; white-space: normal; font-size: 0.9rem; }
+    .game__done.is-on { transform: none; }
+    .game__done .btn { white-space: nowrap; }
   }
-  @media (prefers-reduced-motion: reduce) { .board__done, .board__tools button { transition: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .game__done, .tool, .game__start, .game__quests i { transition: none; }
+    .tool.is-next::after, .game__play, .game__quests li.is-pop i { animation: none; }
+  }
 </style>
 
 <script>
-  import { createPlot, brush, resizeGrid, tally, isFinished, act, contactHref, WATER_BELOW, GRASS_ABOVE, type Plot, type Tool, type TreeKind } from '../../lib/sculpt';
+  import { createPlot, brush, resizeGrid, tally, isFinished, act, contactHref, quests, nextTool, WATER_BELOW, GRASS_ABOVE, type Plot, type Tool, type TreeKind } from '../../lib/sculpt';
   import { marchingSquares } from '../../lib/contour';
 
   const board = document.querySelector<HTMLElement>('[data-board]');
@@ -92,6 +154,8 @@ import Contour from '../Contour.astro';
     const done = board.querySelector<HTMLElement>('[data-done]')!;
     const doneLink = done.querySelector<HTMLAnchorElement>('a')!;
     const tools = [...board.querySelectorAll<HTMLButtonElement>('[data-tool]')];
+    const questEls = [...board.querySelectorAll<HTMLElement>('[data-q]')];
+    const startEl = board.querySelector<HTMLElement>('[data-start]')!;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     const INK = '#13251a', MINT = '#e9f2de', LEAF = [60, 114, 48], WATER = [74, 150, 190];
@@ -160,6 +224,12 @@ import Contour from '../Contour.astro';
     let cursor: [number, number] | null = null; // the keyboard marker
     let tint: ImageData, tcv = document.createElement('canvas'), tctx = tcv.getContext('2d')!;
     let lastTally = '';
+    const BR = () => (W < 560 ? 44 : 70); // the brush shrinks on a narrow (phone) board
+    // attract mode: until someone touches the board it plays a short demo of itself
+    let demo = !reduce, demoT = 0, demoTrees = 0, last = performance.now(), ghost: [number, number] | null = null, pressing = false;
+    let wasDone = false, doneShown = new Set<string>();
+    type Leaf = { x: number; y: number; vx: number; vy: number; r: number; vr: number; life: number; c: string };
+    let leaves: Leaf[] = [];
 
     function size(keep: boolean) {
       const r = cv!.getBoundingClientRect();
@@ -168,12 +238,26 @@ import Contour from '../Contour.astro';
       const k = dpr();
       cv!.width = Math.round(W * k); cv!.height = Math.round(Hh * k);
       ctx.setTransform(k, 0, 0, k, 0, 0);
-      plot = keep ? resizeGrid(plot, W, Hh) : createPlot(W, Hh);
+      plot = keep && !demo ? resizeGrid(plot, W, Hh) : createPlot(W, Hh);
+      if (demo) { demoT = 0; demoTrees = 0; }
       tcv.width = plot.cols; tcv.height = plot.rows; tint = tctx.createImageData(plot.cols, plot.rows);
       dirty = true; update();
     }
 
     function update() {
+      if (demo) return;
+      quests(plot).forEach((q, i) => {
+        const el = questEls[i];
+        el.classList.toggle('is-done', q.done);
+        el.querySelector('span')!.textContent = q.label;
+        if (q.done && !doneShown.has(q.id)) { doneShown.add(q.id); el.classList.remove('is-pop'); void el.offsetWidth; el.classList.add('is-pop'); }
+        if (!q.done) doneShown.delete(q.id);
+      });
+      const nt = nextTool(plot);
+      tools.forEach((b) => b.classList.toggle('is-next', b.dataset.tool === nt));
+      const fin = isFinished(plot);
+      if (fin && !wasDone && !reduce) burst();
+      wasDone = fin;
       const t = tally(plot);
       if (t !== lastTally) { tallyEl.textContent = t; lastTally = t; doneLink.href = contactHref(plot); }
       const on = isFinished(plot);
@@ -218,6 +302,21 @@ import Contour from '../Contour.astro';
         ctx.beginPath(); ctx.ellipse(t.x + D * 0.12, t.y + D * 0.15, D * 0.34, D * 0.28, 0, 0, Math.PI * 2); ctx.fill();
         ctx.save(); ctx.translate(t.x, t.y); ctx.rotate(t.rot * 0.15); ctx.drawImage(sp.c, -D / 2, -D / 2, D, D); ctx.restore();
       });
+      // the demo's ghost hand
+      if (demo && ghost) {
+        const [x, y] = ghost;
+        if (pressing) { ctx.strokeStyle = 'rgba(19,37,26,.35)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 22 + Math.sin(demoT * 10) * 4, 0, Math.PI * 2); ctx.stroke(); }
+        ctx.fillStyle = 'rgba(19,37,26,.85)'; ctx.beginPath(); ctx.arc(x, y, pressing ? 9 : 11, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#a6d46a'; ctx.beginPath(); ctx.arc(x, y, pressing ? 4 : 5, 0, Math.PI * 2); ctx.fill();
+      }
+      // the celebration: a handful of leaves thrown up from the plot
+      for (const l of leaves) {
+        l.x += l.vx; l.y += l.vy; l.vy += 0.12; l.vx *= 0.99; l.r += l.vr; l.life -= 0.012;
+        ctx.save(); ctx.globalAlpha = Math.max(0, Math.min(1, l.life * 1.6)); ctx.translate(l.x, l.y); ctx.rotate(l.r);
+        ctx.fillStyle = l.c; ctx.beginPath(); ctx.ellipse(0, 0, 7, 3.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      }
+      leaves = leaves.filter((l) => l.life > 0 && l.y < Hh + 20);
+      if (leaves.length) growing = true;
       // the keyboard marker
       if (cursor && document.activeElement === cv) {
         const [x, y] = cursor;
@@ -228,29 +327,75 @@ import Contour from '../Contour.astro';
       dirty = growing;
     }
 
+    // the demo script, in seconds: raise a mound, dig a pond, plant three trees, admire it, start again
+    function runDemo(dt: number) {
+      demoT += dt;
+      const lerp = (a: [number, number], b: [number, number], t: number): [number, number] => {
+        const e = t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t);
+        return [a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e];
+      };
+      const P = (x: number, y: number): [number, number] => [x * W, y * Hh];
+      const C = P(0.5, 0.5), A = P(0.66, 0.42), B = P(0.3, 0.6), T = [P(0.46, 0.28), P(0.84, 0.72), P(0.16, 0.3)];
+      const t = demoT;
+      pressing = false;
+      if (t < 1) ghost = lerp(C, A, t);
+      else if (t < 2.4) { ghost = A; pressing = true; brush(plot, A[0] + Math.sin(t * 3) * 14, A[1], 0.035, BR()); }
+      else if (t < 3.4) ghost = lerp(A, B, t - 2.4);
+      else if (t < 4.4) { ghost = B; pressing = true; brush(plot, B[0], B[1] + Math.sin(t * 3) * 10, -0.05, BR()); }
+      else if (t < 6.4) {
+        const k = Math.min(2, Math.floor((t - 4.4) / 0.7)), from = k === 0 ? B : T[k - 1];
+        ghost = lerp(from, T[k], ((t - 4.4) - k * 0.7) / 0.45);
+        if (demoTrees <= k && (t - 4.4) - k * 0.7 > 0.5) { act(plot, 'plant', T[k][0], T[k][1], BR()); demoTrees++; }
+      } else if (t < 8.6) ghost = lerp(T[2], C, (t - 6.4) / 0.8);
+      else { plot = createPlot(W, Hh); demoT = 0; demoTrees = 0; }
+    }
+
+    function endDemo() {
+      startEl.classList.add('is-off');
+      if (!demo) return;
+      demo = false; ghost = null; pressing = false;
+      startEl.classList.add('is-off');
+      plot = createPlot(W, Hh);
+      dirty = true; update();
+    }
+
+    function burst() {
+      const trees = plot.trees.slice(-6);
+      const cx = trees.reduce((n, t) => n + t.x, 0) / trees.length || W / 2, cy = trees.reduce((n, t) => n + t.y, 0) / trees.length || Hh / 2;
+      const cols = ['#a6d46a', '#3c7230', '#79b456', '#cfe1bd'];
+      for (let k = 0; k < 40; k++) {
+        const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.2, v = 3 + Math.random() * 5;
+        leaves.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.3, life: 1, c: cols[k % 4] });
+      }
+      dirty = true;
+    }
+
     function frame() {
       raf = 0;
       if (!visible) { running = false; return; }
-      if (held) { brush(plot, held[0], held[1], tool === 'raise' ? 0.025 : -0.025); dirty = true; } // pressing and holding keeps building
+      const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now;
+      if (demo) { runDemo(dt); dirty = true; }
+      if (held) { brush(plot, held[0], held[1], tool === 'raise' ? 0.025 : -0.025, BR()); dirty = true; } // pressing and holding keeps building
       if (dirty) draw();
       raf = requestAnimationFrame(frame);
     }
-    const start = () => { if (!running) { running = true; raf = requestAnimationFrame(frame); } };
+    const start = () => { if (!running) { running = true; last = performance.now(); raf = requestAnimationFrame(frame); } };
 
     // ---- input ----
     const pos = (e: PointerEvent): [number, number] => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
     cv.addEventListener('pointerdown', (e) => {
       if (e.button !== 0) return;
+      endDemo();
       try { cv.setPointerCapture(e.pointerId); } catch { /* the pointer is already gone: carry on without capture */ }
       const p = pos(e);
-      act(plot, tool, p[0], p[1]);
+      act(plot, tool, p[0], p[1], BR());
       if (tool !== 'plant') held = p;
       dirty = true; update();
     });
     cv.addEventListener('pointermove', (e) => {
       if (!held) return;
       held = pos(e);
-      brush(plot, held[0], held[1], tool === 'raise' ? 0.09 : -0.09);
+      brush(plot, held[0], held[1], tool === 'raise' ? 0.09 : -0.09, BR());
       dirty = true;
     });
     const release = () => { held = null; };
@@ -259,10 +404,10 @@ import Contour from '../Contour.astro';
     cv.addEventListener('lostpointercapture', release);
 
     const setTool = (t: Tool) => { tool = t; tools.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tool === t))); };
-    tools.forEach((b) => b.addEventListener('click', () => setTool(b.dataset.tool as Tool)));
-    board.querySelector('[data-reset]')!.addEventListener('click', () => { plot = createPlot(W, Hh); tint = tctx.createImageData(plot.cols, plot.rows); dirty = true; update(); });
+    tools.forEach((b) => b.addEventListener('click', () => { endDemo(); setTool(b.dataset.tool as Tool); }));
+    board.querySelector('[data-reset]')!.addEventListener('click', () => { endDemo(); plot = createPlot(W, Hh); tint = tctx.createImageData(plot.cols, plot.rows); leaves = []; dirty = true; update(); });
 
-    cv.addEventListener('focus', () => { cursor ??= [W / 2, Hh / 2]; dirty = true; });
+    cv.addEventListener('focus', () => { endDemo(); cursor ??= [W / 2, Hh / 2]; dirty = true; });
     cv.addEventListener('blur', () => { dirty = true; });
     cv.addEventListener('keydown', (e) => {
       const step = e.shiftKey ? 60 : 20;
@@ -274,7 +419,7 @@ import Contour from '../Contour.astro';
         dirty = true;
       } else if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        act(plot, tool, cursor[0], cursor[1]);
+        act(plot, tool, cursor[0], cursor[1], BR());
         dirty = true; update();
       } else if (e.key === '1' || e.key === '2' || e.key === '3') {
         setTool((['raise', 'dig', 'plant'] as Tool[])[Number(e.key) - 1]);
