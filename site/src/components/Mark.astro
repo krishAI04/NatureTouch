@@ -1,11 +1,11 @@
 ---
-// The char-bagh mark: a walled square, two crossing channels, a central pool.
+// The survey mark: three nested contour rings around a spot height. Reads at 22px.
 const { class: cls = '' } = Astro.props;
 ---
-<svg class={`mark ${cls}`} viewBox="0 0 24 24" aria-hidden="true">
-  <rect x="2.5" y="2.5" width="19" height="19" rx="1" fill="none" stroke="currentColor" stroke-width="1.5" />
-  <path d="M12 2.5v6.5M12 15v6.5M2.5 12h6.5M15 12h6.5" stroke="currentColor" stroke-width="1.5" />
-  <rect x="9.5" y="9.5" width="5" height="5" rx="0.5" fill="currentColor" />
+<svg class={`mark ${cls}`} viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4">
+  <path d="M12 1.8c5.6 0 10.2 3.9 10.2 9.6 0 5.9-4.4 10.8-10.4 10.8C5.9 22.2 1.8 17.6 1.8 12 1.8 6.2 6.2 1.8 12 1.8Z" />
+  <path d="M12.6 6c3.4 0 6 2.4 6 5.6 0 3.4-2.7 5.9-6.2 5.9-3.6 0-6.4-2.4-6.4-5.6C6 8.6 8.8 6 12.6 6Z" />
+  <circle cx="12.4" cy="11.8" r="2.2" fill="currentColor" stroke="none" />
 </svg>
 <style>
   .mark { width: 22px; height: 22px; flex: none; }

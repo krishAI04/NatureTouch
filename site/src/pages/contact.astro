@@ -127,8 +127,13 @@ const types = ['Farmhouse', 'Home or terrace', 'Township or commercial', 'Public
 
 <script>
   import { company } from '../content/site';
+  import { plotNote } from '../lib/sculpt';
   const form = document.querySelector<HTMLFormElement>('[data-form]');
   if (form) {
+    // arriving from the homepage game: start the message with the plot the visitor sketched
+    const note = plotNote(new URLSearchParams(location.search).get('plot'));
+    const msg = form.elements.namedItem('message') as HTMLTextAreaElement | null;
+    if (note && msg && !msg.value) msg.value = note + ' ';
     const summary = form.querySelector<HTMLElement>('[data-summary]')!;
     const list = form.querySelector<HTMLElement>('[data-summary-list]')!;
     const fields = {

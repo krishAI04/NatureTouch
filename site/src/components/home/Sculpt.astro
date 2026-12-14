@@ -1,0 +1,294 @@
+---
+// Sculpt your plot: raise mounds, dig ponds and plant trees on a live contour map, then talk to us about the real one.
+// The model lives in lib/sculpt.ts (tested); this file draws it and wires pointer, touch and keyboard.
+import Contour from '../Contour.astro';
+---
+<section class="play" aria-labelledby="play-title">
+  <Contour seed={31} tone="leaf" opacity={0.14} />
+  <div class="wrap play__in">
+    <div class="play__head" data-reveal>
+      <div>
+        <p class="mono kicker">Try it · sculpt your plot</p>
+        <h2 id="play-title">Shape your own garden.</h2>
+      </div>
+      <p>Press and hold to raise a mound or dig a pond, then tap to plant trees. This is how our architects think about every site.</p>
+    </div>
+
+    <div class="board" data-board>
+      <canvas class="board__canvas" tabindex="0" role="application" aria-roledescription="garden plot"
+        aria-label="Garden plot. Arrow keys move the marker, Enter or Space uses the chosen tool." aria-describedby="play-tally" data-canvas></canvas>
+      <div class="board__tools" role="toolbar" aria-label="Tools">
+        <button type="button" aria-pressed="true" data-tool="raise">Raise</button>
+        <button type="button" aria-pressed="false" data-tool="dig">Dig a pond</button>
+        <button type="button" aria-pressed="false" data-tool="plant">Plant</button>
+        <button type="button" data-reset>Reset</button>
+      </div>
+      <p class="board__tally" id="play-tally" aria-live="polite" data-tally>0 mounds · 0 ponds · 0 trees</p>
+      <div class="board__done" data-done>
+        <span>Love it? We'll build it on your plot.</span>
+        <a class="btn" href="/contact/" tabindex="-1">Discuss your site</a>
+      </div>
+      <noscript><p class="board__nojs">This plot needs JavaScript to play. <a href="/contact/">Discuss your site</a> instead.</p></noscript>
+    </div>
+  </div>
+</section>
+
+<style>
+  .play { position: relative; overflow: hidden; background: var(--fern); padding-block: var(--section); }
+  .play__in { position: relative; }
+  .play__head { display: flex; justify-content: space-between; align-items: end; gap: 20px 4vw; flex-wrap: wrap; }
+  h2 { font-size: var(--step-3); margin-top: 10px; }
+  .play__head > p { max-width: 40ch; color: var(--muted); font-size: var(--step-0); }
+
+  .board {
+    position: relative; margin-top: clamp(24px, 5vh, 48px); height: min(64svh, 600px); min-height: 420px;
+    border: 1.5px solid var(--jungle); border-radius: var(--radius); background: var(--mint); overflow: hidden;
+  }
+  .board__canvas { display: block; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
+  .board__canvas:focus-visible { outline: 3px solid var(--leaf); outline-offset: -3px; }
+  .board__tools { position: absolute; left: 14px; top: 14px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .board__tools button {
+    min-height: 44px; padding: 0 16px; border: 1.5px solid var(--jungle); border-radius: 2px; cursor: pointer;
+    background: var(--mint); color: var(--jungle); font: 600 0.9rem/1 var(--text);
+    transition: background-color 0.2s var(--ease-out), color 0.2s var(--ease-out), transform 0.16s var(--ease-out);
+  }
+  .board__tools button:active { transform: scale(0.97); }
+  .board__tools button[aria-pressed='true'] { background: var(--jungle); color: var(--mint); }
+  .board__tally {
+    position: absolute; right: 14px; top: 14px; padding: 11px 14px; border: 1.5px solid var(--jungle); border-radius: 2px;
+    background: var(--mint); font: 500 0.8rem/1 var(--mono); pointer-events: none;
+  }
+  .board__done {
+    position: absolute; left: 50%; bottom: 18px; display: flex; gap: 18px; align-items: center; padding: 12px 12px 12px 20px; border-radius: 2px;
+    background: var(--jungle); color: var(--mint); font-weight: 500;
+    opacity: 0; transform: translate(-50%, 16px); pointer-events: none; transition: opacity 0.5s var(--ease-out), transform 0.5s var(--ease-out);
+  }
+  .board__done.is-on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+  .board__done .btn { white-space: nowrap; flex: none; }
+  .board__done .btn:focus-visible { outline-color: var(--lime); }
+  .board__nojs { position: absolute; inset: auto 14px 14px; padding: 12px 16px; background: var(--jungle); color: var(--mint); }
+  @media (hover: hover) and (pointer: fine) { .board__tools button:hover:not([aria-pressed='true']) { background: #fff; } }
+
+  @media (max-width: 767px) {
+    .board { height: min(70svh, 560px); }
+    .board__tools { left: 10px; right: 10px; top: 10px; gap: 6px; }
+    .board__tools button { padding: 0 12px; font-size: 0.85rem; }
+    .board__tally { top: auto; right: auto; left: 10px; bottom: 10px; }
+    .board__done { left: 10px; right: 10px; bottom: 56px; transform: translateY(16px); justify-content: space-between; gap: 12px; padding-left: 14px; font-size: 0.9rem; }
+    .board__done.is-on { transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .board__done, .board__tools button { transition: none; } }
+</style>
+
+<script>
+  import { createPlot, brush, resizeGrid, tally, isFinished, act, contactHref, WATER_BELOW, GRASS_ABOVE, type Plot, type Tool, type TreeKind } from '../../lib/sculpt';
+  import { marchingSquares } from '../../lib/contour';
+
+  const board = document.querySelector<HTMLElement>('[data-board]');
+  const cv = document.querySelector<HTMLCanvasElement>('[data-canvas]');
+  if (board && cv) {
+    const ctx = cv.getContext('2d')!;
+    const tallyEl = board.querySelector<HTMLElement>('[data-tally]')!;
+    const done = board.querySelector<HTMLElement>('[data-done]')!;
+    const doneLink = done.querySelector<HTMLAnchorElement>('a')!;
+    const tools = [...board.querySelectorAll<HTMLButtonElement>('[data-tool]')];
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const INK = '#13251a', MINT = '#e9f2de', LEAF = [60, 114, 48], WATER = [74, 150, 190];
+    const levels = Array.from({ length: 30 }, (_, i) => -1.4 + i * 0.12);
+
+    // ---- plan-view tree sprites (as a landscape plan draws them, seen from above), rendered once ----
+    const dpr = () => Math.min(2, devicePixelRatio || 1);
+    function sprite(kind: TreeKind, R: number, v: number) {
+      const D = Math.ceil(R * 2.6), k = dpr(), c = document.createElement('canvas');
+      c.width = c.height = D * k;
+      const g = c.getContext('2d')!;
+      g.scale(k, k); g.translate(D / 2, D / 2);
+      const greens = [['#2f6b2c', '#4f8f3a', '#79b456'], ['#2c5f33', '#468a45', '#7cbf6a'], ['#3b6e25', '#5f9a33', '#9ccc5c']][v % 3];
+      let seed = v * 9301 + R * 49297;
+      const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+      const lobed = (rad: number, n: number, wob: number) => {
+        g.beginPath();
+        for (let a = 0; a <= 64; a++) { const t = (a / 64) * Math.PI * 2, rr = rad * (1 + Math.sin(t * n) * wob); a ? g.lineTo(Math.cos(t) * rr, Math.sin(t) * rr) : g.moveTo(Math.cos(t) * rr, Math.sin(t) * rr); }
+        g.closePath();
+      };
+      if (kind === 'palm') {
+        const n = 9 + (v % 3);
+        for (let f = 0; f < n; f++) {
+          const a = (f / n) * Math.PI * 2 + rnd() * 0.2, len = R * (0.9 + rnd() * 0.15);
+          const ex = Math.cos(a) * len, ey = Math.sin(a) * len, cx = Math.cos(a + 0.35) * len * 0.55, cy = Math.sin(a + 0.35) * len * 0.55;
+          g.strokeStyle = greens[1]; g.lineWidth = 2; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(cx, cy, ex, ey); g.stroke();
+          for (let l = 2; l < 10; l++) {
+            const t = l / 10, px = 2 * (1 - t) * t * cx + t * t * ex, py = 2 * (1 - t) * t * cy + t * t * ey, nx = -ey / len, ny = ex / len, w = R * 0.22 * (1 - t * 0.6);
+            g.strokeStyle = l % 2 ? greens[2] : greens[1]; g.lineWidth = 1.4;
+            g.beginPath(); g.moveTo(px - nx * w, py - ny * w); g.lineTo(px + nx * w, py + ny * w); g.stroke();
+          }
+        }
+        g.fillStyle = '#6b4a2b'; g.beginPath(); g.arc(0, 0, R * 0.12, 0, Math.PI * 2); g.fill();
+      } else if (kind === 'shrub') {
+        for (let b = 0; b < 6; b++) { const a = (b / 6) * Math.PI * 2, rr = R * 0.38; g.fillStyle = greens[b % 2]; g.save(); g.translate(Math.cos(a) * rr, Math.sin(a) * rr); lobed(R * 0.4, 7, 0.1); g.fill(); g.restore(); }
+        g.fillStyle = greens[2]; lobed(R * 0.4, 7, 0.1); g.fill();
+      } else {
+        g.fillStyle = greens[0]; lobed(R, 9 + (v % 4), 0.07); g.fill();
+        g.fillStyle = greens[1]; g.save(); g.translate(-R * 0.12, -R * 0.12); lobed(R * 0.78, 8, 0.08); g.fill(); g.restore();
+        g.fillStyle = greens[2]; g.save(); g.translate(-R * 0.3, -R * 0.3); lobed(R * 0.42, 7, 0.1); g.fill(); g.restore();
+        g.strokeStyle = 'rgba(20,40,15,.45)'; g.lineWidth = 1;
+        for (let b = 0; b < 6; b++) { const a = (b / 6) * Math.PI * 2 + rnd() * 0.5; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a) * R * 0.6, Math.sin(a) * R * 0.6); g.stroke(); }
+        if (kind === 'flower') { // white blossom with lime hearts (no pink anywhere)
+          for (let d = 0; d < 24; d++) {
+            const a = rnd() * 6.283, rr = Math.sqrt(rnd()) * R * 0.88, r = R * 0.085 + rnd() * 1.4, x = Math.cos(a) * rr, y = Math.sin(a) * rr;
+            g.fillStyle = '#f4f8ee'; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+            g.fillStyle = '#a6d46a'; g.beginPath(); g.arc(x, y, r * 0.38, 0, Math.PI * 2); g.fill();
+          }
+        }
+      }
+      return { c, D };
+    }
+    const sprites: Record<TreeKind, { c: HTMLCanvasElement; D: number }[]> = { canopy: [], palm: [], flower: [], shrub: [] };
+    let spritesReady = false;
+    const makeSprites = () => {
+      if (spritesReady) return;
+      (['canopy', 'palm', 'flower', 'shrub'] as TreeKind[]).forEach((k) => {
+        for (let v = 0; v < 3; v++) sprites[k].push(sprite(k, k === 'shrub' ? 14 + v * 2 : 20 + v * 6, v));
+      });
+      spritesReady = true;
+    };
+
+    // ---- state ----
+    let W = 0, Hh = 0, plot: Plot = createPlot(10, 10), tool: Tool = 'raise';
+    let held: [number, number] | null = null, dirty = true, running = false, visible = false, raf = 0;
+    let cursor: [number, number] | null = null; // the keyboard marker
+    let tint: ImageData, tcv = document.createElement('canvas'), tctx = tcv.getContext('2d')!;
+    let lastTally = '';
+
+    function size(keep: boolean) {
+      const r = cv!.getBoundingClientRect();
+      if (r.width === W && r.height === Hh) return;
+      W = r.width; Hh = r.height;
+      const k = dpr();
+      cv!.width = Math.round(W * k); cv!.height = Math.round(Hh * k);
+      ctx.setTransform(k, 0, 0, k, 0, 0);
+      plot = keep ? resizeGrid(plot, W, Hh) : createPlot(W, Hh);
+      tcv.width = plot.cols; tcv.height = plot.rows; tint = tctx.createImageData(plot.cols, plot.rows);
+      dirty = true; update();
+    }
+
+    function update() {
+      const t = tally(plot);
+      if (t !== lastTally) { tallyEl.textContent = t; lastTally = t; doneLink.href = contactHref(plot); }
+      const on = isFinished(plot);
+      if (on !== done.classList.contains('is-on')) {
+        done.classList.toggle('is-on', on);
+        doneLink.tabIndex = on ? 0 : -1;
+      }
+    }
+
+    function draw() {
+      ctx.fillStyle = MINT; ctx.fillRect(0, 0, W, Hh);
+      // water where the ground is dug deep, a green wash on high ground; one pixel per grid point, smoothed up
+      const px = tint.data, H = plot.H;
+      for (let n = 0; n < plot.cols * plot.rows; n++) {
+        const h = H[n], o = n * 4;
+        if (h < WATER_BELOW) { px[o] = WATER[0]; px[o + 1] = WATER[1]; px[o + 2] = WATER[2]; px[o + 3] = Math.min(190, ((WATER_BELOW - h) * 1.4 + 0.25) * 255); }
+        else if (h > GRASS_ABOVE) { px[o] = LEAF[0]; px[o + 1] = LEAF[1]; px[o + 2] = LEAF[2]; px[o + 3] = Math.min(120, (h - GRASS_ABOVE) * 130); }
+        else px[o + 3] = 0;
+      }
+      tctx.putImageData(tint, 0, 0);
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(tcv, 0, 0, plot.cols, plot.rows, 0, 0, plot.cols * plot.cs, plot.rows * plot.cs);
+      // contour lines, every fifth one heavier
+      ctx.strokeStyle = INK;
+      levels.forEach((L, li) => {
+        const seg = marchingSquares(H, plot.cols, plot.rows, plot.cs, L);
+        if (!seg.length) return;
+        const major = li % 5 === 0;
+        ctx.globalAlpha = major ? 0.6 : 0.4; ctx.lineWidth = major ? 1.6 : 1;
+        ctx.beginPath();
+        for (let k = 0; k < seg.length; k += 4) { ctx.moveTo(seg[k], seg[k + 1]); ctx.lineTo(seg[k + 2], seg[k + 3]); }
+        ctx.stroke();
+      });
+      ctx.globalAlpha = 1;
+      // trees, each with a soft shadow (sun from the top left); new ones grow in with a small overshoot
+      let growing = false;
+      plot.trees.forEach((t, i) => {
+        if (t.s < 1) { t.s = reduce ? 1 : Math.min(1, t.s + 0.05); growing = true; }
+        const e = 1 + 2.2 * (t.s - 1) ** 3 + 1.2 * (t.s - 1) ** 2; // back-out
+        const sp = sprites[t.kind][i % 3], D = sp.D * e;
+        ctx.fillStyle = 'rgba(19,37,26,.22)';
+        ctx.beginPath(); ctx.ellipse(t.x + D * 0.12, t.y + D * 0.15, D * 0.34, D * 0.28, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.save(); ctx.translate(t.x, t.y); ctx.rotate(t.rot * 0.15); ctx.drawImage(sp.c, -D / 2, -D / 2, D, D); ctx.restore();
+      });
+      // the keyboard marker
+      if (cursor && document.activeElement === cv) {
+        const [x, y] = cursor;
+        ctx.strokeStyle = INK; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(x, y, 14, 0, Math.PI * 2); ctx.moveTo(x - 22, y); ctx.lineTo(x - 8, y); ctx.moveTo(x + 8, y); ctx.lineTo(x + 22, y);
+        ctx.moveTo(x, y - 22); ctx.lineTo(x, y - 8); ctx.moveTo(x, y + 8); ctx.lineTo(x, y + 22); ctx.stroke();
+      }
+      dirty = growing;
+    }
+
+    function frame() {
+      raf = 0;
+      if (!visible) { running = false; return; }
+      if (held) { brush(plot, held[0], held[1], tool === 'raise' ? 0.025 : -0.025); dirty = true; } // pressing and holding keeps building
+      if (dirty) draw();
+      raf = requestAnimationFrame(frame);
+    }
+    const start = () => { if (!running) { running = true; raf = requestAnimationFrame(frame); } };
+
+    // ---- input ----
+    const pos = (e: PointerEvent): [number, number] => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+    cv.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      try { cv.setPointerCapture(e.pointerId); } catch { /* the pointer is already gone: carry on without capture */ }
+      const p = pos(e);
+      act(plot, tool, p[0], p[1]);
+      if (tool !== 'plant') held = p;
+      dirty = true; update();
+    });
+    cv.addEventListener('pointermove', (e) => {
+      if (!held) return;
+      held = pos(e);
+      brush(plot, held[0], held[1], tool === 'raise' ? 0.09 : -0.09);
+      dirty = true;
+    });
+    const release = () => { held = null; };
+    cv.addEventListener('pointerup', release);
+    cv.addEventListener('pointercancel', release);
+    cv.addEventListener('lostpointercapture', release);
+
+    const setTool = (t: Tool) => { tool = t; tools.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tool === t))); };
+    tools.forEach((b) => b.addEventListener('click', () => setTool(b.dataset.tool as Tool)));
+    board.querySelector('[data-reset]')!.addEventListener('click', () => { plot = createPlot(W, Hh); tint = tctx.createImageData(plot.cols, plot.rows); dirty = true; update(); });
+
+    cv.addEventListener('focus', () => { cursor ??= [W / 2, Hh / 2]; dirty = true; });
+    cv.addEventListener('blur', () => { dirty = true; });
+    cv.addEventListener('keydown', (e) => {
+      const step = e.shiftKey ? 60 : 20;
+      const move: Record<string, [number, number]> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
+      cursor ??= [W / 2, Hh / 2];
+      if (move[e.key]) {
+        e.preventDefault();
+        cursor = [Math.max(10, Math.min(W - 10, cursor[0] + move[e.key][0])), Math.max(10, Math.min(Hh - 10, cursor[1] + move[e.key][1]))];
+        dirty = true;
+      } else if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        act(plot, tool, cursor[0], cursor[1]);
+        dirty = true; update();
+      } else if (e.key === '1' || e.key === '2' || e.key === '3') {
+        setTool((['raise', 'dig', 'plant'] as Tool[])[Number(e.key) - 1]);
+      }
+    });
+
+    // ---- lazy start: build when first near view, run only while on screen ----
+    const ro = new ResizeObserver(() => { if (spritesReady) size(true); });
+    new IntersectionObserver((entries) => {
+      visible = entries[0].isIntersecting;
+      if (visible) {
+        if (!spritesReady) { makeSprites(); size(false); ro.observe(cv); }
+        start();
+      }
+    }, { rootMargin: '200px 0px' }).observe(board);
+  }
+</script>

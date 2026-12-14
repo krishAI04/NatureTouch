@@ -1,20 +1,22 @@
 ---
-// The opening of an inner page: a large title, the flourish, one short paragraph. Plenty of air above and below.
-import { wing } from '../lib/ornament';
-interface Props { title: string; lede: string; id?: string }
-const { title, lede, id = 'page-title' } = Astro.props;
+// The opening of an inner page: a mono kicker, a large Caslon title, one short paragraph, over quiet contour lines.
+import Contour from './Contour.astro';
+interface Props { title: string; lede: string; kicker?: string; id?: string; seed?: number }
+const { title, lede, kicker, id = 'page-title', seed = 7 } = Astro.props;
 ---
-<header class="ph wrap">
-  <h1 id={id}>{title}</h1>
-  <div class="ph__rule" aria-hidden="true"><span set:html={wing} /></div>
-  <p class="ph__lede">{lede}</p>
-  <slot />
+<header class="ph">
+  <Contour seed={seed} tone="leaf" opacity={0.2} />
+  <div class="wrap ph__in">
+    {kicker && <p class="mono kicker">{kicker}</p>}
+    <h1 id={id}>{title}</h1>
+    <p class="ph__lede">{lede}</p>
+    <slot />
+  </div>
 </header>
 
 <style>
-  .ph { padding-block: calc(var(--bar-h) + clamp(56px, 11vh, 120px)) clamp(48px, 8vh, 88px); }
-  h1 { font-size: var(--step-4); max-width: 14ch; }
-  .ph__rule { width: clamp(140px, 15vw, 200px); margin-top: 16px; color: #d08a63; }
-  .ph__rule :global(svg) { display: block; width: 100%; height: auto; }
-  .ph__lede { margin-top: 20px; max-width: 50ch; font-size: var(--step-0); color: color-mix(in srgb, var(--marble) 84%, transparent); }
+  .ph { position: relative; overflow: hidden; background: var(--mint); border-bottom: 1px solid var(--line); }
+  .ph__in { position: relative; padding-block: calc(var(--bar-h) + clamp(56px, 11vh, 120px)) clamp(48px, 8vh, 96px); }
+  h1 { font-size: var(--step-4); max-width: 14ch; margin-top: 14px; }
+  .ph__lede { margin-top: 22px; max-width: 52ch; font-size: var(--step-1); line-height: 1.5; color: var(--muted); }
 </style>

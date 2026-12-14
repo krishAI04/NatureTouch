@@ -1,25 +1,25 @@
 ---
-import { company } from '../../content/site';
 import CallLink from '../CallLink.astro';
+import Contour from '../Contour.astro';
 ---
 <section class="close" aria-labelledby="close-title">
+  <Contour seed={5} tone="jungle" opacity={0.1} />
   <div class="wrap close__grid">
-    <h2 id="close-title">Tell us about your plot.<br />We'll tell you what it can become.</h2>
-    <div class="close__actions">
-      <a class="btn btn--channel close__btn" href="/contact/">Discuss your site</a>
-      <CallLink size="lg" />
-      <CallLink kind="whatsapp" size="lg" />
-      <p class="close__addr">{company.address}</p>
+    <h2 id="close-title" data-reveal>Tell us about your plot.</h2>
+    <div class="close__actions" data-reveal style="--i:1">
+      <a class="btn btn--jungle close__btn" href="/contact/">Discuss your site <span aria-hidden="true">→</span></a>
+      <CallLink />
+      <CallLink kind="whatsapp" />
     </div>
   </div>
 </section>
 
 <style>
-  .close { background: var(--garden-800); border-top: var(--channel-line); padding-block: clamp(80px, 14vh, 160px); }
-  .close__grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 40px clamp(32px, 6vw, 96px); align-items: end; }
-  h2 { font-size: var(--step-3); max-width: 18ch; }
-  .close__actions { display: grid; gap: 10px; justify-items: start; }
-  .close__btn { min-height: 56px; padding: 0 30px; font-size: var(--step-0); margin-bottom: 8px; }
-  .close__addr { margin-top: 8px; font-size: var(--step--1); color: color-mix(in srgb, var(--marble) 80%, transparent); max-width: 36ch; }
-  @media (max-width: 899px) { .close__grid { grid-template-columns: 1fr; } }
+  .close { position: relative; overflow: hidden; background: var(--lime); color: var(--jungle); padding-block: var(--section); }
+  .close__grid { position: relative; display: flex; justify-content: space-between; align-items: end; gap: 32px 6vw; flex-wrap: wrap; }
+  h2 { font-size: clamp(2.8rem, 1.6rem + 5vw, 6rem); line-height: 0.95; max-width: 12ch; }
+  .close__actions { display: grid; gap: 6px; justify-items: start; }
+  .close__btn { min-height: 56px; padding: 0 28px; font-size: var(--step-0); margin-bottom: 10px; }
+  .close :global(.call__icon) { background: var(--jungle); color: var(--lime); }
+  .close :focus-visible { outline-color: var(--jungle); }
 </style>

@@ -1,74 +1,63 @@
 ---
-// The full list of gardens, kept quiet: one large count, and the names set as short lines with room around them.
-// Names with a case study are links (marble, underlined, arrow); the rest are muted text, so nothing looks clickable that isn't.
+// Every garden, set as a survey register: a number, the name, the kind of site.
+// Rows with a case study are links (arrow on the right); the rest are plain text, so nothing looks clickable that isn't.
 import { projectIndex } from '../../content/site';
-import { wing, arrow } from '../../lib/ornament';
-const groups = [
-  { key: 'Farmhouse', label: 'Farmhouses' },
-  { key: 'Residential', label: 'Residential' },
-  { key: 'Public', label: 'Public and institutional' },
-] as const;
-const cols = groups.map((g) => ({ ...g, items: projectIndex.filter((p) => p.type === g.key) }));
-const words = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
-const photographed = words[projectIndex.filter((p) => p.slug).length] ?? String(projectIndex.filter((p) => p.slug).length);
+import Contour from '../Contour.astro';
+interface Props { heading?: 'h2' | 'h3'; id?: string }
+const { heading = 'h2', id = 'idx-title' } = Astro.props;
+const H = heading;
+const kind = { Farmhouse: 'Farmhouse', Residential: 'Residential', Public: 'Public' } as const;
+const photographed = projectIndex.filter((p) => p.slug).length;
 ---
-<section class="idx" aria-labelledby="idx-title">
-  <div class="wrap idx__grid">
-    <div class="idx__count">
-      <p class="idx__num" aria-hidden="true">{projectIndex.length}</p>
-      <h2 id="idx-title">gardens and counting</h2>
-      <div class="idx__rule" aria-hidden="true"><span set:html={wing} /></div>
-      <p class="idx__note">Across Raipur and Naya Raipur. The {photographed} underlined ones have a full story.</p>
+<section class="idx" aria-labelledby={id}>
+  <Contour seed={23} tone="leaf" opacity={0.12} />
+  <div class="wrap idx__in">
+    <div class="sec-head" data-reveal>
+      <div>
+        <p class="mono kicker">Register · {projectIndex.length} sites</p>
+        <H id={id} class="idx__title">Every garden on our map</H>
+      </div>
+      <p class="idx__note">Across Raipur and Naya Raipur. The {photographed} with an arrow have a full story.</p>
     </div>
-    <div class="idx__cols">
-      {cols.map((col) => (
-        <div class="idx__col">
-          <h3>{col.label}</h3>
-          <ul>
-            {col.items.map((p) => (
-              <li>
-                {p.slug
-                  ? <a href={`/projects/${p.slug}/`}>{p.name.split(' ').slice(0, -1).join(' ')} <span class="idx__last">{p.name.split(' ').at(-1)}<span class="idx__go" aria-hidden="true" set:html={arrow} /></span></a>
-                  : <span class="idx__plain">{p.name}</span>}
-              </li>
-            ))}
-          </ul>
-        </div>
+    <ol class="idx__list">
+      {projectIndex.map((p, i) => (
+        <li>
+          {p.slug
+            ? <a class="idx__row idx__row--link" href={`/projects/${p.slug}/`}>
+                <span class="idx__n mono">{String(i + 1).padStart(2, '0')}</span><span class="idx__name">{p.name}</span><span class="idx__kind mono">{kind[p.type]}</span>
+                <span class="idx__go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+              </a>
+            : <span class="idx__row">
+                <span class="idx__n mono">{String(i + 1).padStart(2, '0')}</span><span class="idx__name">{p.name}</span><span class="idx__kind mono">{kind[p.type]}</span><span></span>
+              </span>}
+        </li>
       ))}
-    </div>
+    </ol>
   </div>
 </section>
 
 <style>
-  .idx { background: var(--garden-950); border-top: var(--channel-line); padding-block: clamp(96px, 16vh, 180px); }
-  .idx__grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(48px, 8vw, 140px); align-items: start; }
-
-  .idx__num { font: 400 clamp(6rem, 4rem + 9vw, 13rem)/0.8 var(--display); color: var(--marble); letter-spacing: -0.02em; }
-  h2 { margin-top: 18px; font-size: var(--step-2); }
-  .idx__rule { width: clamp(130px, 13vw, 170px); margin-top: 16px; color: #d08a63; }
-  .idx__rule :global(svg) { display: block; width: 100%; height: auto; }
-  .idx__note { margin-top: 18px; max-width: 30ch; font-size: var(--step--1); color: color-mix(in srgb, var(--marble) 72%, transparent); }
-
-  .idx__cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px clamp(28px, 4vw, 64px); padding-top: 12px; }
-  h3 { font: 600 0.78rem/1.3 var(--text); letter-spacing: 0.12em; text-transform: uppercase; color: #e9b98f; margin-bottom: 22px; }
-  .idx__col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
-  .idx__col li { font-size: var(--step-0); line-height: 1.35; }
-
-  .idx__col a {
-    display: inline; padding-block: 4px; text-decoration: none; color: var(--marble); box-decoration-break: clone; -webkit-box-decoration-break: clone;
-    background: linear-gradient(rgb(233 201 160 / 0.6), rgb(233 201 160 / 0.6)) 0 100% / 100% 1px no-repeat;
-    transition: background-size 0.3s var(--ease-out), color 0.2s var(--ease-out);
-  }
-  .idx__last { white-space: nowrap; } /* the arrow never drops onto a line of its own */
-  .idx__go { display: inline-block; vertical-align: middle; margin-left: 8px; width: 20px; color: var(--gold); transition: transform 0.3s var(--ease-out); }
-  .idx__go :global(svg) { display: block; width: 100%; height: auto; }
+  .idx { position: relative; overflow: hidden; padding-block: var(--section); }
+  .idx__in { position: relative; }
+  .idx__title { font-size: var(--step-3); margin-top: 10px; }
+  .idx__note { color: var(--muted); max-width: 34ch; }
+  .idx__list { list-style: none; margin: clamp(28px, 5vh, 48px) 0 0; padding: 0; columns: 2; column-gap: clamp(24px, 4vw, 64px); }
+  .idx__list li { break-inside: avoid; border-top: 1px solid var(--line); }
+  .idx__row { display: grid; grid-template-columns: 3em 1fr auto 28px; align-items: center; gap: 12px; min-height: 58px; padding: 8px 4px; text-decoration: none; }
+  .idx__n { color: var(--lime-ink); font-size: 0.7rem; }
+  .idx__name { font: 400 1.3rem/1.15 var(--display); }
+  .idx__kind { font-size: 0.66rem; color: var(--muted); }
+  .idx__row:not(.idx__row--link) .idx__name { color: var(--muted); }
+  .idx__go { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--lime); transition: transform 0.3s var(--ease-out); }
+  .idx__go svg { width: 15px; height: 15px; }
+  .idx__row--link { transition: background-color 0.25s var(--ease-out); }
   @media (hover: hover) and (pointer: fine) {
-    .idx__col a:hover { color: #f0d9b8; }
-    .idx__col a:hover .idx__go { transform: translateX(4px); }
+    .idx__row--link:hover { background: rgb(60 114 48 / 0.08); }
+    .idx__row--link:hover .idx__go { transform: translateX(3px); }
   }
-  .idx__plain { color: color-mix(in srgb, var(--marble) 62%, transparent); }
-
-  @media (max-width: 1099px) { .idx__grid { grid-template-columns: 1fr; } }
-  @media (max-width: 699px) { .idx__cols { grid-template-columns: 1fr; gap: 36px; } }
-  @media (prefers-reduced-motion: reduce) { .idx__col a, .idx__go { transition: none; } }
+  @media (max-width: 767px) {
+    .idx__list { columns: 1; }
+    .idx__row { grid-template-columns: 2.4em 1fr 28px; }
+    .idx__kind { display: none; }
+  }
 </style>

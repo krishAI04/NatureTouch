@@ -1,0 +1,29 @@
+---
+// Quiet survey-map line art for section grounds, frames and dividers. Drawn at build time: no JS.
+// Never place it over a photo.
+import { contourPaths } from '../lib/contour';
+
+interface Props {
+  seed: number;
+  tone?: 'jungle' | 'leaf' | 'mint' | 'lime';
+  opacity?: number;
+  levels?: number;
+  w?: number;
+  h?: number;
+  class?: string;
+}
+const { seed, tone = 'leaf', opacity = 0.16, levels = 14, w = 1600, h = 900, class: cls = '' } = Astro.props;
+const paths = contourPaths({ w, h, seed, levels, step: 22 });
+const color = { jungle: 'var(--jungle)', leaf: 'var(--leaf)', mint: 'var(--mint)', lime: 'var(--lime)' }[tone];
+---
+<svg class:list={['contour', cls]} viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"
+  style={`--c:${color};--o:${opacity}`}>
+  <g fill="none" stroke="var(--c)" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke">
+    {paths.map((p) => <path d={p.d} stroke-width={p.major ? 1.6 : 0.9} />)}
+  </g>
+</svg>
+
+<style>
+  .contour { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: var(--o); }
+  .contour path { vector-effect: non-scaling-stroke; }
+</style>

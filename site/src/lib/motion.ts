@@ -22,7 +22,6 @@ export function initSmoothScroll() {
   if (!motionOK() || lenis) return lenis;
   lenis = new Lenis({ lerp: 0.1, smoothWheel: true, anchors: true });
   lenis.on('scroll', ScrollTrigger.update);
-  if (document.documentElement.classList.contains('pl-wait')) lenis.stop(); // the homepage gateway starts it again
   gsap.ticker.add((t) => lenis?.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);
   return lenis;
@@ -30,8 +29,15 @@ export function initSmoothScroll() {
 
 export const getLenis = () => lenis;
 
-// the homepage gateway (PreloaderScript.astro) has opened: scrolling resumes and pinned scenes re-measure
-window.addEventListener('nt:gate-open', () => { lenis?.start(); ScrollTrigger.refresh(); });
+/** Elements marked [data-reveal] rise in once, when they first come near the viewport (CSS in global.css). */
+export function initReveal() {
+  const els = document.querySelectorAll<HTMLElement>('[data-reveal]');
+  if (!motionOK() || !('IntersectionObserver' in window)) { els.forEach((el) => el.classList.add('is-in')); return; }
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+  }, { rootMargin: '0px 0px -8% 0px' });
+  els.forEach((el) => io.observe(el));
+}
 
 /** Header hides on scroll down, returns on scroll up; solid once past the first screen. */
 export function initHeader(bar: HTMLElement) {

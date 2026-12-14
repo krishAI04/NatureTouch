@@ -9,18 +9,19 @@ const { title, description, og = 'home' } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL(`/og/${og}.jpg`, Astro.site);
 const full = title === 'Nature Touch' ? 'Nature Touch — Landscape design and build, Raipur' : `${title} — Nature Touch`;
-// the display face is preloaded so headings (and the homepage gateway) never flash in a fallback serif
-import gloockUrl from '@fontsource/gloock/files/gloock-latin-400-normal.woff2?url';
+// the display face is preloaded so headings never flash in a fallback serif
+import caslonUrl from '@fontsource/libre-caslon-display/files/libre-caslon-display-latin-400-normal.woff2?url';
 ---
 <!doctype html>
 <html lang="en">
   <head>
+    <script is:inline>document.documentElement.classList.add('js')</script>
     <meta charset="utf-8" />
-    <link rel="preload" as="font" type="font/woff2" href={gloockUrl} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href={caslonUrl} crossorigin />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{full}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#10291c" />
+    <meta name="theme-color" content="#13251a" />
     <meta property="og:title" content={full} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
@@ -42,8 +43,9 @@ import gloockUrl from '@fontsource/gloock/files/gloock-latin-400-normal.woff2?ur
     <Footer />
     <ActionBar />
     <script>
-      import { initSmoothScroll } from '../lib/motion';
+      import { initSmoothScroll, initReveal } from '../lib/motion';
       initSmoothScroll();
+      initReveal();
     </script>
   </body>
 </html>

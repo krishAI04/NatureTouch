@@ -1,42 +1,49 @@
-/* Nature Touch — char-bagh. Deep garden green carries the page; marble for light courses;
-   sandstone only as structure; channel aqua for active/progress; heritage lime as a small highlight. */
-@import "@fontsource/gloock/400.css";
-@import "@fontsource-variable/hanken-grotesk";
-@import "@fontsource/tiro-devanagari-hindi/400.css";
+/* Nature Touch v2 — Lush tropical, survey map.
+   Jungle carries the dark bands, mint is the page ground, fern the soft panels,
+   leaf lime the one accent (buttons on dark text, highlights on dark grounds). */
+@import "@fontsource/libre-caslon-display/400.css";
+@import "@fontsource/ibm-plex-sans/400.css";
+@import "@fontsource/ibm-plex-sans/600.css";
+@import "@fontsource/ibm-plex-mono/500.css";
 
 :root {
-  --garden-950: #0b2016;
-  --garden-900: #10291c;
-  --garden-800: #173826;
-  --garden-600: #2e5a3e;
-  --marble: #eef0eb;
-  --sandstone: #a8452f;
-  --sandstone-soft: #c46a50;
-  --channel: #7cc6b2;
-  --gold: #e9c9a0;         /* pale sandstone-gold: hairlines, arrows, numerals on dark and photo grounds */
-  --ink: #0f1f17;
+  --jungle: #13251a;
+  --jungle-2: #1b3324;      /* a step up from jungle: menu panel, hover on dark */
+  --leaf: #3c7230;
+  --mint: #e9f2de;
+  --fern: #cfe1bd;
+  --lime: #a6d46a;
+  --lime-ink: #33601a;      /* accent text on light grounds */
+  --water: #4a96be;         /* ponds in the sculpt game only */
+  --error: #a3271b;
+  --muted: #3f5446;         /* secondary text on mint/fern (7:1) */
+  --on-dark-muted: #bcd0b6; /* secondary text on jungle (9:1) */
+  --line: rgb(19 37 26 / 0.22);
+  --line-dark: rgb(233 242 222 / 0.18);
 
-  --display: "Gloock", "Times New Roman", serif;
-  --text: "Hanken Grotesk Variable", system-ui, sans-serif;
-  --deva: "Tiro Devanagari Hindi", "Nirmala UI", serif;
+  --display: "Libre Caslon Display", "Georgia", serif;
+  --text: "IBM Plex Sans", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  --deva: "Nirmala UI", "Noto Sans Devanagari", "Kohinoor Devanagari", "Mangal", sans-serif; /* system Devanagari: keeps the page to three font families */
 
-  --gutter: clamp(16px, 4vw, 64px);
+  --gutter: clamp(16px, 5vw, 80px);
   --max: 1440px;
   --bar-h: 72px;
+  --radius: 3px;
+  --section: clamp(72px, 12vh, 140px);
 
   --step--1: clamp(0.88rem, 0.84rem + 0.15vw, 0.97rem);
-  --step-0: clamp(1rem, 0.96rem + 0.22vw, 1.15rem);
+  --step-0: clamp(1rem, 0.96rem + 0.22vw, 1.13rem);
   --step-1: clamp(1.25rem, 1.12rem + 0.6vw, 1.6rem);
-  --step-2: clamp(1.75rem, 1.4rem + 1.5vw, 2.75rem);
-  --step-3: clamp(2.4rem, 1.6rem + 3.4vw, 4.8rem);
-  --step-4: clamp(2.8rem, 1.6rem + 5.6vw, 7rem);
+  --step-2: clamp(1.75rem, 1.4rem + 1.5vw, 2.6rem);
+  --step-3: clamp(2.5rem, 1.6rem + 3.4vw, 4.75rem);
+  --step-4: clamp(3rem, 1.6rem + 6vw, 8rem);
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
-  --channel-line: 1px solid color-mix(in srgb, var(--channel) 55%, transparent);
 
-  color-scheme: dark;
-  scrollbar-color: var(--garden-600) var(--garden-950);
+  color-scheme: light;
+  scrollbar-color: var(--leaf) var(--mint);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -46,49 +53,69 @@ html, body { overflow-x: clip; }
 img { color: transparent; }
 body {
   margin: 0; min-height: 100svh;
-  background: var(--garden-900); color: var(--marble);
+  background: var(--mint); color: var(--jungle);
   font-family: var(--text); font-size: var(--step-0); line-height: 1.6;
-  text-rendering: optimizeLegibility;
+  text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased;
 }
 img, video, svg { display: block; max-width: 100%; }
 a { color: inherit; }
 a, button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-h1, h2, h3 { margin: 0; font-family: var(--display); font-weight: 400; line-height: 1.04; letter-spacing: -0.005em; text-wrap: balance; }
+h1, h2, h3 { margin: 0; font-family: var(--display); font-weight: 400; line-height: 1.02; letter-spacing: -0.01em; text-wrap: balance; }
+h1 i, h2 i, h2 em, h1 em { font-style: italic; }
 p { margin: 0; text-wrap: pretty; }
-::selection { background: var(--channel); color: var(--garden-950); }
-:focus-visible { outline: 2px solid var(--channel); outline-offset: 3px; }
-input, textarea { caret-color: var(--channel); }
+::selection { background: var(--lime); color: var(--jungle); }
+:focus-visible { outline: 2px solid var(--leaf); outline-offset: 3px; }
+.on-dark :focus-visible, .on-dark:focus-visible { outline-color: var(--lime); }
+input, textarea, select { caret-color: var(--leaf); }
 
 .wrap { width: min(100% - 2 * var(--gutter), var(--max)); margin-inline: auto; }
-.deva { font-family: var(--deva); font-weight: 400; letter-spacing: 0; }
+.mono { font-family: var(--mono); font-size: 0.75rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; line-height: 1.4; }
+.kicker { color: var(--lime-ink); }
+.on-dark .kicker { color: var(--lime); }
+.deva { font-family: var(--deva); font-weight: 400; letter-spacing: 0; text-transform: none; }
 .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.on-dark { background: var(--jungle); color: var(--mint); }
 
 .skip {
   position: fixed; left: var(--gutter); top: 12px; z-index: 200; padding: 12px 18px;
-  background: var(--marble); color: var(--garden-950); font-weight: 600; text-decoration: none;
+  background: var(--lime); color: var(--jungle); font-weight: 600; text-decoration: none;
   transform: translateY(-160%); transition: transform 0.2s var(--ease-out);
 }
 .skip:focus { transform: none; }
 
+/* section heads: mono kicker, then a Caslon title; an optional link sits at the right */
+.sec-head { display: flex; justify-content: space-between; align-items: end; gap: 24px 4vw; flex-wrap: wrap; }
+.sec-head h2 { font-size: var(--step-3); margin-top: 10px; max-width: 18ch; }
+
 /* buttons */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-  min-height: 48px; padding: 0 24px; border: 0; border-radius: 999px; cursor: pointer;
-  background: var(--marble); color: var(--garden-950);
+  min-height: 48px; padding: 0 22px; border: 0; border-radius: var(--radius); cursor: pointer;
+  background: var(--lime); color: var(--jungle);
   font: 600 var(--step--1)/1 var(--text); letter-spacing: 0.01em; text-decoration: none;
-  transition: transform 0.16s var(--ease-out), background-color 0.2s var(--ease-out);
+  transition: transform 0.16s var(--ease-out), background-color 0.2s var(--ease-out), color 0.2s var(--ease-out);
 }
 .btn:active { transform: scale(0.97); }
-.btn--channel { background: var(--channel); }
-@media (hover: hover) and (pointer: fine) { .btn:hover { background: #fff; } .btn--channel:hover { background: #9bd8c7; } }
+.btn--jungle { background: var(--jungle); color: var(--mint); }
+.btn--ghost { background: transparent; color: inherit; box-shadow: inset 0 0 0 1.5px currentColor; }
+.btn--small { min-height: 42px; padding: 0 18px; }
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover { background: #b9e07f; }
+  .btn--jungle:hover { background: var(--leaf); color: #fff; }
+  .btn--ghost:hover { background: rgb(19 37 26 / 0.08); }
+  .on-dark .btn--ghost:hover { background: rgb(233 242 222 / 0.1); }
+}
 
 .link {
-  text-decoration: none; padding-block: 10px;
-  background: linear-gradient(currentColor, currentColor) 0 calc(100% - 6px) / 100% 1px no-repeat;
+  text-decoration: none; padding-block: 10px; font-weight: 600;
+  background: linear-gradient(currentColor, currentColor) 0 calc(100% - 6px) / 100% 1.5px no-repeat;
   transition: background-size 0.3s var(--ease-out);
 }
-@media (hover: hover) and (pointer: fine) { .link:hover { background-size: 0% 1px; background-position: 100% calc(100% - 6px); } }
+@media (hover: hover) and (pointer: fine) { .link:hover { background-size: 0% 1.5px; background-position: 100% calc(100% - 6px); } }
 
+/* scroll reveal (motion.ts adds .is-in); without JS or with reduced motion everything is simply shown */
+html.js:not(.reduce) [data-reveal] { opacity: 0; transform: translateY(24px); transition: opacity 0.8s var(--ease-out), transform 0.8s var(--ease-out); transition-delay: calc(var(--i, 0) * 80ms); }
+html.js:not(.reduce) [data-reveal].is-in { opacity: 1; transform: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .btn, .link, .skip { transition: none; }
