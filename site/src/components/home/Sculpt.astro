@@ -62,7 +62,7 @@ const tools = [
 </section>
 
 <style>
-  .play { position: relative; overflow: hidden; padding-block: var(--section); }
+  .play { position: relative; overflow: hidden; padding-block: var(--section); border-top: 1px solid var(--line-dark); }
   .play__in { position: relative; }
   .play__head { display: flex; justify-content: space-between; align-items: end; gap: 20px 4vw; flex-wrap: wrap; }
   h2 { font-size: var(--step-4); margin-top: 10px; line-height: 0.95; }
@@ -96,7 +96,9 @@ const tools = [
   .game__quests li.is-pop i { animation: pop 0.45s var(--ease-out); }
 
   .game__board { position: relative; height: min(62svh, 580px); min-height: 400px; border-radius: 6px; overflow: hidden; background: var(--mint); color: var(--jungle); }
-  .game__canvas { display: block; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
+  /* until the game starts, a finger on the board still scrolls the page; once playing, the board keeps every touch */
+  .game__canvas { display: block; width: 100%; height: 100%; cursor: crosshair; touch-action: pan-y; }
+  .game__canvas.is-live { touch-action: none; }
   .game__canvas:focus-visible { outline: 3px solid var(--leaf); outline-offset: -3px; }
   .game__start {
     position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 12px; white-space: nowrap;
@@ -221,7 +223,8 @@ const tools = [
     // ---- state ----
     let W = 0, Hh = 0, plot: Plot = createPlot(10, 10), tool: Tool = 'raise';
     let held: [number, number] | null = null, dirty = true, running = false, visible = false, raf = 0;
-    let cursor: [number, number] | null = null; // the keyboard marker
+    let cursor: [number, number] | null = null; // the keyboard marker, shown only once someone plays by keyboard
+    let keyed = false;
     let tint: ImageData, tcv = document.createElement('canvas'), tctx = tcv.getContext('2d')!;
     let lastTally = '';
     const BR = () => (W < 560 ? 44 : 70); // the brush shrinks on a narrow (phone) board
@@ -318,7 +321,7 @@ const tools = [
       leaves = leaves.filter((l) => l.life > 0 && l.y < Hh + 20);
       if (leaves.length) growing = true;
       // the keyboard marker
-      if (cursor && document.activeElement === cv) {
+      if (keyed && cursor && document.activeElement === cv) {
         const [x, y] = cursor;
         ctx.strokeStyle = INK; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.arc(x, y, 14, 0, Math.PI * 2); ctx.moveTo(x - 22, y); ctx.lineTo(x - 8, y); ctx.moveTo(x + 8, y); ctx.lineTo(x + 22, y);
@@ -352,6 +355,7 @@ const tools = [
 
     function endDemo() {
       startEl.classList.add('is-off');
+      cv!.classList.add('is-live');
       if (!demo) return;
       demo = false; ghost = null; pressing = false;
       startEl.classList.add('is-off');
@@ -383,9 +387,13 @@ const tools = [
 
     // ---- input ----
     const pos = (e: PointerEvent): [number, number] => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+    // a touch before the game has started is only a tap if the finger stays put; otherwise the page scrolls
+    let pending: { id: number; x: number; y: number } | null = null;
     cv.addEventListener('pointerdown', (e) => {
       if (e.button !== 0) return;
+      if (e.pointerType !== 'mouse' && !cv.classList.contains('is-live')) { pending = { id: e.pointerId, x: e.clientX, y: e.clientY }; return; }
       endDemo();
+      keyed = false;
       try { cv.setPointerCapture(e.pointerId); } catch { /* the pointer is already gone: carry on without capture */ }
       const p = pos(e);
       act(plot, tool, p[0], p[1], BR());
@@ -393,14 +401,21 @@ const tools = [
       dirty = true; update();
     });
     cv.addEventListener('pointermove', (e) => {
+      if (pending && Math.hypot(e.clientX - pending.x, e.clientY - pending.y) > 8) pending = null;
       if (!held) return;
       held = pos(e);
       brush(plot, held[0], held[1], tool === 'raise' ? 0.09 : -0.09, BR());
       dirty = true;
     });
     const release = () => { held = null; };
-    cv.addEventListener('pointerup', release);
-    cv.addEventListener('pointercancel', release);
+    cv.addEventListener('pointerup', (e) => {
+      if (pending && pending.id === e.pointerId) { // the first real tap starts the game and uses the tool once
+        pending = null; endDemo(); keyed = false;
+        const p = pos(e); act(plot, tool, p[0], p[1], BR()); dirty = true; update();
+      }
+      release();
+    });
+    cv.addEventListener('pointercancel', () => { pending = null; release(); });
     cv.addEventListener('lostpointercapture', release);
 
     const setTool = (t: Tool) => { tool = t; tools.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tool === t))); };
@@ -410,6 +425,7 @@ const tools = [
     cv.addEventListener('focus', () => { endDemo(); cursor ??= [W / 2, Hh / 2]; dirty = true; });
     cv.addEventListener('blur', () => { dirty = true; });
     cv.addEventListener('keydown', (e) => {
+      if (!keyed) { keyed = true; dirty = true; }
       const step = e.shiftKey ? 60 : 20;
       const move: Record<string, [number, number]> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
       cursor ??= [W / 2, Hh / 2];

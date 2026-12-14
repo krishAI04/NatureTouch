@@ -1,12 +1,12 @@
 ---
 import Mark from './Mark.astro';
 import CallLink from './CallLink.astro';
-import Contour from './Contour.astro';
+import LiveContour from './LiveContour.astro';
 import { company } from '../content/site';
 const year = 2026;
 ---
 <footer class="foot on-dark">
-  <Contour seed={41} tone="mint" opacity={0.07} />
+  <LiveContour seed={41} tone="mint" opacity={0.07} />
   <div class="wrap foot__grid">
     <div>
       <a class="foot__mark" href="/" aria-label="Nature Touch, home"><Mark /><span translate="no">Nature Touch</span></a>
@@ -27,7 +27,7 @@ const year = 2026;
 
 <style>
   .foot { position: relative; overflow: hidden; padding-block: clamp(56px, 9vh, 96px) 28px; font-size: var(--step--1); }
-  .foot > :not(svg) { position: relative; }
+  .foot > :not(.live) { position: relative; }
   .foot__grid { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 32px; }
   .foot__mark { display: inline-flex; gap: 10px; align-items: center; text-decoration: none; font: 400 2rem/1 var(--display); min-height: 44px; }
   .foot__sign { margin-top: 12px; color: var(--lime); }

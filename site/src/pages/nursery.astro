@@ -2,7 +2,6 @@
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
 import PlantNiche from '../components/PlantNiche.astro';
-import sandstone from '../assets/textures/sandstone.jpg';
 import { nursery, nurseryPlants, company } from '../content/site';
 
 // photographed groups get a row of niches; the others are listed by name
@@ -13,16 +12,16 @@ const ask = `${company.whatsapp}?text=${encodeURIComponent('Hello Nature Touch, 
 import Closing from '../components/home/Closing.astro';
 ---
 <Base title="Nursery" description="Nature Care, the Nature Touch nursery in Raipur: ornamental, decorative, indoor-outdoor, avenue, fruit and palm plants for the gardens we build." og="nursery">
-  <div class="nx" style={`--sand-tex:url("${sandstone.src}")`}>
-    <PageHead title="Grown at Nature Care" lede="Our own nursery grows the plants that go into every garden we build, so planting starts with stock we know. Six groups, a few shown here.">
+  <div class="nx">
+    <PageHead kicker="Our nursery · Nature Care" seed={18} title="Grown at Nature Care" lede="Our own nursery grows the plants that go into every garden we build, so planting starts with stock we know. Six groups, a few shown here.">
       <a class="btn nx__cta" href={ask}>Ask for the plant list</a>
     </PageHead>
 
     {shown.map((g, i) => (
-      <section class="nx-group" aria-labelledby={`g-${i}`}>
+      <section class={`nx-group ${i % 2 ? 'nx-group--fern' : ''}`} aria-labelledby={`g-${i}`}>
         <div class="wrap nx-group__grid">
           <div class="nx-group__head">
-            <p class="nx-group__n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</p>
+            <p class="nx-group__n mono kicker">Group {String(i + 1).padStart(2, '0')} · {g.plants.length} shown</p>
             <h2 id={`g-${i}`}>{g.name}</h2>
             <p>{g.note}</p>
           </div>
@@ -33,7 +32,7 @@ import Closing from '../components/home/Closing.astro';
       </section>
     ))}
 
-    <section class="nx-more" aria-labelledby="more-title">
+    <section class="nx-more on-dark" aria-labelledby="more-title">
       <div class="wrap nx-more__grid">
         <h2 id="more-title">Also grown</h2>
         {listed.map((g) => (
@@ -44,7 +43,7 @@ import Closing from '../components/home/Closing.astro';
         ))}
         <div class="nx-more__ask">
           <p>Stock changes with the season. Ask and we will send what is ready to plant.</p>
-          <a class="link" href={ask}>Ask on WhatsApp</a>
+          <a class="btn" href={ask}>Ask on WhatsApp</a>
         </div>
       </div>
     </section>
@@ -53,34 +52,28 @@ import Closing from '../components/home/Closing.astro';
 </Base>
 
 <style>
-  /* the whole page sits on the darkened red sandstone wall from the homepage */
-  .nx {
-    background-color: #4a2116;
-    background-image: linear-gradient(rgb(40 16 10 / 0.74), rgb(40 16 10 / 0.74)), var(--sand-tex);
-    background-size: auto, 520px;
-  }
   .nx__cta { margin-top: 28px; }
 
-  .nx-group { border-top: 1px solid rgb(233 201 160 / 0.22); padding-block: clamp(64px, 11vh, 120px); }
+  .nx-group { padding-block: var(--section); }
+  .nx-group--fern { background: var(--fern); }
+  .nx-group--fern :global(.niche__ground) { background-color: var(--mint); }
   .nx-group__grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(32px, 6vw, 100px); align-items: end; }
-  .nx-group__n { font: 400 var(--step-1)/1 var(--display); color: #e9b98f; }
-  h2 { margin-top: 8px; font-size: var(--step-3); }
-  .nx-group__head p:last-child { margin-top: 14px; max-width: 34ch; color: color-mix(in srgb, var(--marble) 84%, transparent); }
+  h2 { margin-top: 10px; font-size: var(--step-3); }
+  .nx-group__head p:last-child { margin-top: 14px; max-width: 34ch; color: var(--muted); }
   .nx-group__row { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2.4vw, 36px); align-items: end; }
 
-  .nx-more { border-top: 1px solid rgb(233 201 160 / 0.22); padding-block: clamp(64px, 11vh, 120px) clamp(96px, 14vh, 160px); }
+  .nx-more { padding-block: var(--section); }
   .nx-more__grid { display: grid; grid-template-columns: minmax(0, 4fr) repeat(2, minmax(0, 4fr)); gap: 32px clamp(32px, 6vw, 100px); align-items: start; }
-  .nx-more h3 { font: 400 var(--step-2)/1.1 var(--display); }
-  .nx-more__item p { margin-top: 10px; max-width: 34ch; color: color-mix(in srgb, var(--marble) 84%, transparent); }
-  .nx-more__ask { grid-column: 2 / -1; padding-top: 24px; border-top: 1px solid rgb(233 201 160 / 0.22); display: flex; flex-wrap: wrap; gap: 8px 32px; align-items: center; justify-content: space-between; }
-  .nx-more__ask p { color: color-mix(in srgb, var(--marble) 84%, transparent); }
+  .nx-more h3 { font: 400 var(--step-2)/1.1 var(--display); color: var(--lime); }
+  .nx-more__item p { margin-top: 10px; max-width: 34ch; color: var(--on-dark-muted); }
+  .nx-more__ask { grid-column: 2 / -1; padding-top: 24px; border-top: 1px solid var(--line-dark); display: flex; flex-wrap: wrap; gap: 14px 32px; align-items: center; justify-content: space-between; }
+  .nx-more__ask p { color: var(--on-dark-muted); }
 
   @media (max-width: 899px) {
     .nx-group__grid, .nx-more__grid { grid-template-columns: 1fr; }
-    .nx-group__row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .nx-more__ask { grid-column: auto; }
   }
-  /* phones: two niches a row; a lone last niche is centred instead of left hanging */
+  /* phones: two plants a row; a lone last one is centred instead of left hanging */
   @media (max-width: 599px) {
     .nx-group__row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .nx-group__row > li:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - clamp(16px, 2.4vw, 36px) / 2); }

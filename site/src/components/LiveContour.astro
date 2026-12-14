@@ -3,11 +3,12 @@
 // and a tap or click sends a ripple through the lines. Purely decorative (aria-hidden), never over a photo.
 // Without JS, or with reduced motion, the build-time SVG (Contour.astro) stays in its place.
 import Contour from './Contour.astro';
-interface Props { seed: number; opacity?: number }
-const { seed, opacity = 0.1 } = Astro.props;
+interface Props { seed: number; opacity?: number; tone?: 'lime' | 'mint' }
+const { seed, opacity = 0.1, tone = 'lime' } = Astro.props;
+const color = tone === 'mint' ? '#e9f2de' : '#a6d46a';
 ---
-<div class="live" data-live data-seed={seed} aria-hidden="true">
-  <Contour seed={seed} tone="lime" opacity={opacity} class="live__still" />
+<div class="live" data-live data-seed={seed} data-color={color} aria-hidden="true">
+  <Contour seed={seed} tone={tone} opacity={opacity} class="live__still" />
   <canvas class="live__canvas" style={`--o:${Math.min(1, opacity * 2.4)}`}></canvas>
 </div>
 
@@ -72,7 +73,7 @@ const { seed, opacity = 0.1 } = Astro.props;
       for (const r of ripples) r.t += dt;
       ripples = ripples.filter((r) => r.t < 2.6);
       ctx.clearRect(0, 0, W, H);
-      ctx.strokeStyle = '#a6d46a';
+      ctx.strokeStyle = root.dataset.color || '#a6d46a';
       levels.forEach((L, li) => {
         const seg = marchingSquares(grid, cols, rows, CS, L);
         if (!seg.length) return;

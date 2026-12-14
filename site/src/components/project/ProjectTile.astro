@@ -3,10 +3,10 @@
 // The photo carries a view-transition name so it grows into the case-study hero.
 import { Image } from 'astro:assets';
 import type { Project } from '../../content/site';
-import { coverOf } from '../../lib/project-photos';
+import { heroOf } from '../../lib/project-photos';
 interface Props { project: Project; n: number; sizes?: string; eager?: boolean; class?: string; cover?: ImageMetadata }
 const { project: p, n, sizes = '(min-width: 1100px) 30vw, (min-width: 700px) 46vw, 92vw', eager = false, class: cls = '', cover } = Astro.props;
-const src = cover ?? coverOf(p.slug);
+const src = cover ?? heroOf(p.slug); // the sharpest photo, the same one the case-study hero grows into
 // never ask for a width the photo doesn't have: an upscaled card looks soft
 const widths = [480, 720, 1080, 1440, 1920].filter((w) => w <= src.width);
 ---

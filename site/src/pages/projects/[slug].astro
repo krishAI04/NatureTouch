@@ -6,7 +6,6 @@ import ProjectFilm from '../../components/project/ProjectFilm.astro';
 import { projects, plantsByType, type Project } from '../../content/site';
 import { photosOf, heroOf, keyOf } from '../../lib/project-photos';
 import { photoAlt } from '../../content/photo-alt';
-import { wing, arrow } from '../../lib/ornament';
 import Closing from '../../components/home/Closing.astro';
 
 export function getStaticPaths() {
@@ -22,6 +21,7 @@ const rest = photos.filter((ph) => ph !== hero);
 const sharp = rest.filter((ph) => ph.height >= 560);
 const walk = (sharp.length >= 2 ? sharp : rest).slice(0, 5);
 const plants = plantsByType[p.type] ?? plantsByType.Residential;
+const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 const facts = [
   { k: 'Type', v: p.type },
   { k: 'Location', v: p.place },
@@ -31,27 +31,27 @@ const facts = [
 ---
 <Base title={p.name} description={`${p.name}: ${p.type.toLowerCase()} landscape in ${p.place} by Nature Touch. ${p.story}`} og={`project-${p.slug}`}>
   <section class="cs-hero" data-dark-hero aria-labelledby="cs-title">
-    <Image src={hero} alt={photoAlt[keyOf(hero)] ?? `${p.name}, ${p.type.toLowerCase()} garden in ${p.place}`} widths={[960, 1440, 1920, 2400]} sizes="100vw" class="cs-hero__img" loading="eager" fetchpriority="high" quality={72} style={`view-transition-name: p-${p.slug}; view-transition-class: proj`} />
+    <Image src={hero} alt={photoAlt[keyOf(hero)] ?? `${p.name}, ${p.type.toLowerCase()} garden in ${p.place}`} widths={[960, 1440, 1920, 2400].filter((w) => w <= hero.width)} sizes="100vw" class="cs-hero__img" loading="eager" fetchpriority="high" quality={80} style={`view-transition-name: p-${p.slug}; view-transition-class: proj`} />
     <div class="cs-hero__text wrap">
-      <p class="cs-hero__eyebrow"><a href="/projects/">Projects</a> · {p.type}</p>
+      <p class="mono cs-hero__eyebrow"><a href="/projects/">Projects</a> · {p.type}</p>
       <h1 id="cs-title">{p.name}</h1>
-      <div class="cs-hero__flourish" aria-hidden="true"><span set:html={wing} class="l" /><i></i><span set:html={wing} /></div>
-      <p class="cs-hero__place">{p.place}</p>
     </div>
   </section>
 
-  <section class="cs-facts" aria-label="Project facts">
-    <dl class="wrap cs-facts__row">
-      {facts.map((f) => <div><dt>{f.k}</dt><dd>{f.v}</dd></div>)}
-    </dl>
-  </section>
-
-  <section class="cs-story wrap" aria-labelledby="cs-story-title">
-    <h2 id="cs-story-title" class="visually-hidden">About the project</h2>
-    <p class="cs-story__lede">{p.story}</p>
-    <div class="cs-story__scope">
-      <h3>What we did</h3>
-      <ul>{p.scope.map((s) => <li>{s}</li>)}</ul>
+  <section class="cs-atlas" aria-labelledby="cs-story-title">
+    <div class="wrap cs-atlas__grid">
+      <div>
+        <p class="mono kicker">Field notes</p>
+        <h2 id="cs-story-title" class="visually-hidden">About {p.name}</h2>
+        <p class="cs-story__lede">{p.story}</p>
+      </div>
+      <dl class="cs-facts">
+        {facts.map((f) => <div><dt class="mono">{f.k}</dt><dd>{f.v}</dd></div>)}
+      </dl>
+    </div>
+    <div class="wrap cs-scope">
+      <h3 class="mono kicker">What we did</h3>
+      <ul>{p.scope.map((s, i) => <li><span class="mono">{String(i + 1).padStart(2, '0')}</span>{s}</li>)}</ul>
     </div>
   </section>
 
@@ -59,11 +59,11 @@ const facts = [
   <ProjectFilm slug={p.slug} name={p.name} />
 
   <a class="cs-next" href={`/projects/${next.slug}/`}>
-    <Image src={nextCover} alt="" widths={[960, 1440]} sizes="100vw" class="cs-next__img" loading="lazy" quality={60} />
+    <Image src={nextCover} alt="" widths={[960, 1440].filter((w) => w <= nextCover.width)} sizes="100vw" class="cs-next__img" loading="lazy" quality={70} />
     <span class="cs-next__text wrap">
-      <span class="cs-next__eyebrow">Next project</span>
+      <span class="mono cs-next__eyebrow">Next garden</span>
       <span class="cs-next__name">{next.name}</span>
-      <span class="cs-next__meta">{next.type} · {next.place}</span>
+      <span class="mono cs-next__meta">{next.type} · {next.place}</span>
       <span class="cs-next__arrow" aria-hidden="true" set:html={arrow} />
     </span>
   </a>
@@ -71,58 +71,47 @@ const facts = [
 </Base>
 
 <style>
-  /* hero: the cover photo, grown from the tile that was tapped */
-  .cs-hero { position: relative; height: 88svh; min-height: 520px; overflow: hidden; display: flex; align-items: flex-end; }
+  /* hero: the photo, grown from the tile that was tapped; only a light shade at the foot for the title */
+  .cs-hero { position: relative; height: 88svh; min-height: 520px; overflow: hidden; display: flex; align-items: flex-end; background: var(--leaf); color: #fff; }
   .cs-hero__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .cs-hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgb(8 24 16 / 0.94), rgb(8 24 16 / 0.6) 45%, rgb(8 24 16 / 0.25) 70%, rgb(8 24 16 / 0.8)); }
-  .cs-hero__text { position: relative; z-index: 1; text-shadow: 0 1px 14px rgb(6 20 13 / 0.7); padding-bottom: clamp(40px, 8vh, 88px); display: grid; justify-items: center; text-align: center; gap: 10px; }
-  .cs-hero__eyebrow { font-size: var(--step--1); letter-spacing: 0.02em; color: #f0d9b8; }
-  .cs-hero__eyebrow a { text-decoration: none; border-bottom: 1px solid currentColor; padding-block: 8px 2px; }
-  h1 { font-size: var(--step-4); max-width: 16ch; }
-  .cs-hero__flourish { display: flex; align-items: center; gap: 6px; color: var(--gold); }
-  .cs-hero__flourish > span { width: clamp(80px, 9vw, 120px); }
-  .cs-hero__flourish :global(svg) { display: block; width: 100%; height: auto; }
-  .cs-hero__flourish .l :global(svg) { transform: scaleX(-1); }
-  .cs-hero__flourish i { width: 7px; height: 7px; background: currentColor; transform: rotate(45deg); flex: none; }
-  .cs-hero__place { font-size: var(--step-0); color: color-mix(in srgb, var(--marble) 88%, transparent); }
+  .cs-hero::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgb(10 20 14 / 0.5), transparent 18%, transparent 52%, rgb(10 20 14 / 0.72)); }
+  .cs-hero__text { position: relative; z-index: 1; padding-bottom: clamp(40px, 8vh, 88px); }
+  .cs-hero__eyebrow { text-shadow: 0 1px 10px rgb(10 20 14 / 0.85); }
+  .cs-hero__eyebrow a { text-decoration: none; border-bottom: 1px solid currentColor; padding-block: 10px 2px; }
+  h1 { margin-top: 12px; font-size: clamp(2.8rem, 1.4rem + 5.6vw, 7.2rem); line-height: 0.95; max-width: 14ch; text-shadow: 0 2px 30px rgb(10 20 14 / 0.5); }
 
-  /* facts: four bays separated by sandstone hairlines */
-  .cs-facts { background: var(--garden-950); border-block: 1px solid rgb(233 201 160 / 0.25); }
-  .cs-facts__row { margin-block: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .cs-facts__row div { padding: clamp(20px, 3vh, 32px) clamp(12px, 2vw, 28px); text-align: center; }
-  .cs-facts__row div + div { border-left: 1px solid rgb(233 201 160 / 0.25); }
-  dt { font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase; color: #e9b98f; }
-  dd { margin: 6px 0 0; font: 400 var(--step-1)/1.2 var(--display); }
+  /* the field atlas: the story beside its facts, then the scope as a numbered list */
+  .cs-atlas { padding-block: var(--section); }
+  .cs-atlas__grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: clamp(32px, 6vw, 96px); align-items: start; }
+  .cs-story__lede { margin-top: 14px; font: 400 var(--step-2)/1.2 var(--display); letter-spacing: -0.01em; max-width: 30ch; }
+  .cs-facts { margin: 0; border-top: 1.5px solid var(--jungle); }
+  .cs-facts div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .cs-facts dt { color: var(--lime-ink); font-size: 0.7rem; }
+  .cs-facts dd { margin: 0; font: 400 1.25rem/1.2 var(--display); text-align: right; }
+  .cs-scope { margin-top: clamp(48px, 8vh, 88px); }
+  .cs-scope ul { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+  .cs-scope li { display: grid; gap: 10px; padding: 18px; background: var(--fern); border-radius: var(--radius); font: 400 1.2rem/1.2 var(--display); }
+  .cs-scope li .mono { color: var(--lime-ink); font-size: 0.68rem; }
 
-  .cs-story { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: clamp(32px, 6vw, 96px); padding-block: clamp(64px, 11vh, 128px); align-items: start; }
-  .cs-story__lede { font: 400 var(--step-2)/1.25 var(--display); max-width: 30ch; }
-  .cs-story__scope h3 { font: 400 1.3rem/1.2 var(--display); color: #e9b98f; padding-bottom: 12px; border-bottom: 1px solid rgb(233 201 160 / 0.3); }
-  .cs-story__scope ul { list-style: none; margin: 0; padding: 0; }
-  .cs-story__scope li { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 1px solid color-mix(in srgb, var(--marble) 10%, transparent); }
-  .cs-story__scope li::before { content: ''; width: 6px; height: 6px; flex: none; background: #c46a50; transform: rotate(45deg); }
-
-  /* next project: the following garden waits behind a dark veil */
-  .cs-next { position: relative; display: flex; align-items: center; min-height: 60svh; overflow: hidden; text-decoration: none; border-top: var(--channel-line); }
+  /* next garden: its photo behind a soft jungle veil */
+  .cs-next { position: relative; display: flex; align-items: center; min-height: 60svh; overflow: hidden; text-decoration: none; color: #fff; background: var(--jungle); }
   .cs-next__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease-out); }
-  .cs-next::after { content: ''; position: absolute; inset: 0; background: rgb(8 24 16 / 0.76); transition: background-color 0.5s var(--ease-out); }
-  .cs-next__text { position: relative; z-index: 1; display: grid; justify-items: center; text-align: center; gap: 8px; }
-  .cs-next__eyebrow { font: 400 1.15rem/1.2 var(--display); color: #f2d2b0; }
+  .cs-next::after { content: ''; position: absolute; inset: 0; background: rgb(10 20 14 / 0.62); transition: background-color 0.5s var(--ease-out); }
+  .cs-next__text { position: relative; z-index: 1; display: grid; justify-items: center; text-align: center; gap: 10px; }
+  .cs-next__eyebrow { color: var(--lime); }
   .cs-next__name { font: 400 var(--step-4)/1.02 var(--display); }
-  .cs-next__meta { color: color-mix(in srgb, var(--marble) 86%, transparent); }
-  .cs-next__arrow { display: grid; place-items: center; width: 56px; height: 56px; margin-top: 12px; border-radius: 50%; border: 1px solid var(--gold); outline: 1px solid rgb(233 201 160 / 0.45); outline-offset: 3px; color: #f0d9b8; }
-  .cs-next__arrow :global(svg) { width: 28px; height: auto; }
+  .cs-next__meta { color: var(--fern); }
+  .cs-next__arrow { display: grid; place-items: center; width: 56px; height: 56px; margin-top: 10px; border-radius: 50%; background: var(--lime); color: var(--jungle); transition: transform 0.3s var(--ease-out); }
+  .cs-next__arrow :global(svg) { width: 24px; height: 24px; }
+  .cs-next:focus-visible { outline: 3px solid var(--lime); outline-offset: -6px; }
   @media (hover: hover) and (pointer: fine) {
     .cs-next:hover .cs-next__img { transform: scale(1.04); }
-    .cs-next:hover::after { background: rgb(8 24 16 / 0.55); }
+    .cs-next:hover::after { background: rgb(10 20 14 / 0.45); }
+    .cs-next:hover .cs-next__arrow { transform: translateX(4px); }
   }
 
-  @media (max-width: 899px) {
-    .cs-facts__row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .cs-facts__row div:nth-child(3) { border-left: 0; }
-    .cs-facts__row div:nth-child(n + 3) { border-top: 1px solid rgb(233 201 160 / 0.25); }
-    .cs-story { grid-template-columns: 1fr; }
-  }
-  @media (prefers-reduced-motion: reduce) { .cs-next__img, .cs-next::after { transition: none; } }
+  @media (max-width: 899px) { .cs-atlas__grid { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { .cs-next__img, .cs-next::after, .cs-next__arrow { transition: none; } }
 </style>
 
 <script>

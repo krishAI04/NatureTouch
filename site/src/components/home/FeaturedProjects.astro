@@ -9,21 +9,44 @@ import { photoAlt } from '../../content/photo-alt';
 import { photosOf, keyOf } from '../../lib/project-photos';
 
 const H = 340; // tallest row height in CSS px (the rows scale down on smaller screens)
-// every photo big enough to stay sharp at row height, dealt round-robin across the gardens so neighbours differ
-const pools = projects.map((p) => photosOf(p.slug).filter((m) => m.width >= 700 && m.height >= 420).map((img) => ({ p, img })));
-const dealt: { p: (typeof projects)[number]; img: ImageMetadata }[] = [];
+type Tile = { name: string; meta: string; href: string; img: ImageMetadata; alt: string };
+// every photo we have: each case study's photos, the extra originals in assets/gallery (tools/make_gallery.py),
+// and the two unattributed garden photos in projects/misc (they open the projects page)
+const extras = import.meta.glob<{ default: ImageMetadata }>('../../assets/gallery/*.jpg', { eager: true });
+const extraAlt: Record<string, string> = {
+  'khanuj-khanna-1': 'A curving lawn edged with palms and flowering beds',
+  'khanuj-khanna-2': 'A circular lawn ringed by a stone path, planting and palms',
+  'khanuj-khanna-3': 'Lily leaves and water plants at the edge of a pond',
+  'avinash-new-county-1': 'A play area with a slide and swings beside a lawn path',
+  'avinash-new-county-2': 'Stepping stones through clipped shrubs to a doorway',
+};
+const pools: Tile[][] = projects.map((p) => {
+  const meta = `${p.type} · ${p.place}`, href = `/projects/${p.slug}/`;
+  const own = photosOf(p.slug).map((img) => ({ name: p.name, meta, href, img, alt: photoAlt[keyOf(img)] ?? `${p.name}, ${p.place}` }));
+  const more = Object.entries(extras).filter(([k]) => k.includes(`/gallery/${p.slug}-`)).sort(([x], [y]) => x.localeCompare(y))
+    .map(([k, m]) => ({ name: p.name, meta, href, img: m.default, alt: extraAlt[k.split('/').pop()!.replace('.jpg', '')] ?? p.name }));
+  return [...own, ...more];
+});
+const misc = photosOf('misc');
+pools.push(misc.map((img, i) => ({
+  name: 'A Nature Touch garden', meta: 'Raipur', href: '/projects/', img,
+  alt: ['A terrace view over a landscaped residential garden with bougainvillea', 'A tiled garden fountain with bubbling jets on a lawn'][i] ?? 'A garden by Nature Touch',
+})));
+// dealt round-robin across the gardens so neighbours differ, then split into two rows
+const dealt: Tile[] = [];
 for (let round = 0; pools.some((q) => q.length > round); round++) for (const q of pools) if (q[round]) dealt.push(q[round]);
 const rows = [dealt.filter((_, i) => i % 2 === 0), dealt.filter((_, i) => i % 2 === 1)];
 const total = dealt.length;
 const sizeFor = (img: ImageMetadata) => {
   const w = Math.round((H * img.width) / img.height);
-  return { w, widths: [w, w * 2].filter((x) => x <= img.width).concat(img.width < w * 2 ? [img.width] : []) };
+  // never ask for more pixels than the photo has: small originals are served at their own size
+  return { w, widths: [...new Set([w, w * 2].map((x) => Math.min(x, img.width)))] };
 };
 ---
 <section class="gal on-dark" aria-labelledby="feat-title" data-gal>
   <div class="wrap sec-head gal__head" data-reveal>
     <div>
-      <p class="mono kicker">Selected gardens · {projects.length} gardens · {total} photos</p>
+      <p class="mono kicker">Our gardens · {total} photos</p>
       <h2 id="feat-title">Gardens we have built</h2>
     </div>
     <a class="link gal__all" href="/projects/">All {projects.length} case studies</a>
@@ -33,14 +56,14 @@ const sizeFor = (img: ImageMetadata) => {
     {rows.map((row, r) => (
       <div class="gal__row" data-row data-dir={r === 0 ? -1 : 1}>
         <ul class="gal__track" data-track>
-          {[0, 1].map((copy) => row.map(({ p, img }) => {
-            const s = sizeFor(img);
+          {[0, 1].map((copy) => row.map((t) => {
+            const s = sizeFor(t.img);
             return (
               <li aria-hidden={copy === 1 ? 'true' : undefined}>
-                <a class="gal__tile" href={`/projects/${p.slug}/`} tabindex={copy === 1 ? -1 : undefined} draggable="false">
-                  <Image src={img} alt={copy === 1 ? '' : (photoAlt[keyOf(img)] ?? `${p.name}, ${p.place}`)} widths={s.widths} sizes={`${s.w}px`}
-                    quality={78} loading="lazy" draggable="false" class="gal__img" style={`aspect-ratio:${img.width}/${img.height}`} />
-                  <span class="gal__chip"><b>{p.name}</b><span class="mono">{p.type} · {p.place}</span></span>
+                <a class="gal__tile" href={t.href} tabindex={copy === 1 ? -1 : undefined} draggable="false">
+                  <Image src={t.img} alt={copy === 1 ? '' : t.alt} widths={s.widths} sizes={`${s.w}px`}
+                    quality={78} loading="lazy" draggable="false" class="gal__img" style={`aspect-ratio:${t.img.width}/${t.img.height}`} />
+                  <span class="gal__chip"><b>{t.name}</b><span class="mono">{t.meta}</span></span>
                 </a>
               </li>
             );
@@ -49,8 +72,10 @@ const sizeFor = (img: ImageMetadata) => {
       </div>
     ))}
   </div>
-  <p class="wrap gal__hint mono" aria-hidden="true">Drag to explore ⟷</p>
-  <span class="gal__cursor" aria-hidden="true" data-cursor>Drag</span>
+  <div class="wrap gal__foot">
+    <p class="gal__hint mono" aria-hidden="true">Drag to explore ⟷</p>
+    <button type="button" class="gal__pause mono" aria-pressed="false" data-pause>Pause</button>
+  </div>
 </section>
 
 <style>
@@ -81,16 +106,12 @@ const sizeFor = (img: ImageMetadata) => {
     .gal__chip .mono { display: none; }
     .gal__chip b { font-size: 1rem; }
   }
-  .gal__hint { margin-top: 18px; color: var(--on-dark-muted); text-align: center; }
-  .gal__cursor {
-    position: fixed; left: 0; top: 0; z-index: 60; display: grid; place-items: center; width: 84px; height: 84px; margin: -42px 0 0 -42px;
-    border-radius: 50%; background: var(--lime); color: var(--jungle); font-weight: 600; pointer-events: none;
-    transform: translate3d(var(--x, -200px), var(--y, -200px), 0) scale(0); transition: transform 0.25s var(--ease-out);
-  }
-  .gal__cursor.is-on { transform: translate3d(var(--x), var(--y), 0) scale(1); }
-  .gal__cursor.is-down { transform: translate3d(var(--x), var(--y), 0) scale(0.8); }
-  @media (hover: none), (pointer: coarse) { .gal__cursor { display: none; } }
-  @media (prefers-reduced-motion: reduce) { .gal__img, .gal__chip, .gal__cursor { transition: none; } }
+  .gal__foot { margin-top: 14px; display: flex; justify-content: center; align-items: center; gap: 18px; }
+  .gal__hint { color: var(--on-dark-muted); }
+  .gal__pause { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line-dark); background: none; color: var(--mint); cursor: pointer; }
+  .gal__pause[aria-pressed='true'] { background: var(--lime); color: var(--jungle); border-color: var(--lime); }
+  .gal__pause:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) { .gal__img, .gal__chip { transition: none; } }
 </style>
 
 <script>
@@ -99,28 +120,28 @@ const sizeFor = (img: ImageMetadata) => {
   const root = document.querySelector<HTMLElement>('[data-gal]');
   if (root) {
     const area = root.querySelector<HTMLElement>('.gal__rows')!;
-    const cursor = root.querySelector<HTMLElement>('[data-cursor]')!;
     const AUTO = motionOK() ? 0.45 : 0; // px per frame at 60fps
     const rows = [...root.querySelectorAll<HTMLElement>('[data-row]')].map((el) => ({
       el, track: el.querySelector<HTMLElement>('[data-track]')!, dir: Number(el.dataset.dir),
-      x: 0, v: 0, half: 0, hover: false,
+      x: 0, v: 0, half: 0, hover: false, focus: false,
     }));
-    const measure = () => rows.forEach((r) => { r.half = r.track.scrollWidth / 2; if (r.dir > 0 && r.x === 0) r.x = -r.half / 2; });
+    const gap = () => parseFloat(getComputedStyle(rows[0].track).columnGap) || 0;
+    const measure = () => rows.forEach((r) => { r.half = (r.track.scrollWidth + gap()) / 2; if (r.dir > 0 && r.x === 0) r.x = -r.half / 2; });
     const wrap = (r: (typeof rows)[number]) => { if (r.half) { r.x = ((r.x % r.half) - r.half) % r.half; } };
 
     // ---- the loop: drift, glide after a throw, ease back to the drift ----
-    let raf = 0, visible = false, last = 0, drag: { r: (typeof rows)[number]; x0: number; y0: number; lx: number; moved: number; t: number; vx: number } | null = null;
+    let raf = 0, visible = false, last = 0, paused = false, suppressUntil = 0, drag: { r: (typeof rows)[number]; x0: number; y0: number; lx: number; moved: number; t: number; vx: number } | null = null;
     function frame(now: number) {
       raf = 0;
       if (!visible) return;
       const k = Math.min(3, (now - (last || now)) / 16.67); last = now;
       for (const r of rows) {
         if (drag?.r !== r) {
-          const target = r.hover ? 0 : AUTO * r.dir;
+          const target = r.hover || paused ? 0 : AUTO * r.dir;
           r.v += (target - r.v) * (Math.abs(r.v) > Math.abs(target) + 0.5 ? 0.04 : 0.06) * k;
           r.x += r.v * k;
         }
-        wrap(r);
+        if (!r.focus) wrap(r);
         r.track.style.transform = `translate3d(${r.x}px, 0, 0)`;
       }
       raf = requestAnimationFrame(frame);
@@ -134,10 +155,8 @@ const sizeFor = (img: ImageMetadata) => {
       const r = rows.find((x) => x.el === rowEl);
       if (!r) return;
       drag = { r, x0: e.clientX, y0: e.clientY, lx: e.clientX, moved: 0, t: performance.now(), vx: 0 };
-      cursor.classList.add('is-down');
     });
     addEventListener('pointermove', (e) => {
-      cursor.style.setProperty('--x', `${e.clientX}px`); cursor.style.setProperty('--y', `${e.clientY}px`);
       if (!drag) return;
       const dx = e.clientX - drag.lx, now = performance.now();
       // a finger moving mostly up or down is a page scroll, not a drag
@@ -147,33 +166,37 @@ const sizeFor = (img: ImageMetadata) => {
     });
     const end = () => {
       if (!drag) return;
-      drag.r.v = Math.max(-40, Math.min(40, drag.vx)); // the throw carries on
+      const still = performance.now() - drag.t > 80;
+      drag.r.v = still ? 0 : Math.max(-40, Math.min(40, drag.vx)); // the throw carries on
       const moved = drag.moved; drag = null;
-      area.classList.remove('is-dragging'); cursor.classList.remove('is-down');
-      if (moved > 6) area.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); }, { capture: true, once: true });
+      area.classList.remove('is-dragging');
+      if (moved > 6) suppressUntil = performance.now() + 60;
     };
     addEventListener('pointerup', end);
     addEventListener('pointercancel', end);
     area.addEventListener('dragstart', (e) => e.preventDefault());
+    area.addEventListener('click', (ev) => { if (performance.now() < suppressUntil) { ev.preventDefault(); ev.stopPropagation(); } }, { capture: true });
 
-    // ---- hover slows the row under the mouse; the lime Drag cursor follows ----
+
+    // ---- hover slows the row under the mouse ----
     rows.forEach((r) => {
       r.el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') r.hover = true; });
       r.el.addEventListener('pointerleave', () => { r.hover = false; });
     });
-    area.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') cursor.classList.add('is-on'); });
-    area.addEventListener('pointerleave', () => cursor.classList.remove('is-on'));
 
     // ---- keyboard: a focused photo is brought into view and its row holds still ----
     area.addEventListener('focusin', (e) => {
       const tile = (e.target as HTMLElement).closest('a'); const r = rows.find((x) => x.el.contains(tile));
       if (!tile || !r) return;
-      r.hover = true;
-      const box = tile.getBoundingClientRect(), view = r.el.getBoundingClientRect();
-      if (box.left < view.left + 24) r.x += view.left + 24 - box.left;
-      else if (box.right > view.right - 24) r.x -= box.right - (view.right - 24);
+      r.hover = true; r.focus = true;
+      // the browser scrolls the clipped row to show the photo; the scroll listener below turns that into the row's offset
     });
-    area.addEventListener('focusout', () => rows.forEach((r) => (r.hover = false)));
+    area.addEventListener('focusout', () => rows.forEach((r) => { r.hover = false; r.focus = false; r.el.scrollLeft = 0; }));
+    // the browser scrolls a clipped row to show a focused photo; fold that scroll into the row's own offset instead
+    rows.forEach((r) => r.el.addEventListener('scroll', () => { if (r.el.scrollLeft) { r.x -= r.el.scrollLeft; r.el.scrollLeft = 0; } }, { passive: true }));
+    const pauseBtn = root.querySelector<HTMLButtonElement>('[data-pause]')!;
+    if (!AUTO) pauseBtn.hidden = true; // nothing moves under reduced motion
+    pauseBtn.addEventListener('click', () => { paused = !paused; pauseBtn.setAttribute('aria-pressed', String(paused)); pauseBtn.textContent = paused ? 'Play' : 'Pause'; });
 
     // ---- only while on screen ----
     new ResizeObserver(measure).observe(area);

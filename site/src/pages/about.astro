@@ -8,19 +8,17 @@ import { about, company } from '../content/site';
 import { photosOf } from '../lib/project-photos';
 import planRaw from '../assets/svg/plan-farmhouse.svg?raw';
 import after from '../assets/scene/after-farmhouse.jpg';
-import marble from '../assets/textures/marble.jpg';
+import Contour from '../components/Contour.astro';
 
 const wide = photosOf('khanuj-khanna')[2];
 const plan = planRaw.replace('<svg ', '<svg class="ab-plan__svg" aria-hidden="true" ');
-const numerals = ['I', 'II', 'III', 'IV'];
+
 ---
 <Base title="About" description={`${company.name}: landscape architects and builders in Raipur, with our own nursery. ${about.lede}`} og="about">
-  <PageHead title="Gardens drawn and built in Raipur" lede={about.lede} />
+  <PageHead kicker="About Nature Touch" seed={21} title="Gardens drawn and built in Raipur" lede={about.lede} />
 
   <figure class="ab-wide wrap">
-    <div class="ab-wide__frame">
-      <Image src={wide} alt="A paved walk with spiral stone patterns, lined with palms and flowering beds, at the Khanuj Khanna residence" widths={[960, 1440, 2048]} sizes="(min-width: 1440px) 1312px, 92vw" class="ab-wide__img" loading="eager" />
-    </div>
+    <Image src={wide} alt="A paved walk with spiral stone patterns, lined with palms and flowering beds, at the Khanuj Khanna residence" widths={[960, 1440, 2048].filter((w) => w <= wide.width)} sizes="(min-width: 1440px) 1312px, 92vw" quality={80} class="ab-wide__img" loading="eager" />
   </figure>
 
   <!-- DEMO copy: the story and the studio are written for the pitch -->
@@ -32,12 +30,13 @@ const numerals = ['I', 'II', 'III', 'IV'];
     </div>
   </section>
 
-  <section class="ab-studio" aria-labelledby="studio-title" style={`--marble-tex:url("${marble.src}")`}>
+  <section class="ab-studio on-dark" aria-labelledby="studio-title">
     <div class="wrap ab-studio__grid">
       <div class="ab-studio__copy">
+        <p class="mono kicker">The studio</p>
         <h2 id="studio-title">Architects in house</h2>
         <p>Every project starts as a measured plan: paths, lawns, water, light and planting, drawn to the site's sun and soil. The plan below became the Vinay Bajaj farmhouse garden.</p>
-        <a class="link" href="/projects/vinay-bajaj-farm-house/">See the finished garden</a>
+        <a class="link ab-studio__link" href="/projects/vinay-bajaj-farm-house/">See the finished garden</a>
       </div>
       <figure class="ab-plan">
         <div class="ab-plan__sheet">
@@ -49,15 +48,18 @@ const numerals = ['I', 'II', 'III', 'IV'];
     </div>
   </section>
 
-  <section class="ab-steps wrap" aria-labelledby="steps-title">
+  <section class="ab-steps" aria-labelledby="steps-title">
+  <Contour seed={27} tone="leaf" opacity={0.14} />
+  <div class="wrap ab-steps__in">
+    <p class="mono kicker">Process</p>
     <h2 id="steps-title">How we work</h2>
-    <!-- four steps laid out as a char-bagh: quadrants split by water channels meeting at a pool -->
-    <ol class="ab-steps__quad">
+    <!-- four steps as stations along one survey line -->
+    <ol class="ab-steps__row">
       {about.steps.map((s, i) => (
-        <li><span class="ab-steps__n" aria-hidden="true">{numerals[i]}</span><h3>{s.title}</h3><p>{s.text}</p></li>
+        <li data-reveal style={`--i:${i}`}><span class="ab-steps__n mono" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span><h3>{s.title}</h3><p>{s.text}</p></li>
       ))}
-      <li class="ab-steps__pool" aria-hidden="true"></li>
     </ol>
+  </div>
   </section>
 
   <ProofStrip />
@@ -65,46 +67,41 @@ const numerals = ['I', 'II', 'III', 'IV'];
 </Base>
 
 <style>
-  .ab-wide { margin-block: 0; }
-  .ab-wide__frame { position: relative; aspect-ratio: 21 / 9; overflow: hidden; border-radius: 4px; }
-  .ab-wide__frame::after { content: ''; position: absolute; inset: 12px; border-radius: 2px; pointer-events: none; border: 1px solid rgb(233 201 160 / 0.7); outline: 1px solid rgb(233 201 160 / 0.35); outline-offset: 4px; }
-  .ab-wide__img { width: 100%; height: 100%; object-fit: cover; }
+  .ab-wide { margin-block: clamp(32px, 6vh, 64px) 0; }
+  .ab-wide__img { width: 100%; height: auto; aspect-ratio: 21 / 9; object-fit: cover; border-radius: 6px; }
 
-  .ab-story { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 6vw, 100px); padding-block: clamp(80px, 14vh, 160px); }
+  .ab-story { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 6vw, 100px); padding-block: var(--section); }
   h2 { font-size: var(--step-3); }
-  .ab-story__text { display: grid; gap: 18px; max-width: 58ch; font-size: var(--step-1); line-height: 1.5; color: color-mix(in srgb, var(--marble) 88%, transparent); }
+  .ab-story__text { display: grid; gap: 18px; max-width: 58ch; font-size: var(--step-1); line-height: 1.5; color: var(--muted); }
 
-  .ab-studio { background: var(--garden-950); border-block: 1px solid rgb(233 201 160 / 0.2); padding-block: clamp(80px, 14vh, 160px); }
+  .ab-studio { padding-block: var(--section); }
   .ab-studio__grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(32px, 6vw, 100px); align-items: center; }
-  .ab-studio__copy p { margin-top: 18px; max-width: 40ch; color: color-mix(in srgb, var(--marble) 84%, transparent); }
-  .ab-studio__copy .link { display: inline-block; margin-top: 18px; }
+  .ab-studio h2 { margin-top: 10px; }
+  .ab-studio__copy p:not(.kicker) { margin-top: 18px; max-width: 40ch; color: var(--on-dark-muted); }
+  .ab-studio__link { display: inline-block; margin-top: 18px; color: var(--lime); }
   .ab-plan { margin: 0; }
-  /* the plan in sandstone ink over a faded photo, on a marble sheet */
-  .ab-plan__sheet {
-    position: relative; aspect-ratio: 3 / 2; padding: 0; border-radius: 4px; overflow: hidden;
-    background-color: var(--marble); background-image: var(--marble-tex); background-size: 600px;
-    box-shadow: inset 0 0 0 8px var(--marble), inset 0 0 0 9px rgb(168 69 47 / 0.5);
-  }
-  .ab-plan__photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.32; filter: grayscale(0.5); mix-blend-mode: multiply; }
-  .ab-plan__sheet :global(.ab-plan__svg) { position: absolute; inset: 0; width: 100%; height: 100%; stroke: var(--sandstone); }
-  .ab-plan figcaption { margin-top: 12px; font-size: var(--step--1); color: color-mix(in srgb, var(--marble) 70%, transparent); }
+  /* the plan in leaf ink over a faded photo, on a mint survey sheet */
+  .ab-plan__sheet { position: relative; aspect-ratio: 3 / 2; border-radius: 6px; overflow: hidden; background: var(--mint); box-shadow: inset 0 0 0 10px var(--mint), inset 0 0 0 11.5px var(--jungle); }
+  .ab-plan__photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.35; filter: grayscale(0.4); mix-blend-mode: multiply; }
+  .ab-plan__sheet :global(.ab-plan__svg) { position: absolute; inset: 0; width: 100%; height: 100%; stroke: var(--leaf); }
+  .ab-plan figcaption { margin-top: 12px; font-size: var(--step--1); color: var(--on-dark-muted); }
 
-  .ab-steps { padding-block: clamp(80px, 14vh, 160px); }
-  .ab-steps__quad { position: relative; list-style: none; margin: clamp(32px, 6vh, 56px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ab-steps__quad li:not(.ab-steps__pool) { padding: clamp(24px, 4vw, 48px); }
-  .ab-steps__quad li:nth-child(1), .ab-steps__quad li:nth-child(3) { border-right: 2px solid var(--channel); }
-  .ab-steps__quad li:nth-child(3), .ab-steps__quad li:nth-child(4) { border-top: 2px solid var(--channel); }
-  .ab-steps__pool { position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; transform: translate(-50%, -50%) rotate(45deg); background: var(--garden-900); border: 2px solid var(--channel); box-shadow: 0 0 0 6px var(--garden-900); }
-  .ab-steps__n { font: 400 var(--step-1)/1 var(--display); color: #e9b98f; }
-  h3 { margin-top: 12px; font-size: var(--step-2); }
-  .ab-steps__quad p { margin-top: 10px; max-width: 36ch; color: color-mix(in srgb, var(--marble) 82%, transparent); }
+  .ab-steps { position: relative; overflow: hidden; background: var(--fern); padding-block: var(--section); }
+  .ab-steps__in { position: relative; }
+  .ab-steps h2 { margin-top: 10px; }
+  .ab-steps__row { list-style: none; margin: clamp(32px, 6vh, 56px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; counter-reset: s; }
+  .ab-steps__row li { position: relative; padding: 24px 22px 28px; background: var(--mint); border-radius: var(--radius); }
+  /* the survey line joining the stations */
+  .ab-steps__row li:not(:last-child)::after { content: ''; position: absolute; top: 34px; right: -14px; width: 14px; border-top: 2px dashed var(--leaf); }
+  .ab-steps__n { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--lime); color: var(--jungle); }
+  h3 { margin-top: 18px; font-size: var(--step-2); }
+  .ab-steps__row p { margin-top: 10px; max-width: 36ch; color: var(--muted); }
 
   @media (max-width: 899px) {
-    .ab-wide__frame { aspect-ratio: 4 / 3; }
+    .ab-wide__img { aspect-ratio: 4 / 3; }
     .ab-story, .ab-studio__grid { grid-template-columns: 1fr; }
-    .ab-steps__quad { grid-template-columns: 1fr; }
-    .ab-steps__quad li:not(.ab-steps__pool) { border-right: 0 !important; border-top: 2px solid var(--channel); padding-inline: 0; }
-    .ab-steps__quad li:first-child { border-top: 0; }
-    .ab-steps__pool { display: none; }
+    .ab-steps__row { grid-template-columns: 1fr 1fr; }
+    .ab-steps__row li::after { display: none; }
   }
+  @media (max-width: 559px) { .ab-steps__row { grid-template-columns: 1fr; } }
 </style>
