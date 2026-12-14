@@ -4,32 +4,61 @@ import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
 import Closing from '../components/home/Closing.astro';
 import { chapters, projects } from '../content/site';
-import { heroOf } from '../lib/project-photos';
-import dusk from '../assets/scene/dusk-pergola.jpg';
+import { photosOf } from '../lib/project-photos';
+import { cropTo } from '../lib/crop';
+import { crumbs } from '../lib/seo';
 
-// each chapter opens onto real work that shows it; intros are DEMO
-const detail: Record<string, { numeral: string; intro: string; photo: ImageMetadata; alt: string; seen: string; note?: string }> = {
+// each chapter opens onto real, sharp work that shows it, with two smaller photos of particular services
+const pic = (slug: string, n: string) => photosOf(slug)[Number(n) - 1];
+type Shot = { photo: ImageMetadata; alt: string; cap: string };
+const detail: Record<string, { numeral: string; intro: string; photo: ImageMetadata; alt: string; seen: string; more: Shot[] }> = {
   'design-build': {
     numeral: '01', intro: 'Every garden starts as a drawing by our own architects, and the same company builds it, so nothing is lost between plan and site.',
-    photo: heroOf('signature-home'), alt: 'Aerial of the Signature Homes podium garden, drawn as one zigzag of paths and lawns', seen: 'signature-home',
+    photo: pic('godrej-greenvale-estate', '01'), alt: 'A linear park with foxtail palms, a stepping-stone path and a stone water channel', seen: 'godrej-greenvale-estate',
+    more: [
+      { photo: pic('godrej-greenvale-estate', '10'), alt: 'Planting around a brick sales gallery on a paved forecourt', cap: 'Sales-gallery landscape' },
+      { photo: pic('modern-house', '05'), alt: 'An elephant-ear plant in an atrium planter', cap: 'Interior landscape' },
+    ],
+  },
+  planting: {
+    numeral: '02', intro: 'Trees, palms, hedges and colour, chosen for Raipur heat and much of it grown in our own nursery.',
+    photo: pic('avenue-gardens', '08'), alt: 'An avenue of young trees above red coleus beds', seen: 'avenue-gardens',
+    more: [
+      { photo: pic('courtyard-farmhouse', '03'), alt: 'A row of fan palms above a planted bank', cap: 'Palm groves' },
+      { photo: pic('courtyard-farmhouse', '06'), alt: 'A curving stamped path past topiary and palms', cap: 'Topiary & hedges' },
+    ],
   },
   water: {
-    numeral: '02', intro: 'Pools, fountains and rills for the eye; irrigation, treatment and harvesting so the garden drinks well through a Raipur summer.',
-    photo: heroOf('raipur-airport'), alt: 'A fountain and lawns in front of Raipur airport', seen: 'raipur-airport',
+    numeral: '03', intro: 'Pools, channels and fountains for the eye; irrigation, treatment and harvesting so the garden drinks well through a Raipur summer.',
+    photo: pic('modern-house', '03'), alt: 'A pool edged with trees and screening shrubs', seen: 'modern-house',
+    more: [
+      { photo: pic('godrej-greenvale-estate', '12'), alt: 'A long lawn with a stone water channel and foxtail palms', cap: 'Water channels' },
+      { photo: pic('modern-house', '04'), alt: 'A pool deck framed by a palm and dense planting', cap: 'Pool gardens' },
+    ],
   },
   built: {
-    numeral: '03', intro: 'Decks, pergolas and paths made for the site, in timber, stone and brick that weather well.',
-    photo: heroOf('khanuj-khanna'), alt: 'A timber pergola and deck at the Khanuj Khanna residence', seen: 'khanuj-khanna',
+    numeral: '04', intro: 'Pavilions, decks, drives and planted walls made for the site, in steel, timber, stone and brick that weather well.',
+    photo: pic('courtyard-farmhouse', '09'), alt: 'A steel pavilion with leaf-patterned panels in a shaded garden', seen: 'courtyard-farmhouse',
+    more: [
+      { photo: pic('courtyard-farmhouse', '14'), alt: 'A clipped hedge island beside a stamped drive and front steps', cap: 'Stamped drives' },
+      { photo: pic('modern-house', '06'), alt: 'A green wall of round planters beside a gate', cap: 'Green walls' },
+    ],
   },
   light: {
-    numeral: '04', intro: 'Uplights in the trees, low lights along the paths and a warm glow under the pergola, so the garden is used after dark.',
-    photo: dusk, alt: 'A pergola at dusk with uplights and a warm pendant', seen: 'khanuj-khanna', note: 'Illustration of the Khanuj Khanna pergola at dusk.',
+    numeral: '05', intro: 'Bollards along the paths, lamps among the lawns and light on sculpture, so the garden is used after dark.',
+    photo: pic('godrej-greenvale-estate', '02'), alt: 'A rust-red leaf sculpture beside a stone path lit by low bollards', seen: 'godrej-greenvale-estate',
+    more: [
+      { photo: pic('courtyard-farmhouse', '23'), alt: 'Stepping stones set in a lawn between garden lamps', cap: 'Garden lamps' },
+      { photo: pic('godrej-greenvale-estate', '06'), alt: 'A terrace with tall lamp posts, planters and lily borders', cap: 'Terrace lighting' },
+    ],
   },
 };
+const total = chapters.reduce((n, c) => n + c.services.length, 0);
+const words = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 const name = (slug: string) => projects.find((p) => p.slug === slug)!.name;
 ---
-<Base title="Services" description="Twelve landscape services in four chapters: design and build, water, built outdoors and light. Drawn by our architects, built by our own teams in Raipur." og="services">
-  <PageHead kicker="Services · 12 in 4 chapters" seed={14} title="One team for the whole garden" lede="Twelve services in four chapters. Our architects draw the garden, our teams build it, and the nursery grows what goes into it." />
+<Base fullTitle title="Landscaping Services in Raipur — Nature Touch" description={`${total} landscaping services in Raipur: landscape design, planting and lawns, water features, irrigation, pergolas, paving and garden lighting, by our own teams.`} schema={[crumbs(Astro.site!, [{ name: 'Services', path: '/services/' }])]} og="services">
+  <PageHead kicker={`Services · ${total} in ${chapters.length} chapters`} seed={14} title="One team for the whole garden" lede={`${total} services in ${words[chapters.length]} chapters. Our architects draw the garden, our teams build it, and the nursery grows what goes into it.`} />
 
   <nav class="svx-toc wrap" aria-label="Chapters">
     <ol>
@@ -39,14 +68,19 @@ const name = (slug: string) => projects.find((p) => p.slug === slug)!.name;
 
   {chapters.map((c, i) => {
     const d = detail[c.id];
+    const crop = cropTo(d.photo, 4 / 5, [480, 720, 960, 1280]); // 4:5 frame, cropped on the server
     return (
       <section class={`svx ${i % 2 ? 'svx--flip on-dark' : ''}`} id={c.id} aria-labelledby={`${c.id}-title`}>
         <div class="wrap svx__grid">
           <figure class="svx__media">
-            <Image src={d.photo} alt={d.alt} widths={[480, 720, 1080, 1440].filter((w) => w <= d.photo.width)} sizes="(min-width: 900px) 40vw, 92vw" quality={80} class="svx__img" loading={i === 0 ? 'eager' : 'lazy'} />
-            <figcaption>
-              {d.note ? d.note + ' ' : 'Seen at '}<a href={`/projects/${d.seen}/`}>{d.note ? 'See the project' : name(d.seen)}</a>
-            </figcaption>
+            <Image src={d.photo} alt={d.alt} width={crop.width} height={crop.height} widths={crop.widths} fit="cover" sizes="(min-width: 900px) 40vw, 92vw" quality={80} class="svx__img" loading={i === 0 ? 'eager' : 'lazy'} />
+            <figcaption>Seen at <a href={`/projects/${d.seen}/`}>{name(d.seen)}</a></figcaption>
+            <ul class="svx__more">
+              {d.more.map((m) => {
+                const c2 = cropTo(m.photo, 4 / 3, [320, 480, 640]);
+                return <li><Image src={m.photo} alt={m.alt} width={c2.width} height={c2.height} widths={c2.widths} fit="cover" sizes="(min-width: 900px) 19vw, 45vw" quality={78} loading="lazy" /><span class="mono">{m.cap}</span></li>;
+              })}
+            </ul>
           </figure>
           <div class="svx__body">
             <p class="svx__num mono kicker">Chapter {d.numeral} · {c.services.length} {c.services.length === 1 ? 'service' : 'services'}</p>
@@ -78,6 +112,10 @@ const name = (slug: string) => projects.find((p) => p.slug === slug)!.name;
   .svx--flip .svx__media { order: 2; }
 
   .svx__media { margin: 0; }
+  .svx__more { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .svx__more img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 6px; }
+  .svx__more .mono { display: block; margin-top: 8px; font-size: 0.68rem; color: var(--lime-ink); }
+  .svx--flip .svx__more .mono { color: var(--lime); }
   .svx__img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 6px; }
   figcaption { margin-top: 12px; font-size: var(--step--1); color: var(--muted); }
   .svx--flip figcaption { color: var(--on-dark-muted); }
@@ -98,6 +136,22 @@ const name = (slug: string) => projects.find((p) => p.slug === slug)!.name;
     .svx--flip .svx__media { order: 0; }
     .svx__img { aspect-ratio: 4 / 3; }
     .svx__list li { grid-template-columns: 1fr; }
+  }
+  /* phones: the photo, one line of intro and the services as name chips; the long blurbs and extra photos stay on wider screens */
+  @media (max-width: 599px) {
+    .svx { padding-block: 56px; }
+    .svx__grid { gap: 22px; }
+    .svx__img { aspect-ratio: 16 / 10; }
+    .svx__more, figcaption { display: none; }
+    h2 { font-size: var(--step-2); }
+    .svx__intro { margin-top: 10px; font-size: var(--step-0); }
+    .svx__list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; border: 0; }
+    .svx__list li { display: block; padding: 9px 14px; border: 1px solid var(--line); border-radius: 999px; }
+    .svx--flip .svx__list li { border-color: var(--line-dark); }
+    .svx__list h3 { font: 500 0.88rem/1.2 var(--sans); }
+    .svx__list p { display: none; }
+    .svx-toc ol { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(var(--gutter, 20px) * -1); padding-inline: var(--gutter, 20px); }
+    .svx-toc li { flex: none; }
   }
   @media (prefers-reduced-motion: reduce) { .svx-toc a { transition: none; } }
 </style>

@@ -15,39 +15,40 @@ os.makedirs(OUT, exist_ok=True)
 
 FPS, SEC, FADE = 30, 5.0, 1.0
 W, H = 1280, 720
-CRF = {"hero-reel": "35", "khanuj-khanna": "35"}  # foliage-dense films need more compression
+# v2: films only from sharp sources (camera originals or the 14 Dec 2026 set), encoded at CRF 29 (checked crisp, about 5 MB) so they stay crisp.
+# The old films cut from small WhatsApp photos were dropped; their pages simply show no film.
+CRF = {}
+QUALITY = "29"
 
 FILMS = {
-    "hero-reel": [("khanuj-khanna", "01"), ("khanuj-khanna", "04"), ("vinay-bajaj-farm-house", "01"), ("khanuj-khanna", "06"), ("signature-home", "01")],
-    "khanuj-khanna": [("khanuj-khanna", n) for n in ("04", "05", "06", "07", "08")],
-    "avinash-new-county": [("avinash-new-county", n) for n in ("01", "02", "06", "07")],
-    "avinash-maruti-home": [("avinash-maruti-home", n) for n in ("01", "02", "03")],
-    "vinay-bajaj-farm-house": [("vinay-bajaj-farm-house", n) for n in ("01", "02", "03")],
-    "signature-home": [("signature-home", n) for n in ("01", "02", "03")],
-    "romansque": [("romansque", n) for n in ("01", "02", "03", "04")],
-    "raipur-airport": [("raipur-airport", n) for n in ("01", "03", "04", "05")],
-    "serikhedi": [("serikhedi", n) for n in ("01", "02", "03")],
-    "jspl-naya-raipur": [("jspl-naya-raipur", n) for n in ("01", "02", "03", "04")],
+    "khanuj-khanna": [("khanuj-khanna", n) for n in ("01", "04", "05", "06", "08")],
+    "godrej-greenvale-estate": [("godrej-greenvale-estate", n) for n in ("01", "04", "08", "09", "12")],
+    "courtyard-farmhouse": [("courtyard-farmhouse", n) for n in ("01", "06", "11", "13", "19")],
+    "avenue-gardens": [("avenue-gardens", n) for n in ("01", "07", "09", "11", "12")],
+    "riverside-woods": [("riverside-woods", n) for n in ("01", "02", "05", "06", "08")],
 }
 
 # alternate the move so consecutive shots don't feel identical
 MOVES = [
-    "z='min(1.0+0.001*on,1.05)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'",           # slow push in
-    "z='1.05':x='(iw-iw/zoom)*on/{n}':y='ih/2-(ih/zoom/2)'",                             # pan left→right
-    "z='max(1.05-0.001*on,1.0)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'",           # slow pull out
-    "z='1.05':x='(iw-iw/zoom)*(1-on/{n})':y='ih/2-(ih/zoom/2)'",                         # pan right→left
+    "z='1.0+0.06*on/{n}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'",                    # push in, for the whole shot
+    "z='1.06':x='(iw-iw/zoom)*on/{n}':y='ih/2-(ih/zoom/2)'",                             # pan left→right
+    "z='1.06-0.06*on/{n}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'",                    # pull out, for the whole shot
+    "z='1.06':x='(iw-iw/zoom)*(1-on/{n})':y='ih/2-(ih/zoom/2)'",                         # pan right→left
 ]
+# every move runs the full length of its shot (the old push/pull stopped after 50 frames, which read as a pause),
+# and each still is scaled 4x before zoompan so its whole-pixel steps are a quarter of an output pixel: no judder
+SUPER = 4
 
 
 def film(name, shots):
     frames = int(FPS * SEC)
     inputs, chains = [], []
     for i, (slug, n) in enumerate(shots):
-        inputs += ["-loop", "1", "-t", str(SEC), "-i", os.path.join(SRC, slug, f"{n}.jpg")]
+        inputs += ["-loop", "1", "-framerate", str(FPS), "-t", str(SEC), "-i", os.path.join(SRC, slug, f"{n}.jpg")]  # same rate in and out: no dropped or doubled frames
         move = MOVES[i % len(MOVES)].format(n=frames)
         chains.append(
-            f"[{i}]scale={W*2}:{H*2}:force_original_aspect_ratio=increase,crop={W*2}:{H*2},"
-            f"zoompan={move}:d={frames}:s={W}x{H}:fps={FPS},trim=duration={SEC},setsar=1,format=yuv420p[s{i}]"
+            f"[{i}]scale={W*SUPER}:{H*SUPER}:force_original_aspect_ratio=increase,crop={W*SUPER}:{H*SUPER},format=yuv444p,"  # full-res chroma: zoompan can move 1 px, not snap to even px (a stall every ~30 frames)
+            f"zoompan={move}:d={frames}:s={W}x{H}:fps={FPS},trim=duration={SEC},setpts=PTS-STARTPTS,fps={FPS},setsar=1,format=yuv420p[s{i}]"
         )
     last, offset = "s0", SEC - FADE
     for i in range(1, len(shots)):
@@ -56,7 +57,7 @@ def film(name, shots):
         last, offset = out, offset + SEC - FADE
     mp4 = os.path.join(OUT, f"{name}.mp4")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *inputs, "-filter_complex", ";".join(chains),
-                    "-map", f"[{last}]", "-an", "-c:v", "libx264", "-preset", "veryslow", "-tune", "film", "-crf", CRF.get(name, "33"),
+                    "-map", f"[{last}]", "-an", "-c:v", "libx264", "-preset", "slow", "-tune", "film", "-crf", CRF.get(name, QUALITY),
                     "-movflags", "+faststart", "-pix_fmt", "yuv420p", mp4], check=True)
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", mp4, "-frames:v", "1", "-q:v", "4",
                     os.path.join(OUT, f"{name}.jpg")], check=True)

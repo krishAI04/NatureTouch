@@ -5,8 +5,9 @@ import ProjectTile from '../../components/project/ProjectTile.astro';
 import Closing from '../../components/home/Closing.astro';
 import { projects, projectIndex } from '../../content/site';
 const others = projectIndex.filter((p) => !p.slug);
+import { crumbs } from '../../lib/seo';
 ---
-<Base title="Projects" description="Landscape projects by Nature Touch: farmhouses, townships and public gardens across Raipur and Naya Raipur." og="projects">
+<Base fullTitle title="Landscape Projects in Raipur & Naya Raipur — Nature Touch" description="Gardens we have designed and built across Raipur and Naya Raipur: farmhouses, villas, townships, the airport and campus landscapes, with photos of each." og="projects" schema={[crumbs(Astro.site!, [{ name: 'Projects', path: '/projects/' }])]}>
   <PageHead kicker={`Projects · ${projects.length} case studies`} title="Gardens we have built" seed={9}
     lede="Farmhouses, townships and the city's public spaces, each drawn by our architects and built by our own teams." />
 

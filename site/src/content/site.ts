@@ -29,6 +29,45 @@ export type Project = {
 };
 
 export const projects: Project[] = [
+  // 14 Dec 2026 photo set: sharp, recent photographs, so these lead the site.
+  // Godrej Greenvale Estate was identified online from the hoardings in the photos (name, road and 47 acres are public).
+  // The others are named for what the garden is (Krish, 15 Dec: descriptive names, not place names); no client addresses.
+  {
+    slug: 'godrej-greenvale-estate', name: 'Godrej Greenvale Estate', type: 'Residential township', place: 'Old Dhamtari Road, Raipur',
+    year: '2025', area: '47 acres', photos: 12,
+    scope: ['Show gardens', 'Linear park and water channel', 'Palm walks', 'Sales gallery landscape'],
+    story: 'Show gardens for a plotted township: a long linear park with a stone water channel and foxtail palms, stepping-stone walks under young trees, and planting around the sales gallery.',
+  },
+  {
+    slug: 'courtyard-farmhouse', name: 'Courtyard Farmhouse', type: 'Farmhouse', place: 'Raipur',
+    year: '2025', area: 'Farmhouse estate', photos: 23,
+    scope: ['Stamped drives', 'Verandah planting', 'Palm groves', 'Garden pavilion'],
+    story: 'Curving stamped drives between clipped hedges lead to a bungalow, a Buddha in its own round garden, shaded lawns with palm groves and a steel pavilion under the trees.',
+  },
+  {
+    slug: 'modern-house', name: 'Modern House', type: 'Residential', place: 'Raipur',
+    year: '2025', area: 'Private residence', photos: 6,
+    scope: ['Lawn and planting', 'Pool garden', 'Atrium planting', 'Green wall'],
+    story: 'Soft curves of lawn against a crisp concrete house: palms and frangipani along the walls, planting round the pool, an alocasia atrium inside and a green wall at the gate.',
+  },
+  {
+    slug: 'garden-villa', name: 'Garden Villa', type: 'Residential', place: 'Raipur',
+    year: '2025', area: 'Private residence', photos: 6,
+    scope: ['Verandah planting', 'Plunge pool garden', 'Stairwell topiary', 'Entrance planters'],
+    story: 'Planting that runs from the garden into the house: a shaded verandah, a plunge pool tucked into greenery, a topiary in the stairwell and planters at every door.',
+  },
+  {
+    slug: 'avenue-gardens', name: 'Avenue Gardens', type: 'Campus', place: 'Raipur',
+    year: '2025', area: 'Campus avenues', photos: 12,
+    scope: ['Avenue planting', 'Coleus and spider-plant borders', 'Palm walks', 'Lawns'],
+    story: 'Long avenues of young trees over ribbons of red coleus and spider plants, fan-palm walks and open lawns that will grow into shade.',
+  },
+  {
+    slug: 'riverside-woods', name: 'Riverside Woods', type: 'Farmhouse', place: 'Raipur region',
+    year: '2025', area: 'Riverside estate', photos: 8,
+    scope: ['Woodland clearing', 'Lawns under old trees', 'Orchard planting'],
+    story: 'A stretch of old woodland on a river bend, cleared beneath the canopy so lawns run under the trees down to the water.',
+  },
   {
     slug: 'khanuj-khanna', name: 'Khanuj Khanna Residence', type: 'Farmhouse', place: 'Dharampura, Raipur',
     year: '2021', area: '1.2 acres', photos: 8,
@@ -72,12 +111,6 @@ export const projects: Project[] = [
     story: 'The city\'s welcome: forecourt lawns, a fountain and flowering beds along the approach, built to stay green through Raipur summers.',
   },
   {
-    slug: 'serikhedi', name: 'Serikhedi', type: 'Government', place: 'Naya Raipur',
-    year: '2018', area: '6 acres', photos: 3,
-    scope: ['Formal garden', 'Patterned beds', 'Radial avenues'],
-    story: 'A formal garden laid out like a wheel: radial avenues of palms, patterned beds and a central fountain read from the road and the air.',
-  },
-  {
     slug: 'jspl-naya-raipur', name: 'JSPL', type: 'Industrial', place: 'Naya Raipur',
     year: '2019', area: 'Campus greens', photos: 7,
     scope: ['Campus landscape', 'Avenue planting', 'Lawns', 'Maintenance'],
@@ -87,6 +120,7 @@ export const projects: Project[] = [
 
 /** DEMO: plants that drift through each case study's site walk, by project type. */
 export const plantsByType: Record<string, string[]> = {
+  Campus: ['Bismarck palm', 'Fan palm', 'Coleus', 'Spider plant', 'Foxtail palm', 'Bermuda lawn', 'Cassia'],
   Farmhouse: ['Foxtail palm', 'Bougainvillea', 'Frangipani', 'Mango', 'Ixora', 'Bermuda lawn', 'Areca palm', 'Hibiscus'],
   Residential: ['Areca palm', 'Ficus', 'Mondo grass', 'Duranta', 'Cycas', 'Cordyline', 'Bougainvillea', 'Golden cypress'],
   'Residential township': ['Ficus', 'Topiary box', 'Areca palm', 'Mondo grass', 'Duranta', 'Ixora', 'Bermuda lawn'],
@@ -96,6 +130,12 @@ export const plantsByType: Record<string, string[]> = {
 
 /** Full project index, as listed on naturetouch.co.in/projects (names tidied; photographed ones link to case studies). */
 export const projectIndex: { name: string; type: 'Farmhouse' | 'Residential' | 'Public'; slug?: string }[] = [
+  { name: 'Godrej Greenvale Estate', type: 'Residential', slug: 'godrej-greenvale-estate' },
+  { name: 'Courtyard Farmhouse', type: 'Farmhouse', slug: 'courtyard-farmhouse' },
+  { name: 'Modern House', type: 'Residential', slug: 'modern-house' },
+  { name: 'Garden Villa', type: 'Residential', slug: 'garden-villa' },
+  { name: 'Avenue Gardens', type: 'Public', slug: 'avenue-gardens' },
+  { name: 'Riverside Woods', type: 'Farmhouse', slug: 'riverside-woods' },
   { name: 'Khanuj Khanna Residence', type: 'Farmhouse', slug: 'khanuj-khanna' },
   { name: 'Vinay Bajaj Farm House', type: 'Farmhouse', slug: 'vinay-bajaj-farm-house' },
   { name: 'Ramesh Agrawal Farm House', type: 'Farmhouse' },
@@ -108,7 +148,7 @@ export const projectIndex: { name: string; type: 'Farmhouse' | 'Residential' | '
   { name: 'Sun City', type: 'Residential' },
   { name: 'Twin City', type: 'Residential' },
   { name: 'Swami Vivekananda Airport', type: 'Public', slug: 'raipur-airport' },
-  { name: 'Serikhedi', type: 'Public', slug: 'serikhedi' },
+  { name: 'Serikhedi', type: 'Public' }, // case study withdrawn 15 Dec 2026: only blurry video stills exist
   { name: 'JSPL', type: 'Public', slug: 'jspl-naya-raipur' },
   { name: 'Gaurav Path', type: 'Public' },
   { name: 'GMR Chowk', type: 'Public' },
@@ -116,17 +156,32 @@ export const projectIndex: { name: string; type: 'Farmhouse' | 'Residential' | '
   { name: 'Avinash Time Square', type: 'Public' },
 ];
 
-export type Chapter = { id: string; title: string; services: { name: string; blurb: string }[] };
+export type Chapter = { id: string; title: string; services: { name: string; blurb: string; seen?: boolean }[] };
 
 // Service names are exact (naturetouch.co.in/services); blurbs are DEMO.
 export const chapters: Chapter[] = [
+  // The original 12 service names are exact (naturetouch.co.in/services). Services marked `seen` were added on
+  // 15 Dec 2026 from what the delivered gardens' photographs show; blurbs are written for the site.
   {
     id: 'design-build', title: 'Design & build',
     services: [
       { name: 'Creative Landscape design & Development', blurb: 'Drawn by our in-house architects, built by our own teams.' },
+      { name: 'Show gardens & sales-gallery landscapes', blurb: 'Themed gardens, linear parks and arrival courts that sell a township before it is built.', seen: true },
+      { name: 'Township & campus landscapes', blurb: 'Avenues, parks and shared greens planned for whole estates.', seen: true },
       { name: 'Terrace garden & Rock Garden', blurb: 'Light soils, proper waterproofing and planting that suits a roof.' },
-      { name: 'Interior landscape Services', blurb: 'Indoor planting and green walls for homes and offices.' },
+      { name: 'Interior landscape Services', blurb: 'Atrium planters, indoor greens and planted offices.' },
       { name: 'Landscape renovation / enhancement & maintenance', blurb: 'We revive tired gardens and keep new ones in shape.' },
+    ],
+  },
+  {
+    id: 'planting', title: 'Planting',
+    services: [
+      { name: 'Avenue & roadside planting', blurb: 'Tree-lined drives and medians, planted to grow into shade.', seen: true },
+      { name: 'Palm groves & palm walks', blurb: 'Foxtail, fan and Bismarck palms set out in rows and groves.', seen: true },
+      { name: 'Seasonal colour beds', blurb: 'Ribbons of coleus, cannas and lilies that hold colour year round.', seen: true },
+      { name: 'Topiary & clipped hedges', blurb: 'Shaped shrubs, hedges and screens kept crisp.', seen: true },
+      { name: 'Lawns & turf', blurb: 'Even, hard-wearing lawns laid and kept green.', seen: true },
+      { name: 'Woodland & orchard planting', blurb: 'Old trees kept and cleared beneath; orchards planted to fruit.', seen: true },
     ],
   },
   {
@@ -134,6 +189,7 @@ export const chapters: Chapter[] = [
     services: [
       { name: 'Swimming pools & spas', blurb: 'Pools designed with the garden around them, not after it.' },
       { name: 'Waterfalls Fountains, Ponds & Other Water Features', blurb: 'Rills, ponds and fountains that sound as good as they look.' },
+      { name: 'Water channels & reflecting rills', blurb: 'Long stone channels that run water through a park.', seen: true },
       { name: 'Sprinkler Irrigation System', blurb: 'Automated irrigation with Rain Bird equipment.' },
       { name: 'Water management (STP Plant)', blurb: 'Treated water reused for the garden.' },
       { name: 'Rain Water harvesting', blurb: 'Monsoon water stored and returned to the ground.' },
@@ -142,14 +198,18 @@ export const chapters: Chapter[] = [
   {
     id: 'built', title: 'Built outdoors',
     services: [
-      { name: 'Decks pergolas & custom outdoor structures', blurb: 'Timber decks, pergolas and gazebos made for the site.' },
+      { name: 'Decks pergolas & custom outdoor structures', blurb: 'Timber decks, pergolas and steel pavilions made for the site.' },
       { name: 'Patios Walkways & paving', blurb: 'Stone, brick and stepping-stone paths that age well.' },
+      { name: 'Stamped-concrete drives & forecourts', blurb: 'Curving patterned drives edged with hedges.', seen: true },
+      { name: 'Green walls & vertical gardens', blurb: 'Planted walls and pot-walls at gates and courtyards.', seen: true },
+      { name: 'Garden art & sculpture', blurb: 'Sculptures and statues given a garden setting of their own.', seen: true },
     ],
   },
   {
     id: 'light', title: 'Light',
     services: [
       { name: 'Electrical & Landscape lighting', blurb: 'Uplights, path lights and warm pergola light for evenings outdoors.' },
+      { name: 'Bollards & garden lamps', blurb: 'Low lights along paths, lawns and stepping stones.', seen: true },
     ],
   },
 ];
@@ -181,6 +241,7 @@ export const nurseryPlants = [
 
 export const nursery = {
   name: 'Nature Care',
+  site: 'https://natureecarenursery.in', // the nursery's own website (Krish, 15 Dec 2026)
   // Plant groups as named on naturetouch.co.in
   groups: ['Ornamental', 'Decorative', 'Indoor-Outdoor', 'Avenue', 'Fruits', 'Palms'],
   // DEMO: one line per group, and the unphotographed groups as names

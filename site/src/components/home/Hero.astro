@@ -1,48 +1,168 @@
 ---
 import { Image, getImage } from 'astro:assets';
-import wide from '../../assets/hero/palm-walk.jpg';
-import tall from '../../assets/hero/palm-walk-m.jpg';
-// The palm walk at the Khanuj Khanna residence, graded vibrant in the file itself (tools/make_hero.py).
-// Nothing is drawn over the photo: only a light shade at the very top (menu) and the bottom (headline).
-const phone = await getImage({ src: tall, widths: [640, 960, 1024], format: 'webp', quality: 84 });
+import palmWide from '../../assets/hero/palm-walk.jpg';
+import palmTall from '../../assets/hero/palm-walk-m.jpg';
+import { photosOf } from '../../lib/project-photos';
+
+// A slow sideways slideshow of the sharpest gardens. Desktop uses the vivid 14 Dec 2026 photo set and camera originals;
+// phones get tall crops of camera originals only (1,600px tall), because the 1600x903 photos would be stretched
+// about 2.5x to fill a tall phone screen. Every image is served at or below its real size: none is upscaled.
+const p = (slug: string, n: number) => photosOf(slug)[n - 1];
+const slides = [
+  { wide: palmWide, tall: palmTall, alt: 'A palm-lined stone walk between flowering beds at the Khanuj Khanna residence, Raipur, a garden by Nature Touch', pos: '50% 60%' },
+  { wide: p('godrej-greenvale-estate', 1), tall: p('khanuj-khanna', 4), alt: 'A linear park with foxtail palms and a stone water channel at Godrej Greenvale Estate', pos: '50% 55%' },
+  { wide: p('courtyard-farmhouse', 1), tall: p('khanuj-khanna', 1), alt: 'A Buddha in a round bed of clipped shrubs before a garden pavilion', pos: '50% 55%' },
+  { wide: p('modern-house', 1), tall: p('khanuj-khanna', 3), alt: 'A curving lawn along a modern concrete house, edged with palms and frangipani', pos: '50% 60%' },
+  { wide: p('khanuj-khanna', 5), tall: p('khanuj-khanna', 5), alt: 'A pergola and deck beside a lawn with young palms at the Khanuj Khanna residence', pos: '50% 50%' },
+];
+const fit = (img: ImageMetadata, list: number[]) => [...new Set(list.filter((w) => w < img.width).concat(Math.min(img.width, Math.max(...list))))];
+const phones = await Promise.all(slides.map((s) => s.tall === palmTall
+  ? getImage({ src: s.tall, widths: [640, 960, 1024], format: 'webp', quality: 84 })
+  : getImage({ src: s.tall, width: 960, height: 1600, fit: 'cover', widths: [640, 960], format: 'webp', quality: 82 })));
+const INTERVAL = 7; // seconds per photo
 ---
-<section class="hero" data-dark-hero aria-labelledby="hero-title">
-  <picture>
-    <source media="(max-width: 767px)" srcset={phone.srcSet.attribute} sizes="100vw" type="image/webp" />
-    <Image src={wide} alt="A palm-lined stone walk between flowering beds at the Khanuj Khanna residence, Raipur, a garden by Nature Touch"
-      widths={[1280, 1920, 2560]} sizes="100vw" loading="eager" fetchpriority="high" quality={84} class="hero__img" />
-  </picture>
+<section class="hero" data-dark-hero aria-labelledby="hero-title" data-hero style={`--t:${INTERVAL}s`}>
+  <div class="hero__track" data-track>
+    {[...slides, slides[0]].map((s, i) => {
+      const clone = i === slides.length;
+      return (
+        <picture class:list={['hero__slide', { 'is-active': i === 0 }]} data-slide aria-hidden={i === 0 ? undefined : 'true'}>
+          <source media="(max-width: 767px)" srcset={phones[clone ? 0 : i].srcSet.attribute} sizes="100vw" type="image/webp" />
+          <Image src={s.wide} alt={i === 0 ? s.alt : ''} widths={fit(s.wide, [1280, 1600, 1920, 2560])} sizes="100vw"
+            loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} quality={i === 0 ? 84 : 78}
+            class="hero__img" style={`object-position:${s.pos}`} />
+        </picture>
+      );
+    })}
+  </div>
+
   <div class="hero__copy wrap">
-    <p class="mono hero__kicker">Landscape design &amp; build · Raipur</p>
-    <h1 id="hero-title">We read the land before we <i>plant it.</i></h1>
+    <!-- the kicker sits inside the h1 so the page's main heading names what we do and where, as people search for it -->
+    <h1 id="hero-title"><span class="mono hero__kicker">Landscape designers &amp; garden builders · Raipur</span> <span class="hero__line">We read the land before we <i>plant it.</i></span></h1>
+    <div class="hero__controls" data-controls>
+      <ol class="hero__dots">
+        {slides.map((_, i) => (
+          <li><button type="button" class:list={['hero__dot', { 'is-on': i === 0 }]} data-dot={i} aria-label={`Show photo ${i + 1} of ${slides.length}`} aria-current={i === 0 ? 'true' : undefined}><i></i></button></li>
+        ))}
+      </ol>
+      <button type="button" class="hero__pause" aria-pressed="false" data-pause aria-label="Pause the photos">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="p" d="M8 5v14M16 5v14" /><path class="g" d="M8 5.5v13l10-6.5Z" /></svg>
+      </button>
+    </div>
   </div>
 </section>
 
 <style>
   .hero { position: relative; height: 100svh; min-height: 620px; overflow: hidden; background: var(--leaf); color: #fff; }
-  .hero__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; }
+  .hero__track { position: absolute; inset: 0; display: flex; will-change: transform; }
+  .hero__slide { position: relative; flex: 0 0 100%; height: 100%; overflow: hidden; }
+  .hero__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  /* a shade at the top for the menu, and a deep one at the bottom-left under the words, so they read on any photo */
   .hero::after {
     content: ''; position: absolute; inset: 0; pointer-events: none;
-    background: linear-gradient(180deg, rgb(10 20 14 / 0.55), rgb(10 20 14 / 0.14) 12%, transparent 22%, transparent 56%, rgb(10 20 14 / 0.7));
+    background:
+      radial-gradient(ellipse 90% 75% at 0% 100%, rgb(10 20 14 / 0.78), rgb(10 20 14 / 0.4) 45%, transparent 75%),
+      linear-gradient(180deg, rgb(10 20 14 / 0.55), rgb(10 20 14 / 0.12) 12%, transparent 22%, transparent 45%, rgb(10 20 14 / 0.82));
   }
-  .hero__copy { position: absolute; z-index: 1; left: 0; right: 0; bottom: clamp(40px, 9vh, 96px); }
-  .hero__kicker { color: #fff; text-shadow: 0 1px 10px rgb(10 20 14 / 0.85); }
-  h1 { margin-top: 12px; max-width: 12ch; font-size: clamp(3.2rem, 1.4rem + 6.4vw, 8.25rem); line-height: 0.92; text-shadow: 0 2px 30px rgb(10 20 14 / 0.5); }
+  .hero__copy { position: absolute; z-index: 1; left: 0; right: 0; bottom: clamp(36px, 8vh, 88px); }
+  .hero__kicker { display: block; max-width: none; line-height: 1.4; color: #fff; text-shadow: 0 1px 10px rgb(10 20 14 / 0.9); }
+  .hero__line { display: block; margin-top: 12px; max-width: 12ch; }
+  h1 { font-size: clamp(3.2rem, 1.4rem + 6.4vw, 8.25rem); line-height: 0.92; text-shadow: 0 2px 24px rgb(10 20 14 / 0.6), 0 1px 3px rgb(10 20 14 / 0.5); }
   h1 i { color: var(--fern); }
 
+  /* progress: one segment per photo, the current one fills over its time on screen */
+  .hero__controls { display: flex; align-items: center; gap: 14px; margin-top: clamp(18px, 3vh, 28px); }
+  .hero__dots { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .hero__dot { display: grid; align-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
+  .hero__dot i { display: block; height: 3px; border-radius: 2px; background: rgb(255 255 255 / 0.4); overflow: hidden; position: relative; }
+  .hero__dot i::after { content: ''; position: absolute; inset: 0; background: var(--lime); transform: scaleX(0); transform-origin: left; }
+  .hero__dot.is-on i::after { animation: fill var(--t) linear forwards; }
+  .hero__dot.is-done i::after { transform: scaleX(1); }
+  .hero.is-paused .hero__dot.is-on i::after { animation-play-state: paused; }
+  .hero__dot.is-on i { background: rgb(255 255 255 / 0.85); } /* the current photo's bar always shows, even paused */
+  .hero__dot:focus-visible, .hero__pause:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; border-radius: 4px; }
+  .hero__pause { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgb(255 255 255 / 0.5); background: rgb(10 20 14 / 0.35); color: #fff; cursor: pointer; }
+  .hero__pause svg { width: 16px; height: 16px; fill: currentColor; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+  .hero__pause .g { display: none; stroke: none; }
+  .hero__pause .p { fill: none; }
+  .hero__pause[aria-pressed='true'] .g { display: block; }
+  .hero__pause[aria-pressed='true'] .p { display: none; }
+  @keyframes fill { to { transform: scaleX(1); } }
+
   @media (max-width: 767px) {
-    /* shown at its real pixels (never stretched past them), anchored at its foot so the walk leads the eye */
-    .hero__img { object-position: 50% 100%; transform-origin: 50% 100%; }
-    .hero__copy { bottom: calc(56px + 32px); }
-    .hero::after { background: linear-gradient(180deg, rgb(10 20 14 / 0.5), transparent 16%, transparent 46%, rgb(10 20 14 / 0.75)); }
+    .hero__img { object-position: 50% 100% !important; }
+    .hero__copy { bottom: calc(56px + 20px); }
+    .hero__dot { width: 34px; }
   }
 
-  /* one slow zoom-out as the page opens, and the words rise once the photo is there */
+  /* each photo eases out of a slight zoom while it is on screen; the words rise once at load */
   @media (prefers-reduced-motion: no-preference) {
-    .hero__img { animation: drift 16s cubic-bezier(0.2, 0.6, 0.2, 1) backwards; }
+    .hero__slide.is-active .hero__img { animation: drift calc(var(--t) + 1.5s) cubic-bezier(0.2, 0.6, 0.2, 1) backwards; }
     .hero__copy > * { animation: rise 1s var(--ease-out) both; animation-delay: calc(0.25s + var(--n, 0) * 110ms); }
-    h1 { --n: 1; }
+    h1 { --n: 1; } .hero__controls { --n: 2; }
   }
-  @keyframes drift { from { transform: scale(1.1); } to { transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .hero__dot.is-on i::after { animation: none; transform: scaleX(1); } }
+  @keyframes drift { from { transform: scale(1.08); } to { transform: none; } }
   @keyframes rise { from { transform: translateY(22px); opacity: 0; } }
 </style>
+
+<script>
+  import { motionOK } from '../../lib/motion';
+  const hero = document.querySelector<HTMLElement>('[data-hero]');
+  if (hero) {
+    const track = hero.querySelector<HTMLElement>('[data-track]')!;
+    const slides = [...hero.querySelectorAll<HTMLElement>('[data-slide]')]; // the last one is a copy of the first, for a seamless loop
+    const dots = [...hero.querySelectorAll<HTMLButtonElement>('[data-dot]')];
+    const pauseBtn = hero.querySelector<HTMLButtonElement>('[data-pause]')!;
+    const n = dots.length;
+    const T = parseFloat(getComputedStyle(hero).getPropertyValue('--t')) * 1000 || 7000;
+    const auto = motionOK();
+    let i = 0, timer = 0, paused = !auto, visible = true;
+
+    // fetch a photo before it slides in (they sit off to the side, so the browser would not load them on its own)
+    const warm = (k: number) => { const img = slides[k]?.querySelector('img'); if (img && img.loading !== 'eager') img.loading = 'eager'; };
+    const setActive = (k: number) => {
+      slides.forEach((s, j) => s.classList.toggle('is-active', j === k));
+      const d = k % n;
+      dots.forEach((b, j) => {
+        b.classList.toggle('is-on', j === d); b.classList.toggle('is-done', j < d);
+        b.toggleAttribute('aria-current', j === d);
+        const fill = b.querySelector('i'); if (fill && j === d) { fill.style.animation = 'none'; void fill.offsetWidth; fill.style.animation = ''; }
+      });
+      slides.forEach((s, j) => s.setAttribute('aria-hidden', String(j !== k % n)));
+    };
+    const move = (k: number, animate = true) => {
+      track.style.transition = animate && auto ? 'transform 1.2s cubic-bezier(0.77, 0, 0.18, 1)' : 'none';
+      track.style.transform = `translate3d(${-k * 100}%, 0, 0)`;
+    };
+    const go = (k: number) => {
+      i = k; warm(k); warm(k + 1);
+      move(k);
+      setActive(k);
+      schedule();
+    };
+    // after sliding onto the copy of the first photo, jump back to the real first one without anyone seeing it
+    track.addEventListener('transitionend', () => {
+      if (i === n) { i = 0; move(0, false); void track.offsetWidth; setActive(0); }
+    });
+    const schedule = () => {
+      clearTimeout(timer);
+      if (!paused && visible) timer = window.setTimeout(() => go(i + 1), T);
+    };
+    dots.forEach((b, j) => b.addEventListener('click', () => go(j)));
+    pauseBtn.addEventListener('click', () => {
+      paused = !paused;
+      pauseBtn.setAttribute('aria-pressed', String(paused));
+      pauseBtn.setAttribute('aria-label', paused ? 'Play the photos' : 'Pause the photos');
+      hero.classList.toggle('is-paused', paused);
+      schedule();
+    });
+    if (!auto) { pauseBtn.setAttribute('aria-pressed', 'true'); pauseBtn.setAttribute('aria-label', 'Play the photos'); hero.classList.add('is-paused'); }
+    // only while the hero is on screen and the tab is in front
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; hero.classList.toggle('is-paused', paused || !visible); schedule(); }, { threshold: 0.2 }).observe(hero);
+    document.addEventListener('visibilitychange', () => { visible = !document.hidden; schedule(); });
+    // the second photo starts loading once the first has settled
+    window.addEventListener('load', () => setTimeout(() => warm(1), 1500), { once: true });
+    schedule();
+  }
+</script>

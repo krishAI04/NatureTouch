@@ -1,10 +1,11 @@
 ---
 import LiveContour from '../LiveContour.astro';
+import { chapters } from '../../content/site';
 // DEMO figures, as in the approved mockup
 const stats = [
   { n: '18', label: 'Gardens built' },
   { n: '40+', label: 'Acres landscaped' },
-  { n: '12', label: 'Services' },
+  { n: String(chapters.reduce((k, c) => k + c.services.length, 0)), label: 'Services' },
   { n: '1', label: 'Own nursery' },
 ];
 ---

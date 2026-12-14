@@ -4,7 +4,8 @@ import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
 import ProofStrip from '../components/home/ProofStrip.astro';
 import Closing from '../components/home/Closing.astro';
-import { about, company } from '../content/site';
+import { about, company, projects, projectIndex, chapters, nursery } from '../content/site';
+import careMark from '../assets/logo/naturecare-mark.svg';
 import { photosOf } from '../lib/project-photos';
 import planRaw from '../assets/svg/plan-farmhouse.svg?raw';
 import after from '../assets/scene/after-farmhouse.jpg';
@@ -12,9 +13,24 @@ import Contour from '../components/Contour.astro';
 
 const wide = photosOf('khanuj-khanna')[2];
 const plan = planRaw.replace('<svg ', '<svg class="ab-plan__svg" aria-hidden="true" ');
+const totalServices = chapters.reduce((n, c) => n + c.services.length, 0);
+// at a glance: the registration year is from the public company record (Nature Touch Landscape Pvt. Ltd., incorporated 4 Jan 2010)
+const facts = [
+  { n: '2010', label: 'Established in Raipur' },
+  { n: String(projects.length), label: 'Gardens with a full case study' },
+  { n: String(projectIndex.length), label: 'Sites on our map' },
+  { n: String(totalServices), label: `Services in ${chapters.length} chapters` },
+  { n: '1', label: 'Own nursery, Nature Care' },
+];
+const sectors = [
+  { key: 'Farmhouse', title: 'Farmhouses and homes', note: 'Private gardens around farmhouses, villas and modern houses.' },
+  { key: 'Residential', title: 'Townships and developers', note: 'Show gardens, podiums and shared greens for whole estates.' },
+  { key: 'Public', title: 'Public and institutional', note: 'Airports, campuses, roads and civic gardens.' },
+] as const;
 
+import { crumbs } from '../lib/seo';
 ---
-<Base title="About" description={`${company.name}: landscape architects and builders in Raipur, with our own nursery. ${about.lede}`} og="about">
+<Base fullTitle title="About Nature Touch — Landscape Architects in Raipur since 2010" description={`${company.name}: landscape architects and garden builders in Raipur since 2010, with site teams and our own nursery under one roof.`} og="about" schema={[crumbs(Astro.site!, [{ name: 'About', path: '/about/' }])]}>
   <PageHead kicker="About Nature Touch" seed={21} title="Gardens drawn and built in Raipur" lede={about.lede} />
 
   <figure class="ab-wide wrap">
@@ -28,6 +44,12 @@ const plan = planRaw.replace('<svg ', '<svg class="ab-plan__svg" aria-hidden="tr
       <p>Nature Touch began with farmhouse gardens on the edge of Raipur and grew into townships, campuses and the city's public spaces. The way of working stayed the same: the people who draw a garden are the people who build it.</p>
       <p>That is why we keep architects, site teams and a nursery under one roof. A plan never waits on another firm, and the plants that arrive on site are ones we have grown and know.</p>
     </div>
+  </section>
+
+  <section class="ab-facts" aria-label="Nature Touch at a glance">
+    <dl class="wrap ab-facts__row">
+      {facts.map((f) => <div><dt>{f.label}</dt><dd>{f.n}</dd></div>)}
+    </dl>
   </section>
 
   <section class="ab-studio on-dark" aria-labelledby="studio-title">
@@ -62,6 +84,45 @@ const plan = planRaw.replace('<svg ', '<svg class="ab-plan__svg" aria-hidden="tr
   </div>
   </section>
 
+  <section class="ab-sectors wrap" aria-labelledby="sectors-title">
+    <p class="mono kicker">Who we work for</p>
+    <h2 id="sectors-title">Three kinds of client, one way of working</h2>
+    <div class="ab-sectors__grid">
+      {sectors.map((g) => (
+        <div class="ab-sector">
+          <h3>{g.title}</h3>
+          <p>{g.note}</p>
+          <ul>
+            {projectIndex.filter((p) => p.type === g.key).map((p) => (
+              <li>{p.slug ? <a href={`/projects/${p.slug}/`}>{p.name}<span aria-hidden="true"> →</span></a> : <span class="ab-sector__plain">{p.name}</span>}</li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="ab-offer on-dark" aria-labelledby="offer-title">
+    <div class="wrap ab-offer__grid">
+      <div>
+        <p class="mono kicker">What we do</p>
+        <h2 id="offer-title">{totalServices} services, from the first drawing to the last lamp</h2>
+        <ol class="ab-offer__list">
+          {chapters.map((c, i) => (
+            <li><a href={`/services/#${c.id}`}><span class="mono">{String(i + 1).padStart(2, '0')}</span><b>{c.title}</b><span class="mono">{c.services.length} services</span></a></li>
+          ))}
+        </ol>
+      </div>
+      <aside class="ab-care" aria-labelledby="care-title">
+        <img src={careMark.src} alt="" width="72" height="72" class="ab-care__mark" />
+        <p class="mono kicker">Our nursery</p>
+        <h3 id="care-title">{nursery.name}</h3>
+        <p>Our own nursery grows the ornamental, indoor-outdoor, avenue, fruit and palm plants that go into our gardens, and sells them to everyone else.</p>
+        <a class="btn" href={nursery.site}>Visit natureecarenursery.in</a>
+      </aside>
+    </div>
+  </section>
+
   <ProofStrip />
   <Closing />
 </Base>
@@ -73,6 +134,43 @@ const plan = planRaw.replace('<svg ', '<svg class="ab-plan__svg" aria-hidden="tr
   .ab-story { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 6vw, 100px); padding-block: var(--section); }
   h2 { font-size: var(--step-3); }
   .ab-story__text { display: grid; gap: 18px; max-width: 58ch; font-size: var(--step-1); line-height: 1.5; color: var(--muted); }
+
+  /* at a glance: five figures in a ruled row */
+  .ab-facts { padding-bottom: var(--section); }
+  .ab-facts__row { margin-block: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-block: 1.5px solid var(--jungle); }
+  .ab-facts__row div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 8px; padding: 22px 18px; }
+  .ab-facts__row div + div { border-left: 1px solid var(--line); }
+  .ab-facts dd { margin: 0; font: 400 clamp(2.4rem, 1.8rem + 2vw, 3.4rem)/1 var(--display); color: var(--leaf); }
+  .ab-facts dt { color: var(--muted); }
+
+  .ab-sectors { padding-block: var(--section); }
+  .ab-sectors h2 { margin-top: 10px; max-width: 20ch; }
+  .ab-sectors__grid { margin-top: clamp(28px, 5vh, 48px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .ab-sector { padding: 24px 22px; border-radius: var(--radius); background: var(--fern); }
+  .ab-sector h3 { font-size: var(--step-1); }
+  .ab-sector > p { margin-top: 8px; color: var(--muted); }
+  .ab-sector ul { list-style: none; margin: 16px 0 0; padding: 14px 0 0; border-top: 1px solid var(--line); display: grid; gap: 4px; }
+  .ab-sector a, .ab-sector__plain { display: inline-flex; align-items: center; min-height: 36px; font: 400 1.1rem/1.2 var(--display); }
+  .ab-sector a { text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 0% 1px no-repeat; transition: background-size 0.3s var(--ease-out); }
+  .ab-sector a span { color: var(--lime-ink); margin-left: 6px; }
+  .ab-sector__plain { color: var(--muted); }
+  @media (hover: hover) and (pointer: fine) { .ab-sector a:hover { background-size: 100% 1px; } }
+
+  .ab-offer { padding-block: var(--section); }
+  .ab-offer__grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: clamp(32px, 6vw, 96px); align-items: start; }
+  .ab-offer h2 { margin-top: 10px; max-width: 18ch; }
+  .ab-offer__list { list-style: none; margin: 28px 0 0; padding: 0; border-top: 1px solid var(--line-dark); }
+  .ab-offer__list a { display: grid; grid-template-columns: 3em 1fr auto; align-items: center; gap: 12px; min-height: 60px; border-bottom: 1px solid var(--line-dark); text-decoration: none; }
+  .ab-offer__list b { font: 400 1.5rem/1.1 var(--display); }
+  .ab-offer__list .mono { color: var(--lime); font-size: 0.7rem; }
+  @media (hover: hover) and (pointer: fine) { .ab-offer__list a:hover b { color: var(--lime); } }
+  .ab-care { padding: 26px 24px 28px; border-radius: 8px; background: var(--mint); color: var(--jungle); }
+  .ab-care__mark { width: 72px; height: 72px; }
+  .ab-care .kicker { margin-top: 14px; color: var(--lime-ink); }
+  .ab-care h3 { margin-top: 6px; font-size: var(--step-2); }
+  .ab-care > p:not(.kicker) { margin-top: 10px; color: var(--muted); }
+  .ab-care .btn { margin-top: 18px; }
+  .ab-care :focus-visible { outline-color: var(--jungle); }
 
   .ab-studio { padding-block: var(--section); }
   .ab-studio__grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(32px, 6vw, 100px); align-items: center; }
@@ -99,7 +197,12 @@ const plan = planRaw.replace('<svg ', '<svg class="ab-plan__svg" aria-hidden="tr
 
   @media (max-width: 899px) {
     .ab-wide__img { aspect-ratio: 4 / 3; }
-    .ab-story, .ab-studio__grid { grid-template-columns: 1fr; }
+    .ab-story, .ab-studio__grid, .ab-offer__grid { grid-template-columns: 1fr; }
+    .ab-facts__row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ab-facts__row div + div { border-left: 0; }
+    .ab-facts__row div:nth-child(even) { border-left: 1px solid var(--line); }
+    .ab-facts__row div:nth-child(n + 3) { border-top: 1px solid var(--line); }
+    .ab-sectors__grid { grid-template-columns: 1fr; }
     .ab-steps__row { grid-template-columns: 1fr 1fr; }
     .ab-steps__row li::after { display: none; }
   }

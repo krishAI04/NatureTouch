@@ -3,17 +3,22 @@ import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import ActionBar from '../components/ActionBar.astro';
+import { business, website } from '../lib/seo';
 
-interface Props { title: string; description: string; og?: string }
-const { title, description, og = 'home' } = Astro.props;
+// `title` is the full <title> when `fullTitle` is set; otherwise " — Nature Touch" is added.
+// `schema` adds page-specific JSON-LD on top of the business and website records every page carries.
+interface Props { title: string; description: string; og?: string; fullTitle?: boolean; schema?: object[]; noindex?: boolean }
+const { title, description, og = 'home', fullTitle = false, schema = [], noindex = false } = Astro.props;
+const site = Astro.site!;
+const ld = [business(site), website(site), ...schema];
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL(`/og/${og}.jpg`, Astro.site);
-const full = title === 'Nature Touch' ? 'Nature Touch — Landscape design and build, Raipur' : `${title} — Nature Touch`;
+const full = fullTitle ? title : `${title} — Nature Touch`;
 // the display face is preloaded so headings never flash in a fallback serif
 import caslonUrl from '@fontsource/libre-caslon-display/files/libre-caslon-display-latin-400-normal.woff2?url';
 ---
 <!doctype html>
-<html lang="en">
+<html lang="en-IN">
   <head>
     <script is:inline>document.documentElement.classList.add('js')</script>
     <meta charset="utf-8" />
@@ -33,7 +38,12 @@ import caslonUrl from '@fontsource/libre-caslon-display/files/libre-caslon-displ
     <meta property="og:locale" content="en_IN" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="canonical" href={canonical} />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'} />
+    <meta name="geo.region" content="IN-CT" />
+    <meta name="geo.placename" content="Raipur" />
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
+    <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="64x64" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   </head>
   <body>

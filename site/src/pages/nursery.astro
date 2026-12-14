@@ -2,19 +2,21 @@
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
 import PlantNiche from '../components/PlantNiche.astro';
-import { nursery, nurseryPlants, company } from '../content/site';
+import { nursery, nurseryPlants } from '../content/site';
 
 // photographed groups get a row of niches; the others are listed by name
 const groups = nursery.groups.map((g) => ({ name: g, note: nursery.notes[g], plants: nurseryPlants.filter((p) => p.group === g) }));
 const shown = groups.filter((g) => g.plants.length);
 const listed = groups.filter((g) => !g.plants.length);
-const ask = `${company.whatsapp}?text=${encodeURIComponent('Hello Nature Touch, please send me the current plant list from the Nature Care nursery.')}`;
+// plant enquiries go to the nursery's own website, where the current stock lives
+const ask = nursery.site;
 import Closing from '../components/home/Closing.astro';
+import { crumbs } from '../lib/seo';
 ---
-<Base title="Nursery" description="Nature Care, the Nature Touch nursery in Raipur: ornamental, decorative, indoor-outdoor, avenue, fruit and palm plants for the gardens we build." og="nursery">
+<Base fullTitle title="Plant Nursery in Raipur — Nature Care by Nature Touch" description="Nature Care, our plant nursery in Raipur: ornamental, indoor and outdoor, avenue, fruit and palm plants, grown for the gardens we build and for sale." og="nursery" schema={[crumbs(Astro.site!, [{ name: 'Nursery', path: '/nursery/' }])]}>
   <div class="nx">
     <PageHead kicker="Our nursery · Nature Care" seed={18} title="Grown at Nature Care" lede="Our own nursery grows the plants that go into every garden we build, so planting starts with stock we know. Six groups, a few shown here.">
-      <a class="btn nx__cta" href={ask}>Ask for the plant list</a>
+      <a class="btn nx__cta" href={ask}>See the plant list at Nature Care</a>
     </PageHead>
 
     {shown.map((g, i) => (
@@ -42,8 +44,8 @@ import Closing from '../components/home/Closing.astro';
           </div>
         ))}
         <div class="nx-more__ask">
-          <p>Stock changes with the season. Ask and we will send what is ready to plant.</p>
-          <a class="btn" href={ask}>Ask on WhatsApp</a>
+          <p>Stock changes with the season. See what is ready to plant on the nursery's own site.</p>
+          <a class="btn" href={ask}>Visit natureecarenursery.in</a>
         </div>
       </div>
     </section>

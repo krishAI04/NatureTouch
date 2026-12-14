@@ -17,5 +17,17 @@ export function keyOf(img: ImageMetadata): string {
 
 export const coverOf = (slug: string) => photosOf(slug)[0];
 
-/** The sharpest photo (most pixels) for full-bleed use; the cover can be a small portrait crop. */
-export const heroOf = (slug: string) => [...photosOf(slug)].sort((a, b) => b.width * b.height - a.width * a.height)[0];
+// Covers picked by measured sharpness (edge variance at a common size, 15 Dec 2026), not by pixel count:
+// several older masters are large only because they were upscaled from small phone photos.
+// Projects not listed keep their 01 photo, which was chosen by eye.
+const SHARPEST: Record<string, string> = {
+  'vinay-bajaj-farm-house': '02', romansque: '04', 'signature-home': '02', 'avinash-maruti-home': '01',
+  'raipur-airport': '02', 'jspl-naya-raipur': '01', 'avinash-new-county': '02', 'khanuj-khanna': '01',
+};
+
+/** The photo a project leads with: its card, its page header and its pin-board print. */
+export const heroOf = (slug: string) => {
+  const all = photosOf(slug);
+  const n = SHARPEST[slug] ?? '01';
+  return all.find((img) => keyOf(img).endsWith(`/${n}`)) ?? all[0];
+};

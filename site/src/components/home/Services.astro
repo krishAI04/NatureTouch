@@ -3,9 +3,10 @@ import { chapters } from '../../content/site';
 // one line per chapter, as in the approved mockup (DEMO copy)
 const line: Record<string, string> = {
   'design-build': 'Measured plans by our architects, built by our own crews.',
-  water: 'Pools, fountains, irrigation and rain harvesting.',
-  built: 'Pergolas, decks and stone paths that age well.',
-  light: 'Uplights and path lights for evenings outside.',
+  planting: 'Avenues, palm groves, hedges and colour beds.',
+  water: 'Pools, channels, irrigation and rain harvesting.',
+  built: 'Pavilions, drives, paths and green walls.',
+  light: 'Bollards, lamps and uplights for evenings outside.',
 };
 const total = chapters.reduce((n, c) => n + c.services.length, 0);
 const words = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'];
@@ -34,16 +35,16 @@ const words = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight
 
 <style>
   .svc { padding-block: var(--section); }
-  .svc__grid { list-style: none; margin-top: clamp(28px, 5vh, 48px); padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .svc__grid { list-style: none; margin-top: clamp(28px, 5vh, 48px); padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
   .svc__grid li { display: grid; }
   .svc__tile {
     display: flex; flex-direction: column; min-height: 320px; padding: 26px 22px 24px; border-radius: var(--radius); text-decoration: none;
     background: var(--fern); color: var(--jungle); transition: transform 0.4s var(--ease-out);
   }
-  .svc__tile--2 { background: var(--leaf); color: #fff; }
+  .svc__tile--2, .svc__tile--5 { background: var(--leaf); color: #fff; }
   .svc__tile--3 { background: var(--jungle); color: var(--mint); }
   .svc__n { font: 400 2.8rem/1 var(--display); color: var(--lime-ink); }
-  .svc__tile--2 .svc__n { color: #fff; }
+  .svc__tile--2 .svc__n, .svc__tile--5 .svc__n { color: #fff; }
   .svc__tile--3 .svc__n { color: var(--lime); }
   h3 { margin-top: auto; padding-top: 40px; font-size: var(--step-2); }
   p { margin-top: 8px; line-height: 1.55; }
@@ -53,7 +54,8 @@ const words = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight
   .svc__tile--1 .svc__count, .svc__tile--4 .svc__count { color: var(--lime-ink); }
   @media (hover: hover) and (pointer: fine) { .svc__tile:hover { transform: translateY(-4px); } }
   .svc__tile:focus-visible { outline-offset: 4px; }
-  @media (max-width: 1023px) { .svc__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 1199px) { .svc__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 767px) { .svc__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 559px) { .svc__grid { grid-template-columns: 1fr; } .svc__tile { min-height: 0; } h3 { padding-top: 28px; } }
   @media (prefers-reduced-motion: reduce) { .svc__tile { transition: none; } }
 </style>

@@ -41,7 +41,9 @@ export function resizeGrid(p: Plot, w: number, h: number): Plot {
   const q = createPlot(w, h, p.cs);
   const cols = Math.min(p.cols, q.cols), rows = Math.min(p.rows, q.rows);
   for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) q.H[j * q.cols + i] = p.H[j * p.cols + i];
-  q.trees = p.trees.filter((t) => t.x <= w && t.y <= h);
+  // a tree that would fall off a smaller board (a phone rotated mid-game) is moved just inside the edge, never lost
+  const m = 12;
+  q.trees = p.trees.map((t) => ({ ...t, x: Math.min(t.x, Math.max(m, w - m)), y: Math.min(t.y, Math.max(m, h - m)) }));
   q.mounds = p.mounds;
   q.ponds = p.ponds;
   return q;

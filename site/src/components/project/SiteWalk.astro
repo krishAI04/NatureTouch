@@ -16,13 +16,13 @@ const { photos, name, plants } = Astro.props;
     <ul class="walk__track" data-walk-track>
       {photos.map((src, i) => (
         <li class="walk__frame" style={`--ar:${src.width / src.height};--h:${src.height}px`}>
-          <Image src={src} alt={photoAlt[keyOf(src)] ?? `${name}, view ${i + 1}`} widths={[640, 960, 1280].filter((w) => w <= src.width)} sizes={`(min-width: 900px) ${Math.round(560 * src.width / src.height)}px, 86vw`} quality={78} loading="lazy" class="walk__img" />
+          <Image src={src} alt={photoAlt[keyOf(src)] ?? `${name}, view ${i + 1}`} widths={[640, 960, 1280].filter((w) => w <= src.width)} sizes={`(min-width: 900px) ${Math.round(560 * src.width / src.height)}px, 86vw`} quality={70} loading="lazy" class="walk__img" />
           <span class="walk__n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
         </li>
       ))}
     </ul>
     <p class="walk__plants" aria-label={`Planted here: ${plants.join(', ')}`} data-walk-plants>
-      {[...plants, ...plants].map((p, i) => <span aria-hidden={i >= plants.length ? 'true' : undefined}>{p}<i></i></span>)}
+      {[...plants, ...plants, ...plants, ...plants].map((p, i) => <span aria-hidden={i >= plants.length ? 'true' : undefined}>{p}<i></i></span>)}
     </p>
   </div>
 </section>
@@ -49,7 +49,7 @@ const { photos, name, plants } = Astro.props;
   }
   /* never taller than the photo itself (x1.15), so small originals stay sharp */
   .walk__frame { position: relative; flex: none; height: min(56svh, 560px, var(--h) * 1.15); aspect-ratio: var(--ar); border-radius: 6px; overflow: hidden; }
-  .walk__img { filter: saturate(1.12); }
+
   .walk__img { width: 100%; height: 100%; object-fit: cover; }
   .walk__n { position: absolute; left: 24px; bottom: 22px; padding: 6px 12px 4px; border-radius: 3px; background: var(--mint); font: 500 0.72rem/1 var(--mono); letter-spacing: 0.12em; color: var(--jungle); }
 
@@ -61,8 +61,13 @@ const { photos, name, plants } = Astro.props;
     .walk__pin { min-height: 0; }
     .walk__head { flex-direction: column; align-items: start; gap: 6px; }
     .walk__frame { height: auto; width: 86vw; aspect-ratio: 4 / 5; }
-    .walk__plants { font-size: 1.5rem; padding-left: var(--gutter); }
+    .walk__plants { font-size: 1.5rem; }
   }
+  /* phones: no scroll-driven drift there, so the names run by on their own, forever (four copies moved by half, so tablets never see a gap) */
+  @media (prefers-reduced-motion: no-preference) {
+    .walk.is-native .walk__plants { animation: plants-run var(--run, 40s) linear infinite; }
+  }
+  @keyframes plants-run { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 </style>
 
 <script>

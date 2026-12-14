@@ -27,6 +27,15 @@ const pools: Tile[][] = projects.map((p) => {
     .map(([k, m]) => ({ name: p.name, meta, href, img: m.default, alt: extraAlt[k.split('/').pop()!.replace('.jpg', '')] ?? p.name }));
   return [...own, ...more];
 });
+// photos from gardens that have no case study yet (the 14 Dec 2026 set): shown here, opening the projects page
+const looseAlt: Record<string, string> = {
+  'mixed-gardens': 'A garden by Nature Touch: a bungalow lawn, topiary beds and office planting',
+};
+const loose = Object.entries(extras).filter(([k]) => Object.keys(looseAlt).some((g) => k.includes(`/gallery/${g}-`))).sort(([x], [y]) => x.localeCompare(y));
+pools.push(loose.map(([k, m]) => ({
+  name: 'A Nature Touch garden', meta: 'Raipur', href: '/projects/', img: m.default,
+  alt: looseAlt[Object.keys(looseAlt).find((g) => k.includes(`/gallery/${g}-`))!],
+})));
 const misc = photosOf('misc');
 pools.push(misc.map((img, i) => ({
   name: 'A Nature Touch garden', meta: 'Raipur', href: '/projects/', img,
@@ -87,7 +96,7 @@ const sizeFor = (img: ImageMetadata) => {
   .gal__track { display: flex; gap: 14px; width: max-content; margin: 0; padding: 0; list-style: none; will-change: transform; }
   .gal__track li { flex: none; }
   .gal__tile { position: relative; display: block; height: clamp(190px, 30vh, 340px); border-radius: 6px; overflow: hidden; background: var(--jungle-2); -webkit-user-drag: none; }
-  .gal__img { height: 100%; width: auto; max-width: none; object-fit: cover; filter: saturate(1.15) contrast(1.04); transition: transform 0.8s var(--ease-out); pointer-events: none; }
+  .gal__img { height: 100%; width: auto; max-width: none; object-fit: cover; transition: transform 0.8s var(--ease-out); pointer-events: none; }
   .gal__chip {
     position: absolute; left: 10px; right: 10px; bottom: 10px; display: grid; gap: 4px; justify-items: start; pointer-events: none;
     opacity: 0; transform: translateY(8px); transition: opacity 0.35s var(--ease-out), transform 0.35s var(--ease-out);

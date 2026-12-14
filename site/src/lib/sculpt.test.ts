@@ -91,3 +91,13 @@ test('quests tick off in order and point at the next tool', () => {
   assert.deepEqual(quests(p).map((q) => q.done), [true, true, true]);
   assert.equal(nextTool(p), null);
 });
+
+test('resizeGrid keeps trees that fall outside a smaller plot, moved inside it', () => {
+  const p = createPlot(600, 500);
+  act(p, 'raise', 100, 100);
+  act(p, 'plant', 550, 450); act(p, 'plant', 20, 20); act(p, 'plant', 590, 30);
+  const q = resizeGrid(p, 300, 200);
+  assert.equal(q.trees.length, 3);
+  for (const t of q.trees) { assert.ok(t.x <= 300 && t.y <= 200, `tree at ${t.x},${t.y} is on the board`); }
+  assert.equal(isFinished(q), true);
+});

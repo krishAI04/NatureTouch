@@ -1,5 +1,6 @@
 ---
-import Mark from './Mark.astro';
+import { Image } from 'astro:assets';
+import logo from '../assets/logo/logo-full.png';
 import CallLink from './CallLink.astro';
 import LiveContour from './LiveContour.astro';
 import { company } from '../content/site';
@@ -9,7 +10,7 @@ const year = 2026;
   <LiveContour seed={41} tone="mint" opacity={0.07} />
   <div class="wrap foot__grid">
     <div>
-      <a class="foot__mark" href="/" aria-label="Nature Touch, home"><Mark /><span translate="no">Nature Touch</span></a>
+      <a class="foot__mark" href="/" aria-label="Nature Touch, home"><Image src={logo} alt="" width={220} densities={[1, 2]} loading="lazy" /></a>
       <p class="foot__sign"><span class="deva" lang="hi">हरियाली से ख़ुशहाली</span> · Go Green</p>
     </div>
     <address>
@@ -22,14 +23,17 @@ const year = 2026;
       <li><a class="foot__mail" href={`mailto:${company.email}`}>{company.email}</a></li>
     </ul>
   </div>
-  <p class="wrap foot__demo">Concept demo, {year}. Project details and some copy are placeholders. Nature Touch Landscape Pvt. Ltd.</p>
+  <p class="wrap foot__demo">© {year} Nature Touch Landscape Pvt. Ltd. · Raipur, Chhattisgarh</p>
 </footer>
 
 <style>
   .foot { position: relative; overflow: hidden; padding-block: clamp(56px, 9vh, 96px) 28px; font-size: var(--step--1); }
   .foot > :not(.live) { position: relative; }
   .foot__grid { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 32px; }
-  .foot__mark { display: inline-flex; gap: 10px; align-items: center; text-decoration: none; font: 400 2rem/1 var(--display); min-height: 44px; }
+  /* the full logo on a mint panel: its grey company line needs a light ground */
+  .foot__mark { display: inline-block; padding: 14px 18px; border-radius: 8px; background: var(--mint); }
+  .foot__mark img { width: 220px; height: auto; display: block; }
+  .foot__mark:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
   .foot__sign { margin-top: 12px; color: var(--lime); }
   .foot__sign .deva { font-size: 1.2em; }
   address { font-style: normal; line-height: 1.7; color: var(--on-dark-muted); }

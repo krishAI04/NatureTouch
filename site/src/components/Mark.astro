@@ -1,12 +1,20 @@
 ---
-// The survey mark: three nested contour rings around a spot height. Reads at 22px.
-const { class: cls = '' } = Astro.props;
+// The Nature Touch leaf emblem: three overlapping leaves (dark green, lime, peach), cut from the company logo
+// (E:\ahira group\logo\Nature Touch Leaf Emblem Logo.png; the full lock-up is in Footer.astro). Kept in its own colours.
+// `plate`: a mint disc behind it for dark grounds, where the dark green leaf would sink into the jungle colour.
+import { Image } from 'astro:assets';
+import emblem from '../assets/logo/emblem.png';
+interface Props { size?: number; plate?: boolean; class?: string }
+const { size = 34, plate = false, class: cls = '' } = Astro.props;
+const inner = Math.round(plate ? size * 0.78 : size);
 ---
-<svg class={`mark ${cls}`} viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4">
-  <path d="M12 1.8c5.6 0 10.2 3.9 10.2 9.6 0 5.9-4.4 10.8-10.4 10.8C5.9 22.2 1.8 17.6 1.8 12 1.8 6.2 6.2 1.8 12 1.8Z" />
-  <path d="M12.6 6c3.4 0 6 2.4 6 5.6 0 3.4-2.7 5.9-6.2 5.9-3.6 0-6.4-2.4-6.4-5.6C6 8.6 8.8 6 12.6 6Z" />
-  <circle cx="12.4" cy="11.8" r="2.2" fill="currentColor" stroke="none" />
-</svg>
+<span class:list={['mark', { 'mark--plate': plate }, cls]} style={`--s:${size}px`} aria-hidden="true">
+  <Image src={emblem} alt="" width={inner} densities={[1, 2, 3]} loading="eager" />
+</span>
+
 <style>
-  .mark { width: 22px; height: 22px; flex: none; }
+  .mark { display: inline-grid; place-items: center; flex: none; width: var(--s); height: var(--s); }
+  .mark img { width: 100%; height: auto; display: block; }
+  .mark--plate { width: calc(var(--s) * 1.3); height: calc(var(--s) * 1.3); border-radius: 50%; background: var(--mint); }
+  .mark--plate img { width: 66%; }
 </style>

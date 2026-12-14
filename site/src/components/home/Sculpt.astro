@@ -28,7 +28,7 @@ const tools = [
 
     <div class="game" data-board>
       <div class="game__bar">
-        <div class="game__tools" role="toolbar" aria-label="Tools">
+        <div class="game__tools" role="group" aria-label="Tools">
           {tools.map((t, i) => (
             <button type="button" class="tool" aria-pressed={i === 0 ? 'true' : 'false'} data-tool={t.id}>
               <svg viewBox="0 0 24 24" aria-hidden="true" set:html={icon[t.id]} />
@@ -51,7 +51,7 @@ const tools = [
           aria-label="Garden plot. Arrow keys move the marker, Enter or Space uses the chosen tool, 1 2 3 pick a tool." aria-describedby="play-tally" data-canvas></canvas>
         <p class="game__start" data-start aria-hidden="true"><span class="game__play"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5Z" /></svg></span>Tap the plot to start</p>
         <p class="visually-hidden" id="play-tally" aria-live="polite" data-tally>0 mounds · 0 ponds · 0 trees</p>
-        <div class="game__done" data-done>
+        <div class="game__done" data-done aria-hidden="true" inert>
           <span><b>Lovely plot.</b> We'll build it on yours.</span>
           <a class="btn" href="/contact/" tabindex="-1">Discuss your site</a>
         </div>
@@ -129,7 +129,7 @@ const tools = [
     .tool { justify-content: center; padding: 0 8px; gap: 6px; font-size: 0.85rem; }
     .tool kbd { display: none; }
     .tool svg { width: 20px; height: 20px; }
-    .game__quests { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; font-size: 0.6rem; letter-spacing: 0.05em; line-height: 1.25; }
+    .game__quests { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; font-size: 0.7rem; letter-spacing: 0.04em; line-height: 1.25; }
     .game__quests li { gap: 6px; }
     .game__quests i { width: 16px; height: 16px; }
     .game__quests li.is-done i::after { left: 4px; top: 1px; }
@@ -160,7 +160,9 @@ const tools = [
     const startEl = board.querySelector<HTMLElement>('[data-start]')!;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    const INK = '#13251a', MINT = '#e9f2de', LEAF = [60, 114, 48], WATER = [74, 150, 190];
+    const token = (n: string, fb: string) => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || fb;
+    const rgb = (hex: string) => [1, 3, 5].map((k) => parseInt(hex.slice(k, k + 2), 16));
+    const INK = token('--jungle', '#13251a'), MINT = token('--mint', '#e9f2de'), LEAF = rgb(token('--leaf', '#3c7230')), WATER = rgb(token('--water', '#4a96be'));
     const levels = Array.from({ length: 30 }, (_, i) => -1.4 + i * 0.12);
 
     // ---- plan-view tree sprites (as a landscape plan draws them, seen from above), rendered once ----
@@ -244,6 +246,7 @@ const tools = [
       plot = keep && !demo ? resizeGrid(plot, W, Hh) : createPlot(W, Hh);
       if (demo) { demoT = 0; demoTrees = 0; }
       tcv.width = plot.cols; tcv.height = plot.rows; tint = tctx.createImageData(plot.cols, plot.rows);
+      if (cursor) cursor = [Math.max(10, Math.min(W - 10, cursor[0])), Math.max(10, Math.min(Hh - 10, cursor[1]))];
       dirty = true; update();
     }
 
@@ -262,11 +265,14 @@ const tools = [
       if (fin && !wasDone && !reduce) burst();
       wasDone = fin;
       const t = tally(plot);
-      if (t !== lastTally) { tallyEl.textContent = t; lastTally = t; doneLink.href = contactHref(plot); }
+      const said = isFinished(plot) ? `${t}. Plot finished: discuss your site, just below the board.` : t;
+      if (said !== lastTally) { tallyEl.textContent = said; lastTally = said; doneLink.href = contactHref(plot); }
       const on = isFinished(plot);
       if (on !== done.classList.contains('is-on')) {
         done.classList.toggle('is-on', on);
         doneLink.tabIndex = on ? 0 : -1;
+        done.toggleAttribute('inert', !on);
+        done.setAttribute('aria-hidden', String(!on));
       }
     }
 
@@ -422,9 +428,11 @@ const tools = [
     tools.forEach((b) => b.addEventListener('click', () => { endDemo(); setTool(b.dataset.tool as Tool); }));
     board.querySelector('[data-reset]')!.addEventListener('click', () => { endDemo(); plot = createPlot(W, Hh); tint = tctx.createImageData(plot.cols, plot.rows); leaves = []; dirty = true; update(); });
 
-    cv.addEventListener('focus', () => { endDemo(); cursor ??= [W / 2, Hh / 2]; dirty = true; });
+    cv.addEventListener('focus', () => { cursor ??= [W / 2, Hh / 2]; dirty = true; });
     cv.addEventListener('blur', () => { dirty = true; });
     cv.addEventListener('keydown', (e) => {
+      if (e.key === 'Tab' || e.key === 'Shift') return; // just passing through
+      endDemo();
       if (!keyed) { keyed = true; dirty = true; }
       const step = e.shiftKey ? 60 : 20;
       const move: Record<string, [number, number]> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };

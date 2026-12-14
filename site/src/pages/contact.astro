@@ -4,8 +4,9 @@ import PageHead from '../components/PageHead.astro';
 import CallLink from '../components/CallLink.astro';
 import { company } from '../content/site';
 const types = ['Farmhouse', 'Home or terrace', 'Township or commercial', 'Public or institutional', 'Something else'];
+import { crumbs } from '../lib/seo';
 ---
-<Base title="Contact" description="Discuss your site with Nature Touch in Raipur: call, WhatsApp, or send a few details and we will reply." og="contact">
+<Base fullTitle title="Contact a Landscape Designer in Raipur — Nature Touch" description="Call +91 999 355 0303 or WhatsApp Nature Touch to discuss your garden, farmhouse or township landscape in Raipur. Office at New Rajendra Nagar, Ring Road No. 1." og="contact" schema={[crumbs(Astro.site!, [{ name: 'Contact', path: '/contact/' }])]}>
   <PageHead kicker="Contact · Raipur" seed={33} title="Discuss your site" lede="Tell us a little about the plot. We reply within a working day, usually on WhatsApp, and can visit the site anywhere around Raipur." />
 
   <div class="ct wrap">

@@ -1,5 +1,5 @@
 ---
-// The project's film (a slow pan across its photographs). Plays while on screen; a button pauses it.
+// The project's film (a slow pan across its photographs). Starts on a tap; pauses when scrolled away.
 interface Props { slug: string; name: string }
 const { slug, name } = Astro.props;
 ---
@@ -11,7 +11,6 @@ const { slug, name } = Astro.props;
       <span class="film__icon" aria-hidden="true"></span><span data-film-label>Play film</span>
     </button>
   </figure>
-  <p class="film__cap mono">A short film made from the project's photographs</p>
   </div>
 </section>
 
@@ -27,7 +26,6 @@ const { slug, name } = Astro.props;
   .film__btn:active { transform: scale(0.97); }
   .film__icon { width: 10px; height: 12px; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
   .film__btn[aria-pressed='true'] .film__icon { clip-path: polygon(0 0, 35% 0, 35% 100%, 0 100%, 0 0, 65% 0, 100% 0, 100% 100%, 65% 100%, 65% 0); }
-  .film__cap { margin-top: 14px; color: var(--muted); }
   .film__btn:focus-visible { outline: 2px solid var(--jungle); outline-offset: 3px; }
   @media (max-width: 599px) {
     .film__frame { aspect-ratio: 4 / 5; }
@@ -36,22 +34,16 @@ const { slug, name } = Astro.props;
 </style>
 
 <script>
-  import { motionOK } from '../../lib/motion';
   const root = document.querySelector<HTMLElement>('[data-film]');
   if (root) {
     const v = root.querySelector('video')!;
     const btn = root.querySelector<HTMLButtonElement>('[data-film-btn]')!;
     const label = root.querySelector<HTMLElement>('[data-film-label]')!;
-    // with reduced motion the film waits for a tap; otherwise it plays while on screen
-    let userPaused = !motionOK();
+    // the film (about 5 MB) waits for a tap, so nobody spends mobile data on a video they didn't ask for
     const set = (playing: boolean) => { btn.setAttribute('aria-pressed', String(playing)); label.textContent = playing ? 'Pause film' : 'Play film'; };
     const play = () => { if (!v.src) v.src = v.dataset.src!; v.play().then(() => set(true)).catch(() => set(false)); };
-    btn.addEventListener('click', () => {
-      if (v.paused) { userPaused = false; play(); } else { userPaused = true; v.pause(); set(false); }
-    });
-    new IntersectionObserver(([e]) => {
-      if (e.isIntersecting && !userPaused) play();
-      else if (!e.isIntersecting && !v.paused) { v.pause(); set(false); }
-    }, { threshold: 0.4 }).observe(root);
+    btn.addEventListener('click', () => { if (v.paused) play(); else { v.pause(); set(false); } });
+    // scrolled away while playing: pause, and let the visitor resume with the button
+    new IntersectionObserver(([e]) => { if (!e.isIntersecting && !v.paused) { v.pause(); set(false); } }, { threshold: 0.2 }).observe(root);
   }
 </script>

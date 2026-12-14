@@ -23,10 +23,10 @@ def best(slug):
 PAGES = {
     "home": os.path.join(A, "projects", "khanuj-khanna", "01.jpg"),
     "projects": os.path.join(A, "projects", "khanuj-khanna", "03.jpg"),
-    "services": os.path.join(A, "projects", "signature-home", "01.jpg"),
+    "services": os.path.join(A, "projects", "courtyard-farmhouse", "09.jpg"),
     "nursery": os.path.join(A, "projects", "khanuj-khanna", "05.jpg"),
     "about": os.path.join(A, "scene", "after-farmhouse.jpg"),
-    "contact": os.path.join(A, "scene", "dusk-pergola.jpg"),
+    "contact": os.path.join(A, "projects", "modern-house", "01.jpg"),
 }
 for slug in os.listdir(os.path.join(A, "projects")):
     if os.path.isdir(os.path.join(A, "projects", slug)) and slug != "misc":
