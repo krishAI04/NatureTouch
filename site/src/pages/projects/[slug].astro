@@ -37,7 +37,7 @@ const facts = [
   { k: 'Location', v: p.place },
   { k: 'Completed', v: p.year },
   { k: 'Area', v: p.area },
-];
+].filter((f) => f.v); // year and area appear only once confirmed
 ---
 <Base fullTitle title={seoTitle} description={clip(`${p.type} landscape in ${p.place} by Nature Touch. ${p.story}`)} og={`project-${p.slug}`} schema={[crumbs(Astro.site!, [{ name: 'Projects', path: '/projects/' }, { name: p.name, path: `/projects/${p.slug}/` }]), { '@context': 'https://schema.org', '@type': 'CreativeWork', name: `${p.name} landscape`, about: `${p.type} landscape design and build`, locationCreated: { '@type': 'Place', name: `${p.place}, Chhattisgarh` }, creator: { '@id': new URL('/#business', Astro.site!).href }, image: new URL(`/og/project-${p.slug}.jpg`, Astro.site!).href }]}>
   <section class="cs-hero" data-dark-hero aria-labelledby="cs-title">

@@ -1,5 +1,5 @@
 ---
-// A project card: the photo, and a mint label plate (name, type · area, a lime arrow disc) set inside its foot.
+// A project card: the photo, and a mint label plate (name, type · place, a lime arrow disc) set inside its foot.
 // The photo carries a view-transition name so it grows into the case-study hero.
 import { Image } from 'astro:assets';
 import type { Project } from '../../content/site';
@@ -18,7 +18,7 @@ const crop = cropTo(src, 4 / 3, [480, 720, 960, 1200]);
   <span class="tile__label">
     <span>
       <span class="tile__name">{p.name}</span>
-      <span class="tile__meta mono">{p.type} · {p.area}</span>
+      <span class="tile__meta mono">{p.type} · {p.place}</span>
     </span>
     <span class="tile__go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
   </span>
