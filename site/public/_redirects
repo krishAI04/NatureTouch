@@ -1,0 +1,32 @@
+# Old naturetouch.co.in addresses (WordPress shop) that Google still lists -> closest new page.
+# Old pages with no real match (wishlist, tags, theme demo pages, garden machines) are left to the 404 page on purpose.
+# Each address is listed with and without its last slash, because Cloudflare matches them separately.
+
+/contact-us /contact/ 301
+/contact-us/ /contact/ 301
+
+/about-us /about/ 301
+/about-us/ /about/ 301
+/company-profile /about/ 301
+/company-profile/ /about/ 301
+/our-team /about/ 301
+/our-team/ /about/ 301
+/our-client /about/ 301
+/our-client/ /about/ 301
+
+/gallery /projects/ 301
+/gallery/ /projects/ 301
+/video-gallery /projects/ 301
+/video-gallery/ /projects/ 301
+/sobha-guest-house /projects/ 301
+/sobha-guest-house/ /projects/ 301
+
+/shop /nursery/ 301
+/shop/* /nursery/ 301
+/product/* /nursery/ 301
+/product-category/nature-care /nursery/ 301
+/product-category/nature-care/* /nursery/ 301
+/category/plastic-pots /nursery/ 301
+/category/plastic-pots/ /nursery/ 301
+/faq-about-nature-care /nursery/ 301
+/faq-about-nature-care/ /nursery/ 301
