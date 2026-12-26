@@ -1,24 +1,26 @@
 ---
+// The bar, and the menu: a panel that slides in from the Menu button's side and uncovers a garden.
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
 import Mark from './Mark.astro';
-import { company, projectIndex, chapters } from '../content/site';
-// small line icons for the phone menu, one per page
-const ico = (d: string) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-const icons = [
-  ico('<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.3"/>'),
-  ico('<path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14Z"/><path d="M5 19 13 11"/>'),
-  ico('<path d="M12 20v-8"/><path d="M12 12c0-3.5-2.5-6-6-6 0 3.5 2.5 6 6 6Z"/><path d="M12 14c0-3 2.2-5.2 5.5-5.2 0 3-2.2 5.2-5.5 5.2Z"/><path d="M7 20h10"/>'),
-  ico('<circle cx="12" cy="8" r="3.2"/><path d="M5.5 20c.8-3.6 3.4-5.6 6.5-5.6s5.7 2 6.5 5.6"/>'),
-];
-const counts = [String(projectIndex.length), String(chapters.reduce((n, c) => n + c.services.length, 0)), '', ''];
-const waIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2a8.8 8.8 0 0 0-7.6 13.2L3.3 20.7l4.4-1.1A8.8 8.8 0 1 0 12 3.2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9.1 8.4c.3-.6.6-.6.9-.6h.6c.2 0 .4.1.5.4l.7 1.7c.1.2 0 .5-.1.6l-.5.6c-.1.2-.1.4 0 .5.5.9 1.3 1.7 2.2 2.2.2.1.4.1.5 0l.6-.6c.2-.2.4-.2.6-.1l1.7.8c.2.1.4.3.3.5v.6c0 .4-.3.8-.7 1-.6.3-1.4.4-2.4 0-2-.8-3.6-2.4-4.4-4.4-.4-1-.4-1.9-.5-2.6 0-.4.1-.7.4-1Z" fill="currentColor"/></svg>';
-const phoneIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.5h2.2c.4 0 .8.3.9.7l.9 3.3c.1.4 0 .8-.3 1L8.8 9.7a12 12 0 0 0 5.5 5.5l1.2-1.5c.3-.3.7-.4 1-.3l3.3.9c.4.1.7.5.7.9v2.2c0 .8-.6 1.5-1.5 1.5A16.4 16.4 0 0 1 3.5 5c0-.8.7-1.5 1.5-1.5h1.6Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+import { company } from '../content/site';
 const tel = `tel:${company.phones[0].replace(/[^\d+]/g, '')}`;
 const path = Astro.url.pathname;
+// each part of the site has its own garden in the menu, and none of these photos is shown anywhere else
+const gardens: [string, string][] = [
+  ['/projects/', 'avenue-gardens/10'], ['/services/', 'godrej-greenvale-estate/08'], ['/nursery/', 'courtyard-farmhouse/10'],
+  ['/about/', 'riverside-woods/03'], ['/contact/', 'courtyard-farmhouse/15'], ['/', 'courtyard-farmhouse/13'],
+];
+const pick = gardens.find(([p]) => path.startsWith(p))![1];
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/projects/{avenue-gardens,courtyard-farmhouse,godrej-greenvale-estate,riverside-woods}/*.jpg');
+const garden = (await files[`../assets/projects/${pick}.jpg`]()).default;
+const photo = (await getImage({ src: garden, width: 1600, quality: 82 })).src;
 const links = [
   { href: '/projects/', label: 'Projects' },
   { href: '/services/', label: 'Services' },
   { href: '/nursery/', label: 'Nursery' },
   { href: '/about/', label: 'About' },
+  { href: '/contact/', label: 'Contact' },
 ];
 const current = (href: string) => (path.startsWith(href) ? 'page' : undefined);
 ---
@@ -27,167 +29,159 @@ const current = (href: string) => (path.startsWith(href) ? 'page' : undefined);
     <Mark size={30} plate />
     <span translate="no">Nature Touch</span>
   </a>
-  <nav class="nav" aria-label="Main">
-    <ul>
-      {links.map((l) => <li><a href={l.href} aria-current={current(l.href)}>{l.label}</a></li>)}
-    </ul>
+  <noscript><nav class="plain" aria-label="Main">{links.map((l) => <a href={l.href} aria-current={current(l.href)}>{l.label}</a>)}</nav></noscript>
+  <div class="bar__r">
     <a class="btn btn--small bar__cta" href="/contact/">Discuss your site</a>
-  </nav>
-  <button class="menu-btn" type="button" aria-haspopup="dialog" aria-controls="menu" data-menu-open>
-    <span>Menu</span>
-    <svg class="menu-btn__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
-  </button>
+    <button class="menubtn" type="button" aria-haspopup="dialog" aria-controls="menu" data-menu-open><i aria-hidden="true"></i>Menu</button>
+  </div>
 </header>
 
-<dialog class="menu" id="menu" aria-label="Site menu" data-menu>
-  <div class="menu__panel">
-    <div class="menu__top">
-      <Mark size={26} plate />
-      <button class="menu__close" type="button" data-menu-close aria-label="Close menu">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
-      </button>
-    </div>
-    <nav aria-label="Main">
-      <p class="menu__sec mono" aria-hidden="true">Pages</p>
-      <ul class="menu__list">
-        {links.map((l, i) => (
-          <li style={`--i:${i}`}>
-            <a href={l.href} aria-current={current(l.href)}>
-              <span class="menu__ic" set:html={icons[i]} />
-              <span class="menu__name">{l.label}</span>
-              {counts[i] && <span class="menu__count" aria-hidden="true">{counts[i]}</span>}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
-    <div class="menu__foot">
-      <p class="menu__sec mono">Talk to us</p>
-      <div class="menu__reach">
-        <a href={tel}><span class="menu__reach-ic" set:html={phoneIcon} />Call</a>
-        <a href={company.whatsapp}><span class="menu__reach-ic" set:html={waIcon} />WhatsApp</a>
-      </div>
-      <a class="btn menu__cta" href="/contact/">Discuss your site</a>
-      <p class="menu__num" translate="no">{company.phones[0]}</p>
-    </div>
+<dialog class="menu" id="menu" aria-label="Site menu" data-menu data-map={`/walk/${pick.replace('/', '-')}.webp`}>
+  <div class="view" aria-hidden="true"><img src={photo} alt="" width="1600" height="903" loading="lazy" /><canvas></canvas></div>
+  <button class="menubtn is-open" type="button" data-menu-close><i aria-hidden="true"></i>Close</button>
+  <nav aria-label="Main">
+    <ul>{links.map((l, i) => <li style={`--i:${i}`}><a href={l.href} aria-current={current(l.href)}>{l.label}</a></li>)}</ul>
+  </nav>
+  <div class="reach">
+    <a href={tel}>{company.phones[0]}</a>
+    <a class="btn" href={company.whatsapp}>Message us on WhatsApp</a>
   </div>
 </dialog>
 
 <style>
   .bar {
-    position: fixed; inset: 0 0 auto; z-index: 100; height: var(--bar-h);
-    display: flex; align-items: center; justify-content: space-between; gap: 24px;
-    padding: 0 var(--gutter); color: var(--jungle);
+    display: flex; align-items: center; justify-content: space-between; gap: 24px; height: var(--bar-h); padding: 0 var(--gutter);
+    position: fixed; inset: 0 0 auto; z-index: 100; color: var(--ink);
     transition: transform 0.4s var(--ease-out), background-color 0.3s var(--ease-out), color 0.3s var(--ease-out), box-shadow 0.3s var(--ease-out);
   }
-  .bar:global(.is-solid) { background: color-mix(in srgb, var(--mint) 94%, transparent); box-shadow: 0 1px 0 var(--line); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+  .bar:global(.is-solid) { background: color-mix(in srgb, var(--paper) 94%, transparent); box-shadow: 0 1px 0 var(--line); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
   .bar:global(.is-hidden) { transform: translateY(-100%); }
   /* over the homepage photo: white words on a light shade that only touches the very top */
-  :global(body:has([data-dark-hero])) .bar:not(:global(.is-solid)) { color: #fff; text-shadow: 0 1px 12px rgb(10 20 14 / 0.55); }
-  .wordmark { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; text-decoration: none; font: 400 1.6rem/1 var(--display); letter-spacing: -0.01em; }
-  .nav { display: flex; align-items: center; gap: clamp(16px, 2.6vw, 44px); }
-  .nav ul { display: flex; gap: clamp(14px, 2.2vw, 34px); margin: 0; padding: 0; list-style: none; }
-  .nav ul a {
-    display: inline-block; padding: 12px 0; text-decoration: none; font-weight: 500; font-size: var(--step--1);
-    background: linear-gradient(currentColor, currentColor) 0 calc(100% - 7px) / 0% 1.5px no-repeat;
-    transition: background-size 0.3s var(--ease-out);
-  }
-  .nav ul a:hover, .nav ul a[aria-current='page'] { background-size: 100% 1.5px; }
+  :global(body:has([data-dark-hero])) .bar:not(:global(.is-solid)) { color: #fff; text-shadow: 0 1px 12px rgb(9 12 9 / 0.55); }
+  .wordmark { white-space: nowrap; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; text-decoration: none; font: 400 1.6rem/1 var(--display); letter-spacing: -0.01em; }
+  .bar__r { display: flex; align-items: center; gap: 12px; }
   .bar__cta { text-shadow: none; }
-  .menu-btn__icon { width: 24px; height: 24px; }
-  .menu-btn {
-    display: none; align-items: center; gap: 10px; min-height: 44px; padding: 0 4px;
-    background: none; border: 0; color: inherit; cursor: pointer; font: 600 var(--step--1)/1 var(--text);
-  }
-  @media (max-width: 899px) {
-    .nav { display: none; }
-    .menu-btn { display: inline-flex; }
-  }
+  .plain { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+  :global(html:not(.js)) .bar__r { display: none; }
+  :global(html:not(.js) body) .bar.bar { position: static; flex-wrap: wrap; gap: 0 24px; height: auto; padding-block: 12px; background: var(--paper); color: var(--ink); text-shadow: none; }
+  .plain a { padding-block: 8px; }
 
-  /* the phone menu: a light app-style panel that slides in from the right over a dimmed page */
+  /* three lines: they part a little on hover, and make a cross while the menu is open */
+  .menubtn { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 20px 0 18px; border: 1px solid currentColor; border-radius: 999px; background: none; color: inherit; font: 500 var(--step--1)/1 var(--text); text-shadow: inherit; cursor: pointer; }
+  .menubtn i { position: relative; width: 20px; height: 14px; background: linear-gradient(currentColor, currentColor) center / 100% 1.6px no-repeat; }
+  .menubtn i::before, .menubtn i::after { content: ''; position: absolute; left: 0; right: 0; height: 1.6px; background: currentColor; transition: transform 0.45s var(--ease-out); }
+  .menubtn i::before { top: 0; }
+  .menubtn i::after { bottom: 0; }
+  .menubtn.is-open i { background: none; }
+  .menubtn.is-open i::before { transform: translateY(6.2px) rotate(45deg); }
+  .menubtn.is-open i::after { transform: translateY(-6.2px) rotate(-45deg); }
+  @media (hover: hover) and (pointer: fine) {
+    .menubtn:not(.is-open):hover i::before { transform: translateY(-2px); }
+    .menubtn:not(.is-open):hover i::after { transform: translateY(2px); }
+  }
+  @media (max-width: 899px) { .bar__cta { display: none; } }
+  @media (max-width: 379px) { .wordmark { font-size: 1.35rem; } .menubtn { padding: 0 14px 0 12px; gap: 8px; } }
+
   .menu {
-    position: fixed; inset: 0 0 0 auto; width: min(82vw, 330px); height: 100dvh; max-width: none; max-height: none;
-    margin: 0; padding: 0; border: 0; background: #f6f9f1; color: var(--jungle); overscroll-behavior: contain;
-    box-shadow: -24px 0 60px rgb(0 0 0 / 0.3);
-    transform: translateX(100%); transition: transform 0.28s var(--ease-out);
+    position: fixed; inset: 0 0 0 auto; width: max(30vw, 440px); height: 100dvh; max-width: none; max-height: none; margin: 0; border: 0;
+    padding: calc((var(--bar-h) - 44px) / 2) var(--gutter) clamp(28px, 6vh, 56px) clamp(32px, 3.4vw, 60px);
+    flex-direction: column; background: #1c2418; color: #fff; overflow: hidden auto; overscroll-behavior: contain;
+    transform: translateX(100%); transition: transform 0.45s cubic-bezier(0.5, 0, 0.75, 0.3);
   }
-  .menu.is-in { transform: none; transition: transform 0.45s cubic-bezier(0.32, 0.72, 0, 1); }
-  .menu::backdrop { background: rgb(10 20 14 / 0); transition: background-color 0.3s var(--ease-out); }
-  .menu.is-in::backdrop { background: rgb(10 20 14 / 0.55); }
-  .menu__panel { height: 100%; display: flex; flex-direction: column; padding: 0 16px max(18px, env(safe-area-inset-bottom)); overflow-y: auto; }
-  .menu__top { display: flex; align-items: center; justify-content: space-between; min-height: var(--bar-h); padding-left: 4px; }
-  .menu__close {
-    display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; cursor: pointer; padding: 0;
-    background: none; color: var(--jungle); border: 1px solid var(--line);
-    transition: background-color 0.2s var(--ease-out), transform 0.16s var(--ease-out);
-  }
-  .menu__close svg { width: 18px; height: 18px; }
-  .menu__close:active { transform: scale(0.95); }
-  .menu__sec { margin: 14px 0 8px 12px; font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
-  .menu__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
-  .menu__list a {
-    display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 14px 0 10px; border-radius: 999px;
-    text-decoration: none; color: var(--jungle); font-weight: 600; font-size: 1rem;
-    transition: background-color 0.2s var(--ease-out);
-  }
-  .menu__ic { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--fern); color: var(--leaf); }
-  .menu__ic :global(svg) { width: 18px; height: 18px; }
-  .menu__count { margin-left: auto; font: 500 0.75rem/1 var(--mono); color: var(--muted); }
-  .menu__list a:active { background: var(--fern); }
-  .menu__list a[aria-current='page'] { background: var(--lime); }
-  .menu__list a[aria-current='page'] .menu__ic { background: var(--jungle); color: var(--lime); }
-  .menu__list a[aria-current='page'] .menu__count { color: var(--jungle); }
-  @media (hover: hover) and (pointer: fine) { .menu__list a:not([aria-current]):hover { background: var(--mint); } .menu__close:hover { background: var(--mint); } }
+  .menu[open] { display: flex; }
+  .menu.is-in { transform: none; transition: transform 0.85s cubic-bezier(0.2, 0.75, 0.15, 1); }
+  .menu::backdrop { background: rgb(9 12 9 / 0); transition: background-color 0.45s; }
+  .menu.is-in::backdrop { background: rgb(9 12 9 / 0.45); }
 
-  /* the foot: two equal contact tiles, then the main button, then the number in plain text */
-  .menu__foot { margin-top: auto; padding-top: 16px; }
-  .menu__foot .menu__sec { margin-top: 0; }
-  .menu__reach { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .menu__reach a {
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 76px;
-    border-radius: 12px; background: #fff; border: 1px solid var(--line); text-decoration: none; color: var(--jungle);
-    font-weight: 600; font-size: 0.9rem; transition: background-color 0.2s var(--ease-out), transform 0.16s var(--ease-out);
+  /* the garden stays almost still while the panel's edge passes over it */
+  .view { position: absolute; inset: 0; z-index: -1; overflow: hidden; transform: translateX(-70%); transition: inherit; }
+  .menu { isolation: isolate; }
+  .is-in .view { transform: none; }
+  .view::after { content: ''; position: absolute; inset: 0; background: rgb(10 16 9 / 0.6); }
+  /* the same framing the 3D view starts from, so the change-over cannot be seen */
+  .view img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.0753); }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+  .deep canvas { opacity: 1; transition: opacity 0.4s; }
+
+  .menu .menubtn { flex: none; align-self: flex-end; }
+  .menu nav { margin-block: auto; padding-block: 24px; }
+  .menu ul { list-style: none; margin: 0; padding: 0; }
+  .menu li a { display: block; width: fit-content; padding-block: clamp(4px, 1vh, 10px); text-decoration: none; font: 400 clamp(1.8rem, 5vh, 2.6rem)/1.3 var(--display); transition: transform 0.4s var(--ease-out); }
+  .menu li a[aria-current] { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 0.2em; }
+  .is-in li { animation: from-side 0.8s cubic-bezier(0.2, 0.75, 0.15, 1) both; animation-delay: calc(0.12s + var(--i) * 0.06s); }
+  @keyframes from-side { from { transform: translateX(160px); opacity: 0; } }
+  .reach { flex: none; display: flex; flex-direction: column; gap: 10px; }
+  .reach .btn { justify-content: center; padding-inline: 12px; white-space: nowrap; }
+  .reach a:not(.btn) { display: flex; align-items: center; width: fit-content; min-height: 44px; text-decoration: none; }
+  @media (hover: hover) and (pointer: fine) {
+    .menu li a:hover { transform: translateX(10px); }
+    .reach a:not(.btn):hover { text-decoration: underline; text-underline-offset: 6px; }
   }
-  .menu__reach a:active { transform: scale(0.97); background: var(--mint); }
-  .menu__reach-ic { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--lime); }
-  .menu__reach-ic :global(svg) { width: 17px; height: 17px; }
-  .menu__cta { width: 100%; min-height: 50px; margin-top: 8px; justify-content: center; border-radius: 12px; }
-  .menu__num { margin-top: 10px; text-align: center; font-size: 0.8rem; color: var(--muted); }
-  @media (prefers-reduced-motion: no-preference) {
-    .menu.is-in .menu__list li { animation: menu-in 0.4s var(--ease-out) both; animation-delay: calc(80ms + var(--i) * 40ms); }
-  }
-  @keyframes menu-in { from { opacity: 0; transform: translateX(16px); } }
-  @media (prefers-reduced-motion: reduce) { .menu, .menu.is-in, .menu::backdrop { transition: none; } }
-  @media (prefers-reduced-motion: reduce) { .bar { transition: none; } }
+  .menu :focus-visible { outline-color: #fff; }
+  @media (max-width: 899px) { .menu { width: min(80vw, 420px); padding-left: 28px; } }
+  @media (prefers-reduced-motion: reduce) { .bar, .menu, .menu *, .menu::backdrop, .menubtn i::before, .menubtn i::after { transition: none !important; animation: none !important; } }
 </style>
 
 <script>
-  import { initHeader, getLenis } from '../lib/motion';
-  const bar = document.querySelector<HTMLElement>('[data-bar]');
-  if (bar) initHeader(bar);
-  const dlg = document.querySelector<HTMLDialogElement>('[data-menu]');
-  const open = document.querySelector('[data-menu-open]');
-  // slide in: open the dialog off-screen, then add the class that brings it in
-  open?.addEventListener('click', () => {
-    if (!dlg) return;
+  import { initHeader, getLenis, motionOK, gsap } from '../lib/motion';
+  initHeader(document.querySelector<HTMLElement>('[data-bar]')!);
+  const dlg = document.querySelector<HTMLDialogElement>('[data-menu]')!;
+  const open = document.querySelector<HTMLButtonElement>('[data-menu-open]')!;
+  const cv = dlg.querySelector('canvas')!;
+  const touch = matchMedia('(pointer: coarse)').matches;
+  let timer = 0;
+
+  // once the panel is in, the garden turns into real space: it follows the pointer and the leaves move
+  type D = import('../lib/depth.js').Depth;
+  let d: D | null = null, live = false, asked = false;
+  const aim = [0, 0], m = [0, 0];
+  const fit = () => d?.size(cv.offsetWidth, cv.offsetHeight, Math.min(devicePixelRatio, 1.5));
+  async function deepen() {
+    if (!motionOK()) return;
+    if (!asked) {
+      asked = true;
+      try {
+        const { Depth } = await import('../lib/depth.js');
+        const v: D = new Depth(cv, touch ? 22 : 40);
+        await v.loadFrom('g', dlg.querySelector('img')!.src, dlg.dataset.map!);
+        d = v;
+        dlg.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { aim[0] = (e.clientX / innerWidth - 0.5) * -0.05; aim[1] = (e.clientY / innerHeight - 0.5) * -0.028; } });
+        addEventListener('resize', () => { if (live) fit(); });
+        gsap.ticker.add((t) => {
+          if (!live || !d) return;
+          m[0] += (aim[0] + Math.sin(t * 0.45) * 0.008 - m[0]) * 0.05; m[1] += (aim[1] - m[1]) * 0.05;
+          d.draw({ k: 'g', f: [0.5, 0.5], z: 1, c: [0.5, 0.5], w: 0 }, null, 0, m);
+        });
+      } catch { return; } // no WebGL: the plain photo stays
+    }
+    if (d && dlg.classList.contains('is-in') && dlg.classList.contains('still')) { fit(); m[0] = m[1] = 0; live = true; requestAnimationFrame(() => requestAnimationFrame(() => dlg.classList.add('deep'))); }
+  }
+
+  open.addEventListener('click', () => {
+    clearTimeout(timer);
     dlg.showModal(); getLenis()?.stop();
-    void dlg.offsetWidth; // apply the off-screen position first so the slide runs
+    dlg.querySelector('img')!.loading = 'eager';
+    void dlg.offsetWidth; // start from outside the screen, so that it slides
     dlg.classList.add('is-in');
+    deepen();
+    timer = window.setTimeout(() => { dlg.classList.add('still'); deepen(); }, motionOK() ? 900 : 0);
   });
-  // slide out, then close; with reduced motion it closes at once
+  const reset = () => { clearTimeout(timer); live = false; dlg.classList.remove('is-in', 'still', 'deep'); if (dlg.open) dlg.close(); };
   const shut = () => {
-    if (!dlg?.open || !dlg.classList.contains('is-in')) return;
-    dlg.classList.remove('is-in');
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    setTimeout(() => dlg.close(), reduce ? 0 : 280);
+    if (!dlg.classList.contains('is-in')) return;
+    clearTimeout(timer); live = false;
+    dlg.classList.remove('is-in', 'still', 'deep');
+    timer = window.setTimeout(reset, motionOK() ? 460 : 0);
   };
-  dlg?.querySelector('[data-menu-close]')?.addEventListener('click', shut);
-  dlg?.addEventListener('cancel', (e) => { e.preventDefault(); shut(); });
+  dlg.querySelector('[data-menu-close]')!.addEventListener('click', shut);
+  dlg.addEventListener('cancel', (e) => { e.preventDefault(); shut(); });
   // focus goes back to the Menu button after the browser's own focus restore
-  dlg?.addEventListener('close', () => { getLenis()?.start(); setTimeout(() => (open as HTMLElement)?.focus(), 0); });
-  // a tap on the dimmed page (the backdrop) or on a link closes the panel
-  dlg?.addEventListener('click', (e) => {
-    const t = e.target as HTMLElement;
-    if (t === dlg || t.closest('a')) shut();
+  dlg.addEventListener('close', () => { getLenis()?.start(); setTimeout(() => open.focus({ preventScroll: true }), 0); });
+  // a click on the page beside the panel, or on a link to this same page, slides it away; on any other link it stays until the new page is there
+  dlg.addEventListener('click', (e) => {
+    if (e.target === dlg && e.clientX < dlg.getBoundingClientRect().left) { shut(); return; }
+    const a = (e.target as HTMLElement).closest('a');
+    if (a && a.origin === location.origin && a.pathname === location.pathname) { e.preventDefault(); shut(); }
   });
+  addEventListener('pageshow', (e) => { if (e.persisted) reset(); });
 </script>

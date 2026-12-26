@@ -1,0 +1,28 @@
+---
+// The review is word for word, so its spelling stays as written. Client logos, one Google review of Nature Touch, and the Google ratings of places we planted. Check the ratings now and then and change the date.
+import { Image } from 'astro:assets';
+const logos = import.meta.glob<{ default: ImageMetadata }>('../../assets/clients/*.png', { eager: true });
+const clients = [
+  { k: 'jspl', name: 'Jindal Steel and Power' }, { k: 'nrda', name: 'Naya Raipur Development Authority' }, { k: 'raipur-smart-city', name: 'Raipur Smart City' },
+  { k: 'avinash', name: 'Avinash Group' }, { k: 'wallfort', name: 'Wallfort' }, { k: 'singhania', name: 'Singhania Buildcon Group' },
+];
+const checked = '25 December 2026';
+const rates = [
+  { score: '4.7', name: 'LM Farm', count: '257', q: 'LM+Farms+Tanda+Bilaspur' },
+  { score: '4.6', name: 'ISKCON temple', count: '1,270', q: 'ISKCON+Raipur' },
+  { score: '4.3', name: 'Raipur airport', count: '16,673', q: 'Swami+Vivekananda+Airport+Raipur' },
+  { score: '4.2', name: 'Swagat Vatika', count: '474', q: 'Swagat+Vatika+Naya+Raipur' },
+];
+---
+<section class="clients quiet"><h2 class="up">Who we have worked for</h2>
+ <div class="logos">{clients.map((c) => <Image src={logos[`../../assets/clients/${c.k}.png`].default} alt={c.name} widths={[200, 400]} sizes="200px" loading="lazy" />)}</div>
+</section>
+
+<section class="said quiet" aria-label="Google reviews">
+ <blockquote>“This is best company in a raipur for garden design development and maintenance work”</blockquote>
+ <p class="by">Ajay Baghel, 5 stars on Google. <a href="https://www.google.com/maps/search/?api=1&query=Nature+Touch+Landscape+Pvt+Ltd+Raipur" target="_blank" rel="noopener">Read all our reviews</a></p>
+ <ul class="rates">
+  {rates.map((r) => <li><a href={`https://www.google.com/maps/search/?api=1&query=${r.q}`} target="_blank" rel="noopener"><b>{r.score}</b><span>{r.name}</span><small>{r.count} Google reviews</small></a></li>)}
+ </ul>
+ <p class="note">Google ratings out of 5 for places we planted, {checked}. They rate the whole place, not only the garden.</p>
+</section>

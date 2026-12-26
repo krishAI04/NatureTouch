@@ -15,18 +15,18 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL(`/og/${og}.jpg`, Astro.site);
 const full = fullTitle ? title : `${title} — Nature Touch`;
 // the display face is preloaded so headings never flash in a fallback serif
-import caslonUrl from '@fontsource/libre-caslon-display/files/libre-caslon-display-latin-400-normal.woff2?url';
+import displayUrl from '@fontsource/marcellus/files/marcellus-latin-400-normal.woff2?url';
 ---
 <!doctype html>
 <html lang="en-IN">
   <head>
     <script is:inline>document.documentElement.classList.add('js')</script>
     <meta charset="utf-8" />
-    <link rel="preload" as="font" type="font/woff2" href={caslonUrl} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href={displayUrl} crossorigin />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{full}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#13251a" />
+    <meta name="theme-color" content="#f5f5f2" />
     <meta property="og:title" content={full} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />

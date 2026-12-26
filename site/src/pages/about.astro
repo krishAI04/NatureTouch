@@ -1,210 +1,299 @@
 ---
-import { Image } from 'astro:assets';
+// About: every claim here is something a visitor can go and check.
+// Company number, date and registered office are from the public company record; trades are the roles listed on naturetouch.co.in.
+import { Image, getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import PageHead from '../components/PageHead.astro';
-import ProofStrip from '../components/home/ProofStrip.astro';
-import Closing from '../components/home/Closing.astro';
-import { about, company, projects, projectIndex, chapters, nursery } from '../content/site';
-import careMark from '../assets/logo/naturecare-mark.svg';
+import { company, projectIndex, nursery } from '../content/site';
 import { photosOf } from '../lib/project-photos';
-import planRaw from '../assets/svg/plan-farmhouse.svg?raw';
-import after from '../assets/scene/after-farmhouse.jpg';
-import Contour from '../components/Contour.astro';
-
-const wide = photosOf('khanuj-khanna')[2];
-const plan = planRaw.replace('<svg ', '<svg class="ab-plan__svg" aria-hidden="true" ');
-const totalServices = chapters.reduce((n, c) => n + c.services.length, 0);
-// at a glance: the registration year is from the public company record (Nature Touch Landscape Pvt. Ltd., incorporated 4 Jan 2010)
-const facts = [
-  { n: '2010', label: 'Established in Raipur' },
-  { n: String(projects.length), label: 'Gardens with a full case study' },
-  { n: String(projectIndex.length), label: 'Sites on our map' },
-  { n: String(totalServices), label: `Services in ${chapters.length} chapters` },
-  { n: '1', label: 'Own nursery, Nature Care' },
-];
-const sectors = [
-  { key: 'Farmhouse', title: 'Farmhouses and homes', note: 'Private gardens around farmhouses, villas and modern houses.' },
-  { key: 'Residential', title: 'Townships and developers', note: 'Show gardens, podiums and shared greens for whole estates.' },
-  { key: 'Public', title: 'Public and institutional', note: 'Airports, campuses, roads and civic gardens.' },
-] as const;
-
 import { crumbs } from '../lib/seo';
+import ranchi from '../assets/about/ranchi-airport.jpg';
+import jspl from '../assets/clients/jspl.png';
+import avinash from '../assets/clients/avinash.png';
+
+const shot = (slug: string, n: number) => photosOf(slug)[n - 1];
+// places anyone in the region may have walked through
+const places = [
+  { name: 'Raipur airport', src: shot('raipur-airport', 4), alt: 'Lawns, curved paths and a rock pond in front of the domed pavilion at Raipur airport' },
+  { name: 'Swagat Vatika', src: shot('serikhedi', 1), alt: 'The round Swagat Vatika garden at Serikhedi from the air' },
+  { name: 'Ranchi airport', src: ranchi, keep: 0.75, alt: 'Clipped spiral topiary and foxtail palms along a hedge at Ranchi airport' },
+  { name: 'ISKCON temple', src: shot('iskcon-temple', 4), alt: 'Lawn and young trees around the white ISKCON temple in Raipur' },
+  { name: 'Avinash Times Square', src: shot('avinash-time-square', 4), alt: 'Trees along the front of Avinash Times Square, Naya Raipur' },
+];
+const sized = async (src: ImageMetadata, width: number) => (await getImage({ src, width: Math.min(width, src.width), quality: 84 })).src;
+const walls = await Promise.all(places.map(async (p) => ({ ...p, big: await sized(p.src, 1900), small: await sized(p.src, 1000) })));
+
+const since = new Date(Date.UTC(2010, 0, 4));
+const now = new Date();
+const years = Math.floor((now.getTime() - since.getTime()) / 31557600000);
+const [tens, ones] = String(now.getFullYear()).slice(2).split('').map(Number);
+const drum = Array.from({ length: (tens - 1) * 10 + ones + 1 }, (_, i) => i % 10);
+
+const trades = [
+  { who: 'Landscape architect', does: 'draws the plan' },
+  { who: 'Civil engineer', does: 'sets the levels, drains and paving' },
+  { who: 'Horticulturist', does: 'picks plants for your soil and sun' },
+  { who: 'Irrigation engineer', does: 'gets water to every bed' },
+  { who: 'Gardeners', does: 'plant it, then look after it' },
+];
+
+const repeat = [
+  { logo: jspl, name: 'Jindal', line: 'Four sites, from Raipur to Jharkhand.', shots: [
+    { slug: 'jspl-naya-raipur', n: 4, t: 'Naya Raipur' }, { slug: 'jindal-township', n: 4, t: 'Raigarh township' },
+    { slug: 'jindal-power-tamnar', n: 2, t: 'Tamnar' }, { slug: 'jindal-patratu', n: 1, t: 'Patratu' } ] },
+  { logo: avinash, name: 'Avinash Group', line: 'Two housing estates and a mall.', shots: [
+    { slug: 'avinash-maruti-home', n: 2, t: 'Maruti Home' }, { slug: 'avinash-new-county', n: 4, t: 'New County' }, { slug: 'avinash-time-square', n: 3, t: 'Times Square' } ] },
+];
+
+const map = 'https://www.google.com/maps/search/?api=1&query=';
+const checks = [
+  { q: 'Are we a real company?', a: 'Nature Touch Landscape Private Limited, registered on 4 January 2010.', small: 'Company number U01100CT2010PTC021530', to: 'Look it up on mca.gov.in', href: 'https://www.mca.gov.in/' },
+  { q: 'Do we have an office?', a: 'B-65 Geekay Mile Stone, New Rajendra Nagar, Ring Road No. 1, Raipur.', small: 'The same address as on our company record', to: 'Open the map', href: map + encodeURIComponent('Geekay Mile Stone, New Rajendra Nagar, Raipur') },
+  { q: 'Is the work ours?', a: `${projectIndex.length} projects, listed by name.`, small: 'Many are public places you can visit', to: 'See the projects', href: '/projects/' },
+  { q: 'What do clients say?', a: '“This is best company in a raipur for garden design development and maintenance work”', small: 'Ajay Baghel, 5 stars on Google, word for word', to: 'Read every review', href: map + 'Nature+Touch+Landscape+Pvt+Ltd+Raipur' },
+  { q: 'Where do the plants come from?', a: `${nursery.name}, our own nursery.`, small: 'Come and choose your plants there', to: 'Visit the nursery site', href: nursery.site },
+];
 ---
 <Base fullTitle title="About Nature Touch — Landscape Architects in Raipur since 2010" description={`${company.name}: landscape architects and garden builders in Raipur since 2010, with site teams and our own nursery under one roof.`} og="about" schema={[crumbs(Astro.site!, [{ name: 'About', path: '/about/' }])]}>
-  <PageHead kicker="About Nature Touch" seed={21} title="Gardens drawn and built in Raipur" lede={about.lede} />
 
-  <figure class="ab-wide wrap">
-    <Image src={wide} alt="A paved walk with spiral stone patterns, lined with palms and flowering beds, at the Khanuj Khanna residence" widths={[960, 1440, 2048].filter((w) => w <= wide.width)} sizes="(min-width: 1440px) 1312px, 92vw" quality={80} class="ab-wide__img" loading="eager" />
-  </figure>
+  <header class="open wrap">
+    <h1>You may have already walked through our work.</h1>
+    <p>Before you trust us with your land, go and see what we planted on someone else’s.</p>
+  </header>
 
-  <!-- DEMO copy: the story and the studio are written for the pitch -->
-  <section class="ab-story wrap" aria-labelledby="story-title">
-    <h2 id="story-title">One company, from plan to planting</h2>
-    <div class="ab-story__text">
-      <p>Nature Touch works on farmhouse gardens, townships, campuses and the city's public spaces. The way of working is the same on all of them: the people who draw a garden are the people who build it.</p>
-      <p>That is why we keep architects, site teams and a nursery under one roof. A plan never waits on another firm, and the plants that arrive on site are ones we have grown and know.</p>
-    </div>
-  </section>
-
-  <section class="ab-facts" aria-label="Nature Touch at a glance">
-    <dl class="wrap ab-facts__row">
-      {facts.map((f) => <div><dt>{f.label}</dt><dd>{f.n}</dd></div>)}
-    </dl>
-  </section>
-
-  <section class="ab-studio on-dark" aria-labelledby="studio-title">
-    <div class="wrap ab-studio__grid">
-      <div class="ab-studio__copy">
-        <p class="mono kicker">The studio</p>
-        <h2 id="studio-title">Architects in house</h2>
-        <p>Every project starts as a measured plan: paths, lawns, water, light and planting, drawn to the site's sun and soil. The drawing below traces the Vinay Bajaj farmhouse garden.</p>
-        <a class="link ab-studio__link" href="/projects/vinay-bajaj-farm-house/">See the finished garden</a>
+  <!-- you stand in the middle of a round wall of five gardens; without WebGL, scripts or motion it is a row to swipe -->
+  <section class="ring" data-ring aria-label="Places we planted">
+    <script is:inline>if (!matchMedia('(prefers-reduced-motion:reduce)').matches) document.currentScript.parentNode.classList.add('live')</script>
+    <div class="ring__wall">
+      <div class="ring__row" tabindex="0" role="group" aria-label="Photos of the places">
+        {walls.map((p) => <Image src={p.src} alt={p.alt} widths={[640, 1000, 1600].filter((w) => w <= p.src.width)} sizes="(min-width: 700px) 60vw, 84vw" quality={82} loading="lazy" data-big={p.big} data-small={p.small} data-keep={p.keep ?? 0.5} style={`object-position:50% ${(p.keep ?? 0.5) * 100}%`} />)}
       </div>
-      <figure class="ab-plan">
-        <div class="ab-plan__sheet">
-          <Image src={after} alt="" widths={[640, 960]} sizes="(min-width: 900px) 50vw, 92vw" class="ab-plan__photo" loading="lazy" />
-          <Fragment set:html={plan} />
-        </div>
-        <figcaption>The plan drawn over the finished garden (illustration).</figcaption>
-      </figure>
+      <canvas aria-hidden="true"></canvas>
+    </div>
+    <div class="wrap ring__foot">
+      <ul>{places.map((p, i) => <li><button type="button" data-go={i} aria-pressed={i ? 'false' : 'true'}>{p.name}</button></li>)}</ul>
+      <button type="button" class="ring__pause" data-pause>Pause</button>
     </div>
   </section>
 
-  <section class="ab-steps" aria-labelledby="steps-title">
-  <Contour seed={27} tone="leaf" opacity={0.14} />
-  <div class="wrap ab-steps__in">
-    <p class="mono kicker">Process</p>
-    <h2 id="steps-title">How we work</h2>
-    <!-- four steps as stations along one survey line -->
-    <ol class="ab-steps__row">
-      {about.steps.map((s, i) => (
-        <li data-reveal style={`--i:${i}`}><span class="ab-steps__n mono" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span><h3>{s.title}</h3><p>{s.text}</p></li>
-      ))}
-    </ol>
-  </div>
-  </section>
-
-  <section class="ab-sectors wrap" aria-labelledby="sectors-title">
-    <p class="mono kicker">Who we work for</p>
-    <h2 id="sectors-title">Three kinds of client, one way of working</h2>
-    <div class="ab-sectors__grid">
-      {sectors.map((g) => (
-        <div class="ab-sector">
-          <h3>{g.title}</h3>
-          <p>{g.note}</p>
-          <ul>
-            {projectIndex.filter((p) => p.type === g.key).map((p) => (
-              <li>{p.slug ? <a href={`/projects/${p.slug}/`}>{p.name}<span aria-hidden="true"> →</span></a> : <span class="ab-sector__plain">{p.name}</span>}</li>
-            ))}
-          </ul>
-        </div>
-      ))}
+  <section class="years wrap" aria-labelledby="years-title">
+    <p class="years__n" data-years aria-hidden="true"><span>20</span><span class="drum"><span data-drum="tens">{Array.from({ length: tens }, (_, i) => <i>{i + 1}</i>)}</span></span><span class="drum"><span data-drum="ones">{drum.map((n) => <i>{n}</i>)}</span></span></p>
+    <div class="years__t">
+      <h2 id="years-title">{years} years, one company</h2>
+      <p>Nature Touch was registered in Raipur in January 2010, and is still building gardens here.</p>
     </div>
   </section>
 
-  <section class="ab-offer on-dark" aria-labelledby="offer-title">
-    <div class="wrap ab-offer__grid">
-      <div>
-        <p class="mono kicker">What we do</p>
-        <h2 id="offer-title">{totalServices} services, from the first drawing to the last lamp</h2>
-        <ol class="ab-offer__list">
-          {chapters.map((c, i) => (
-            <li><a href={`/services/#${c.id}`}><span class="mono">{String(i + 1).padStart(2, '0')}</span><b>{c.title}</b><span class="mono">{c.services.length} services</span></a></li>
+  <section class="team" aria-labelledby="team-title">
+    <div class="wrap">
+      <h2 id="team-title">Usually five phone calls.<br />Here, one.</h2>
+      <ul class="team__list" data-team>
+        {trades.map((t) => <li><b>{t.who}</b> <span>{t.does}</span></li>)}
+      </ul>
+      <p class="team__one">If something needs fixing, you call the people who built it. <a href="tel:+919993550303">Call {company.phones[0]}</a></p>
+    </div>
+  </section>
+
+  <section class="again wrap" aria-labelledby="again-title">
+    <h2 id="again-title">Some clients gave us more than one garden</h2>
+    {repeat.map((r) => (
+      <div class="deal" data-deal style={`--n:${r.shots.length}`}>
+        <div class="deal__who">
+          <Image src={r.logo} alt={r.name} height={r.logo.height} class="deal__logo" loading="lazy" />
+          <p>{r.line}</p>
+        </div>
+        <ul class="deal__row">
+          {r.shots.map((s) => (
+            <li><a href={`/projects/${s.slug}/`}><Image src={shot(s.slug, s.n)} alt="" widths={[360, 640, 900].filter((w) => w <= shot(s.slug, s.n).width)} sizes="(min-width: 900px) 21vw, 44vw" loading="lazy" /><span>{s.t}</span></a></li>
           ))}
-        </ol>
+        </ul>
       </div>
-      <aside class="ab-care" aria-labelledby="care-title">
-        <img src={careMark.src} alt="" width="72" height="72" class="ab-care__mark" />
-        <p class="mono kicker">Our nursery</p>
-        <h3 id="care-title">{nursery.name}</h3>
-        <p>Our own nursery grows the ornamental, indoor-outdoor, avenue, fruit and palm plants that go into our gardens, and sells them to everyone else.</p>
-        <a class="btn" href={nursery.site}>Visit natureecarenursery.in</a>
-      </aside>
+    ))}
+  </section>
+
+  <section class="check" aria-labelledby="check-title">
+    <div class="wrap">
+      <h2 id="check-title">Check us before you call us</h2>
+      <!-- one long sheet, folded; it opens as you read -->
+      <ul class="sheet" data-sheet>
+        {checks.map((c) => (
+          <li><div class="fold">
+            <h3>{c.q}</h3>
+            <p>{c.a}<small>{c.small}</small></p>
+            <a class="link" href={c.href} {...(c.href.startsWith('/') ? {} : { target: '_blank', rel: 'noopener' })}>{c.to}</a>
+          </div></li>
+        ))}
+      </ul>
     </div>
   </section>
 
-  <ProofStrip />
-  <Closing />
+  <section class="meet wrap" aria-labelledby="meet-title">
+    <h2 id="meet-title">Then let us see your land</h2>
+    <p>Send a photo or the location. We will visit and tell you what could grow there.</p>
+    <div><a class="btn" href={company.whatsapp}>Message us on WhatsApp</a><a href="tel:+919993550303">Call {company.phones[0]}</a></div>
+  </section>
 </Base>
 
 <style>
-  .ab-wide { margin-block: clamp(32px, 6vh, 64px) 0; }
-  .ab-wide__img { width: 100%; height: auto; aspect-ratio: 21 / 9; object-fit: cover; border-radius: 6px; }
+  h2 { font-size: var(--step-3); text-wrap: balance; }
 
-  .ab-story { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 6vw, 100px); padding-block: var(--section); }
-  h2 { font-size: var(--step-3); }
-  .ab-story__text { display: grid; gap: 18px; max-width: 58ch; font-size: var(--step-1); line-height: 1.5; color: var(--muted); }
+  .open { padding-block: calc(var(--bar-h) + clamp(28px, 6vh, 64px)) 0; text-align: center; position: relative; z-index: 1; pointer-events: none; }
+  .open h1 { font-size: var(--step-4); line-height: 1.02; text-wrap: balance; }
+  .open p { margin: 16px auto 0; font-size: var(--step-1); line-height: 1.45; color: var(--soft); text-wrap: balance; }
 
-  /* at a glance: five figures in a ruled row */
-  .ab-facts { padding-bottom: var(--section); }
-  .ab-facts__row { margin-block: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-block: 1.5px solid var(--jungle); }
-  .ab-facts__row div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 8px; padding: 22px 18px; }
-  .ab-facts__row div + div { border-left: 1px solid var(--line); }
-  .ab-facts dd { margin: 0; font: 400 clamp(2.4rem, 1.8rem + 2vw, 3.4rem)/1 var(--display); color: var(--leaf); }
-  .ab-facts dt { color: var(--muted); }
+  .ring__wall { position: relative; margin-top: 28px; }
+  .ring__row { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); }
+  .ring__row :global(img) { flex: none; width: min(60vw, 900px); height: auto; aspect-ratio: 3 / 2; object-fit: cover; scroll-snap-align: start; }
+  .ring canvas, .ring__foot { display: none; }
+  .live .ring__wall { height: clamp(380px, 76svh, 60vw); margin-top: clamp(-56px, -5vh, -20px); }
+  .live .ring__row { position: absolute; inset: 0; overflow: hidden; opacity: 0; pointer-events: none; }
+  .live canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+  .live canvas:active { cursor: grabbing; }
+  .live .ring__foot { display: flex; justify-content: center; position: relative; margin-top: 18px; }
+  .ring__foot ul { list-style: none; margin: 0; padding: 0 70px; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 clamp(18px, 2.6vw, 40px); }
+  .ring button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--soft); font: inherit; cursor: pointer; }
+  .ring__foot li button { font: 400 var(--step-1)/1.2 var(--display); }
+  .ring button[aria-pressed='true'] { color: var(--ink); text-decoration: underline; text-underline-offset: 8px; text-decoration-thickness: 1px; }
+  .ring__pause { position: absolute; right: 0; top: 0; }
+  @media (hover: hover) and (pointer: fine) { .ring button:hover { color: var(--ink); } }
 
-  .ab-sectors { padding-block: var(--section); }
-  .ab-sectors h2 { margin-top: 10px; max-width: 20ch; }
-  .ab-sectors__grid { margin-top: clamp(28px, 5vh, 48px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-  .ab-sector { padding: 24px 22px; border-radius: var(--radius); background: var(--fern); }
-  .ab-sector h3 { font-size: var(--step-1); }
-  .ab-sector > p { margin-top: 8px; color: var(--muted); }
-  .ab-sector ul { list-style: none; margin: 16px 0 0; padding: 14px 0 0; border-top: 1px solid var(--line); display: grid; gap: 4px; }
-  .ab-sector a, .ab-sector__plain { display: inline-flex; align-items: center; min-height: 36px; font: 400 1.1rem/1.2 var(--display); }
-  .ab-sector a { text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 0% 1px no-repeat; transition: background-size 0.3s var(--ease-out); }
-  .ab-sector a span { color: var(--lime-ink); margin-left: 6px; }
-  .ab-sector__plain { color: var(--muted); }
-  @media (hover: hover) and (pointer: fine) { .ab-sector a:hover { background-size: 100% 1px; } }
+  .years { padding-block: clamp(110px, 22vh, 240px); display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 32px clamp(32px, 5vw, 80px); align-items: end; }
+  .years__n { display: flex; margin: 0; font: 400 clamp(8rem, 21vw, 21rem)/1 var(--display); letter-spacing: -0.03em; height: 1em; margin-left: -0.04em; }
+  .drum { display: block; height: 1em; clip-path: inset(0 -0.2em); }
+  .drum > span { display: flex; flex-direction: column-reverse; justify-content: flex-start; height: 1em; }
+  .drum i { flex: none; display: block; height: 1em; font-style: normal; text-align: center; }
+  .years__t p { margin-top: 16px; max-width: 34ch; color: var(--soft); }
 
-  .ab-offer { padding-block: var(--section); }
-  .ab-offer__grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: clamp(32px, 6vw, 96px); align-items: start; }
-  .ab-offer h2 { margin-top: 10px; max-width: 18ch; }
-  .ab-offer__list { list-style: none; margin: 28px 0 0; padding: 0; border-top: 1px solid var(--line-dark); }
-  .ab-offer__list a { display: grid; grid-template-columns: 3em 1fr auto; align-items: center; gap: 12px; min-height: 60px; border-bottom: 1px solid var(--line-dark); text-decoration: none; }
-  .ab-offer__list b { font: 400 1.5rem/1.1 var(--display); }
-  .ab-offer__list .mono { color: var(--lime); font-size: 0.7rem; }
-  @media (hover: hover) and (pointer: fine) { .ab-offer__list a:hover b { color: var(--lime); } }
-  .ab-care { padding: 26px 24px 28px; border-radius: 8px; background: var(--mint); color: var(--jungle); }
-  .ab-care__mark { width: 72px; height: 72px; }
-  .ab-care .kicker { margin-top: 14px; color: var(--lime-ink); }
-  .ab-care h3 { margin-top: 6px; font-size: var(--step-2); }
-  .ab-care > p:not(.kicker) { margin-top: 10px; color: var(--muted); }
-  .ab-care .btn { margin-top: 18px; }
-  .ab-care :focus-visible { outline-color: var(--jungle); }
+  .team { background: var(--panel); padding-block: var(--section); overflow: clip; }
+  .team__list { list-style: none; margin: clamp(36px, 7vh, 72px) 0 0; padding: 0; }
+  .team__list li { width: fit-content; padding-block: clamp(8px, 1.2vh, 14px); line-height: 1.1; }
+  .team__list b { font: 400 var(--step-4)/1.05 var(--display); }
+  .team__list span { margin-left: 0.6em; font-size: var(--step-1); color: var(--soft); }
+  .team__one { margin-top: clamp(32px, 6vh, 60px); font-size: var(--step-1); line-height: 1.5; }
+  .team__one a { display: inline-block; padding-block: 8px; text-underline-offset: 6px; text-decoration-thickness: 1px; white-space: nowrap; }
 
-  .ab-studio { padding-block: var(--section); }
-  .ab-studio__grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(32px, 6vw, 100px); align-items: center; }
-  .ab-studio h2 { margin-top: 10px; }
-  .ab-studio__copy p:not(.kicker) { margin-top: 18px; max-width: 40ch; color: var(--on-dark-muted); }
-  .ab-studio__link { display: inline-block; margin-top: 18px; color: var(--lime); }
-  .ab-plan { margin: 0; }
-  /* the plan in leaf ink over a faded photo, on a mint survey sheet */
-  .ab-plan__sheet { position: relative; aspect-ratio: 3 / 2; border-radius: 6px; overflow: hidden; background: var(--mint); box-shadow: inset 0 0 0 10px var(--mint), inset 0 0 0 11.5px var(--jungle); }
-  .ab-plan__photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.35; filter: grayscale(0.4); mix-blend-mode: multiply; }
-  .ab-plan__sheet :global(.ab-plan__svg) { position: absolute; inset: 0; width: 100%; height: 100%; stroke: var(--leaf); }
-  .ab-plan figcaption { margin-top: 12px; font-size: var(--step--1); color: var(--on-dark-muted); }
+  .again { padding-block: var(--section); }
+  .again h2 { max-width: 17ch; }
+  .deal { margin-top: clamp(44px, 8vh, 84px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 4fr); gap: 14px clamp(20px, 3vw, 48px); align-items: start; }
+  .deal__logo { height: clamp(38px, 3.6vw, 56px); width: auto; mix-blend-mode: multiply; }
+  .deal__who p { margin-top: 12px; max-width: 18ch; color: var(--soft); }
+  .deal__row { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 14px; }
+  .deal__row li { position: relative; }
+  .deal__row a { display: block; text-decoration: none; }
+  .deal__row :global(img) { width: 100%; height: auto; aspect-ratio: calc(3.2 / var(--n)); object-fit: cover; }
+  .deal__row span { display: block; margin-top: 10px; }
+  @media (hover: hover) and (pointer: fine) { .deal__row a:hover span { text-decoration: underline; text-underline-offset: 5px; } }
 
-  .ab-steps { position: relative; overflow: hidden; background: var(--fern); padding-block: var(--section); }
-  .ab-steps__in { position: relative; }
-  .ab-steps h2 { margin-top: 10px; }
-  .ab-steps__row { list-style: none; margin: clamp(32px, 6vh, 56px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; counter-reset: s; }
-  .ab-steps__row li { position: relative; padding: 24px 22px 28px; background: var(--mint); border-radius: var(--radius); }
-  /* the survey line joining the stations */
-  .ab-steps__row li:not(:last-child)::after { content: ''; position: absolute; top: 34px; right: -14px; width: 14px; border-top: 2px dashed var(--leaf); }
-  .ab-steps__n { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--lime); color: var(--jungle); }
-  h3 { margin-top: 18px; font-size: var(--step-2); }
-  .ab-steps__row p { margin-top: 10px; max-width: 36ch; color: var(--muted); }
+  .check { background: var(--panel); padding-block: var(--section); }
+  .sheet { list-style: none; margin: clamp(36px, 7vh, 72px) 0 0; padding: 0; }
+  .sheet li { perspective: 1400px; }
+  .fold { position: relative; display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 6fr) minmax(0, 3fr); gap: 10px clamp(24px, 4vw, 64px); align-items: baseline; padding: clamp(24px, 4.4vh, 42px) clamp(20px, 3vw, 48px); background: #fff; transform-origin: 50% 0; backface-visibility: hidden; }
+  .sheet li + li .fold { border-top: 1px solid var(--line); }
+  .fold h3 { font-size: var(--step-2); }
+  .fold p { font-size: var(--step-0); max-width: 40ch; }
+  .fold small { display: block; margin-top: 4px; font-size: var(--step--1); color: var(--soft); overflow-wrap: anywhere; }
+  .fold .link { justify-self: end; }
+  .fold::after { content: ''; position: absolute; inset: 0; background: var(--ink); opacity: var(--shade, 0); pointer-events: none; }
+
+  .meet { padding-block: clamp(100px, 18vh, 200px); }
+  .meet h2 { font-size: var(--step-4); line-height: 1.02; max-width: 12ch; }
+  .meet p { margin-top: 20px; max-width: 34em; color: var(--soft); }
+  .meet div { margin-top: 30px; display: flex; flex-wrap: wrap; gap: 12px 30px; align-items: center; }
+  .meet div a:last-child { display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: 6px; text-decoration-thickness: 1px; }
 
   @media (max-width: 899px) {
-    .ab-wide__img { aspect-ratio: 4 / 3; }
-    .ab-story, .ab-studio__grid, .ab-offer__grid { grid-template-columns: 1fr; }
-    .ab-facts__row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .ab-facts__row div + div { border-left: 0; }
-    .ab-facts__row div:nth-child(even) { border-left: 1px solid var(--line); }
-    .ab-facts__row div:nth-child(n + 3) { border-top: 1px solid var(--line); }
-    .ab-sectors__grid { grid-template-columns: 1fr; }
-    .ab-steps__row { grid-template-columns: 1fr 1fr; }
-    .ab-steps__row li::after { display: none; }
+    .years, .deal { grid-template-columns: 1fr; }
+    .live .ring__wall { height: 62svh; max-height: 118vw; margin-top: 4px; }
+    .ring__row :global(img) { width: 84vw; }
+    .ring__foot ul { padding: 0; }
+    .ring__pause { position: static; }
+    .live .ring__foot { flex-direction: column; align-items: center; }
+    .years__n { font-size: 33vw; }
+    .team__list b { font-size: var(--step-3); }
+    .team__list span { display: block; margin: 4px 0 0; }
+    .deal__row { grid-template-columns: 1fr 1fr; gap: 20px 12px; }
+    .deal__row :global(img) { aspect-ratio: 1; }
+    .deal__row li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+    .deal__row li:last-child:nth-child(odd) :global(img) { aspect-ratio: 2; }
+    .fold { grid-template-columns: 1fr; }
+    .fold .link { justify-self: start; }
   }
-  @media (max-width: 559px) { .ab-steps__row { grid-template-columns: 1fr; } }
 </style>
+
+<script>
+  import { motionOK, gsap, ScrollTrigger } from '../lib/motion';
+  import { Ring } from '../lib/ring';
+  const move = motionOK();
+
+  /* 1. the round wall: it turns by itself; drag it, tap a photo or use the names */
+  const root = document.querySelector<HTMLElement>('[data-ring]')!;
+  if (move) try {
+    const cv = root.querySelector('canvas')!;
+    const names = [...root.querySelectorAll<HTMLButtonElement>('[data-go]')];
+    const pause = root.querySelector<HTMLButtonElement>('[data-pause]')!;
+    const ring = new Ring(cv);
+    const small = matchMedia('(max-width: 899px)');
+    const fit = () => { ring.fov = small.matches ? 0.62 : 1.2; ring.size(Math.min(devicePixelRatio, 1.5)); };
+    fit(); addEventListener('resize', fit);
+    root.querySelectorAll('img').forEach((im, i) => ring.load(i, (small.matches ? im.dataset.small : im.dataset.big)!, Number(im.dataset.keep)).catch(() => {}));
+    cv.addEventListener('webglcontextlost', () => root.classList.remove('live'));
+
+    let playing = true, near = true, down = false, x0 = 0, x = 0, speed = 0, shown = 0;
+    let trip: gsap.core.Tween | undefined;
+    const setPlaying = (on: boolean) => { playing = on; pause.textContent = on ? 'Pause' : 'Play'; };
+    const go = (i: number) => { setPlaying(false); speed = 0; trip?.kill(); trip = gsap.to(ring, { turn: ring.to(i), duration: 1.6, ease: 'power3.inOut' }); };
+    names.forEach((b, i) => b.addEventListener('click', () => go(i)));
+    pause.addEventListener('click', () => { trip?.kill(); setPlaying(!playing); });
+    const across = (e: PointerEvent) => (e.clientX - cv.getBoundingClientRect().left) / cv.offsetWidth;
+    cv.addEventListener('pointerdown', (e) => { if (e.button) return; trip?.kill(); down = true; speed = 0; x0 = e.clientX; x = across(e); cv.setPointerCapture(e.pointerId); });
+    cv.addEventListener('pointermove', (e) => {
+      if (!down) return;
+      const nx = across(e); speed = ring.under(x) - ring.under(nx); ring.turn += speed; x = nx; // the spot you hold stays under the pointer
+    });
+    cv.addEventListener('pointerup', (e) => { if (!down) return; down = false; if (Math.abs(e.clientX - x0) < 5) go(((Math.floor(ring.under(x)) % 5) + 5) % 5); });
+    cv.addEventListener('pointercancel', () => { down = false; });
+    new IntersectionObserver(([e]) => { near = e.isIntersecting; }, { rootMargin: '10%' }).observe(cv);
+    gsap.ticker.add((_t, dt) => {
+      if (!near || document.hidden) return;
+      const f = Math.min(dt, 50) / 16.7;
+      if (down) speed *= 0.8 ** f; // a pause before letting go means no throw
+      else { ring.turn += speed * f + (playing && !trip?.isActive() ? 0.0009 * f : 0); speed *= 0.95 ** f; }
+      if (ring.at !== shown) { names[shown].setAttribute('aria-pressed', 'false'); shown = ring.at; names[shown].setAttribute('aria-pressed', 'true'); }
+      ring.draw();
+    });
+  } catch { root.classList.remove('live'); }
+
+  if (move) {
+    /* 2. the year rolls like a meter, from 2010 to now */
+    const roll = document.querySelector<HTMLElement>('[data-years]')!;
+    const ones = roll.querySelector<HTMLElement>('[data-drum=ones]')!, tens = roll.querySelector<HTMLElement>('[data-drum=tens]')!;
+    const last = ones.children.length - 1;
+    const set = (v: number) => {
+      ones.style.transform = `translateY(${v}em)`;
+      const d = Math.floor(v / 10), r = (v % 10) - 9;          // the tens digit moves only while 9 turns to 0
+      tens.style.transform = `translateY(${d + Math.max(0, r)}em)`;
+    };
+    const o = { v: 0 }; set(0);
+    gsap.to(o, { v: last, ease: 'power1.inOut', onUpdate: () => set(o.v), scrollTrigger: { trigger: roll, start: 'top 88%', end: 'top 30%', scrub: 0.6 } });
+
+    /* 3. five separate trades slide into one line */
+    const list = document.querySelector<HTMLElement>('[data-team]')!;
+    const from = [0.42, 0.08, 0.62, 0.26, 0.5];
+    [...list.children].forEach((li, i) => gsap.fromTo(li, { x: () => (list.clientWidth - (li as HTMLElement).offsetWidth) * from[i] * 1.2 }, { x: 0, ease: 'power2.inOut', scrollTrigger: { trigger: list, start: 'top 80%', end: 'top 14%', scrub: 0.6, invalidateOnRefresh: true } }));
+
+    /* 4. each client's photos are dealt from one pile */
+    gsap.matchMedia().add('(min-width: 900px)', () => {
+      document.querySelectorAll<HTMLElement>('[data-deal]').forEach((d) => {
+        const cards = [...d.querySelectorAll<HTMLElement>('li')];
+        cards.forEach((c, i) => { c.style.zIndex = String(cards.length - i); });
+        gsap.from(cards, { x: (i) => cards[0].offsetLeft - cards[i].offsetLeft, rotation: (i) => i * 2.4, ease: 'power2.inOut', stagger: 0.06, scrollTrigger: { trigger: d, start: 'top 78%', end: 'top 26%', scrub: 0.6, invalidateOnRefresh: true } });
+        gsap.from(d.querySelectorAll('li span'), { opacity: 0, ease: 'none', scrollTrigger: { trigger: d, start: 'top 34%', end: 'top 24%', scrub: true } });
+      });
+    });
+
+    /* 5. the sheet unfolds, panel by panel */
+    document.querySelectorAll<HTMLElement>('[data-sheet] li').forEach((li, i) => {
+      gsap.fromTo(li.firstElementChild, { rotationX: i % 2 ? 84 : -84, '--shade': 0.35 }, { rotationX: 0, '--shade': 0, ease: 'none', scrollTrigger: { trigger: li, start: 'top 96%', end: 'top 66%', scrub: 0.4 } });
+    });
+    document.fonts.ready.then(() => ScrollTrigger.refresh());
+  }
+</script>

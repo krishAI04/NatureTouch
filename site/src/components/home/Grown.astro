@@ -1,0 +1,15 @@
+---
+// Three plants from our own nursery.
+import { Image } from 'astro:assets';
+import arecaPalm from '../../assets/home/plant-areca-palm.webp';
+import coleus from '../../assets/home/plant-coleus.webp';
+import ficus from '../../assets/home/plant-ficus.webp';
+---
+<section class="nursery" id="nursery">
+ <div class="t"><h2 class="up">Grown by us</h2><p>We raise plants in our own nursery, Nature Care. Homes and offices can buy from it too.<br><a href="/nursery/">See what we grow</a></p></div>
+ <div class="shelf">
+  <figure style="--s:31%"><div class="cl"><Image src={arecaPalm} alt="" widths={[240, 480]} sizes="(max-width: 800px) 28vw, 15vw" loading="lazy" /></div><figcaption>Areca palm</figcaption></figure>
+  <figure style="--s:27%"><div class="cl"><Image src={coleus} alt="" widths={[240, 480]} sizes="(max-width: 800px) 28vw, 15vw" loading="lazy" /></div><figcaption>Coleus</figcaption></figure>
+  <figure style="--s:27%"><div class="cl"><Image src={ficus} alt="" widths={[240, 480]} sizes="(max-width: 800px) 28vw, 15vw" loading="lazy" /></div><figcaption>Ficus Audrey</figcaption></figure>
+ </div>
+</section>

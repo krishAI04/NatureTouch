@@ -1,0 +1,18 @@
+---
+// Bare land becomes a garden, as a video in a frame (played by src/lib/film.js, made by tools/make_film_video.mjs).
+// Without JavaScript the browser's own video controls are used.
+---
+<section class="film" id="help">
+ <div class="film__hd"><h2 class="up">Now, what about your land?</h2><p>Press play and watch bare soil turn into a garden.</p></div>
+ <figure>
+  <div class="film__box">
+   <video src="/home/film/garden-d.mp4" poster="/home/film/garden-d.webp" preload="none" muted playsinline controls aria-label="Film: a family stands on bare land while a garden is planned, built and planted around them"></video>
+   <p class="film__now" hidden><span><b>It</b> <b>may</b> <b>be</b></span> <span><b>barren</b> <b>now</b></span></p>
+   <div class="film__words" aria-hidden="true"><p>We draw your garden on it</p><p>Then we build and plant it</p><p>And it becomes your garden</p></div>
+   <p class="film__load" role="status"><span>Loading the film</span><i></i></p>
+   <button class="film__play" type="button" aria-label="Play the film" hidden><span><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M8 5.2v13.6L19 12z" /><path class="stop" d="M7.5 5.5h3v13h-3zM13.5 5.5h3v13h-3z" /></svg></span></button>
+   <i class="film__bar" aria-hidden="true"></i>
+  </div>
+  <figcaption>Wallfort Ville, Raipur. We built this garden. The people and the building film are made with AI.</figcaption>
+ </figure>
+</section>

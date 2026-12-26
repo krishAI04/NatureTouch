@@ -25,6 +25,7 @@ export type Project = {
   area?: string;       // same
   scope: string[];     // DEMO (drawn from the real service list)
   story: string;       // DEMO
+  plants?: string[];   // plants seen in the photos; otherwise the list for its type is used
   photos: number;      // count of graded masters in src/assets/projects/<slug>/
 };
 
@@ -39,7 +40,7 @@ export const projects: Project[] = [
     story: 'Show gardens for a plotted township: a long linear park with a stone water channel and foxtail palms, stepping-stone walks under young trees, and planting around the sales gallery.',
   },
   {
-    slug: 'courtyard-farmhouse', name: 'Courtyard Farmhouse', type: 'Farmhouse', place: 'Raipur',
+    slug: 'courtyard-farmhouse', name: 'Courtyard Farmhouse', type: 'Farmhouse', place: 'Dharampura, Raipur',
     photos: 23,
     scope: ['Stamped drives', 'Verandah planting', 'Palm groves', 'Garden pavilion'],
     story: 'Curving stamped drives between clipped hedges lead to a bungalow, a Buddha in its own round garden, shaded lawns with palm groves and a steel pavilion under the trees.',
@@ -69,7 +70,7 @@ export const projects: Project[] = [
     story: 'A stretch of old woodland on a river bend, cleared beneath the canopy so lawns run under the trees down to the water.',
   },
   {
-    slug: 'khanuj-khanna', name: 'Khanuj Khanna Residence', type: 'Farmhouse', place: 'Dharampura, Raipur',
+    slug: 'khanuj-khanna', name: 'Khanuj Khanna Residence', type: 'Farmhouse', place: 'Nakti, Raipur',
     photos: 8,
     scope: ['Landscape design', 'Pergola and deck', 'Swimming pool', 'Palm avenue', 'Irrigation'],
     story: 'A flat field turned into a sequence of rooms: a palm avenue that walks you in, a circular lawn for family evenings, and a timber pergola over the deck that steps down from the house.',
@@ -116,114 +117,242 @@ export const projects: Project[] = [
     scope: ['Campus landscape', 'Avenue planting', 'Lawns', 'Maintenance'],
     story: 'Campus greens for an industrial client: avenue planting, broad lawns and beds kept in shape by our maintenance teams.',
   },
+  // Dec 2026: the photos are Nature Touch's own (Google Maps uploads by their team, and the company presentation)
+  {
+    slug: 'sun-city', name: 'Sun City', type: 'Residential township', place: 'Raipur',
+    photos: 8,
+    scope: ['Clipped hedges and colour beds', 'Stepping-stone walks', 'Play area', 'Round lawn and seat wall'],
+    story: 'The shared garden of a township: stepping stones between clipped green and copper hedges, a white pergola over the walk, a play area with painted pillars and a round lawn with its own seat wall.',
+    plants: ['Copperleaf', 'Golden duranta', 'Red ixora', 'Palms', 'Frangipani', 'Lawn'],
+  },
+  {
+    slug: 'serikhedi', name: 'Serikhedi Garden', type: 'Government', place: 'Naya Raipur',
+    photos: 7,
+    scope: ['Round garden at the interchange', 'City name in hedges', 'Fountain', 'Lawns and paths'],
+    story: 'A round garden inside the road interchange at Naya Raipur, laid out to be read from the air: ringed paths, a fountain at the centre and the name of the city planted in hedges.',
+    plants: ['Golden duranta', 'Lawn', 'Clipped hedges', 'Flowering beds'],
+  },
+  {
+    slug: 'iskcon-temple', name: 'ISKCON Temple', type: 'Temple', place: 'Raipur',
+    photos: 5,
+    scope: ['Paved forecourt', 'Planted walks', 'Lawn and hedges', 'Young shade trees'],
+    story: 'A quiet approach to a white temple: a broad paved forecourt, straight planted walks along both sides and young trees that will shade them.',
+    plants: ['Lawn', 'Clipped hedges', 'Banana', 'Palms', 'Young shade trees'],
+  },
+  {
+    slug: 'kalpvriksh', name: 'Kalpvriksh Resort and Villas', type: 'Resort', place: 'Raipur', area: '170 acres, with golf course',
+    photos: 6,
+    scope: ['Resort landscape', 'Golden hedges', 'Lawns', 'Sprinkler irrigation'],
+    story: 'Lawns and low golden hedges around long sloping roofs, across a resort with its own golf course, all kept green by sprinklers.',
+    plants: ['Golden duranta', 'Lawn', 'Palms', 'Clipped hedges'],
+  },
+  // 26 Dec 2026: Google Maps photos Krish says are by Nature Touch people (names in naturetouch-photos/GOOGLE-MAPS-NAMES.txt)
+  {
+    slug: 'lm-farm', name: 'LM Farm', type: 'Farmhouse', place: 'Bilaspur',
+    photos: 7,
+    scope: ['Pool terrace and date palms', 'Covered walk between pools', 'Clipped lawns', 'Flower beds'],
+    story: 'Date palms line a long pool and timber deck. A covered walk crosses the water between creeper-clad pillars, and beyond the house the garden opens into lawns with rounded hedges and a bridge over the pond.',
+    plants: ['Date palms', 'Canna', 'Bamboo', 'Clipped hedges', 'Lawn'],
+  },
+  {
+    slug: 'mantralaya', name: 'Mantralaya', type: 'Government', place: 'Naya Raipur',
+    photos: 5,
+    scope: ['Courtyard lawns', 'Planters and paved walks', 'Hedge beds at the porch', 'Fountain court'],
+    story: 'Green courts inside the state secretariat: lawns crossed by paved walks, small clipped trees, hedges and frangipani at the porch, and a fountain in its own pool.',
+    plants: ['Lawn', 'Golden clipped trees', 'Frangipani', 'Flowering hedges'],
+  },
+  {
+    slug: 'jindal-power-tamnar', name: 'Jindal Power, Tamnar', type: 'Industrial', place: 'Tamnar, Raigarh',
+    photos: 6,
+    scope: ['Broad lawns', 'Curved hedge beds', 'Potted borders', 'Roadside planting'],
+    story: 'A power plant with a garden at its door: broad lawns in front of the low buildings, flower beds drawn in curves of clipped hedge and golden planting along the roads.',
+    plants: ['Lawn', 'Golden duranta', 'Clipped hedges', 'Potted palms'],
+  },
+  {
+    slug: 'rockfield', name: 'Rockfield', type: 'Farmhouse plots', place: 'Raipur',
+    photos: 7,
+    scope: ['Poolside planting', 'Stone paths', 'Pergola', 'Lawn and hedges'],
+    story: 'White cottages with tiled roofs, set among palms and shade trees. Stone paths lead round a blue pool to a slatted pergola, with soft grasses and fan palms close to the walls.',
+    plants: ['Fan palms', 'Coconut palms', 'Ornamental grass', 'Shade trees', 'Lawn'],
+  },
+  {
+    slug: 'jindal-township', name: 'Jindal Township', type: 'Residential township', place: 'Raigarh',
+    photos: 7,
+    scope: ['Avenue trees', 'Paved lanes and planted beds', 'Terraced hedges', 'Seasonal flowers'],
+    story: 'A steel town that lives under trees. Avenues close overhead, paved lanes run between planted beds, and hedges step up in green, gold and red with marigolds along the kerb.',
+    plants: ['Marigold', 'Golden duranta', 'Clipped hedges', 'Palms', 'Shade trees'],
+  },
+  {
+    slug: 'twin-city', name: 'Twin City', type: 'Residential township', place: 'Kumhari, Raipur',
+    photos: 5,
+    scope: ['Entrance circle', 'Palm-lined road', 'Topiary', 'Bamboo garden'],
+    story: 'The welcome to a township: palms rise out of a curved entrance wall and line the road beyond. At the office, clipped trees stand in a row and a stone Buddha sits against bamboo.',
+    plants: ['Palms', 'Bamboo', 'Clipped ficus', 'Lawn'],
+  },
+  {
+    slug: 'sainik-school', name: 'Sainik School', type: 'School', place: 'Ambikapur',
+    photos: 6,
+    scope: ['Hedges and young trees', 'Planted roundabouts', 'Palm beds', 'Lawns'],
+    story: 'A school campus with golden hedges along its drive, fan palms and sago palms by the paving, and round islands that mark each turn of the road, one of them with an aircraft on show.',
+    plants: ['Golden duranta', 'Fan palms', 'Sago palms', 'Young shade trees'],
+  },
+  {
+    slug: 'prem-nagar-udyan', name: 'Prem Nagar Udyan', type: 'Public garden', place: 'Raigarh',
+    photos: 6,
+    scope: ['Paved walking path', 'Clipped hedges', 'Lawn', 'Pool and statues'],
+    story: 'A neighbourhood garden for the morning walk. A green gate opens to a paved path under old trees, past a lawn and a curving blue pool with a line of golden figures behind it.',
+    plants: ['Old shade trees', 'Clipped hedges', 'Sago palms', 'Lawn'],
+  },
+  {
+    slug: 'ntpc-sipat', name: 'NTPC Sipat', type: 'Township and stadium', place: 'Sipat, Bilaspur',
+    photos: 6,
+    scope: ['Lawns', 'Red salvia beds', 'Gazebos', 'Hedges and palms'],
+    story: 'Open lawns for a power station township, with ribbons of red salvia, low hedges, small tiled gazebos to sit in and a bridge over a round pond.',
+    plants: ['Red salvia', 'Clipped hedges', 'Sago palms', 'Lawn'],
+  },
+  {
+    slug: 'jindal-patratu', name: 'Jindal, Patratu', type: 'Industrial', place: 'Patratu, Jharkhand',
+    photos: 5,
+    scope: ['Royal palm avenue', 'Potted flowers', 'Lawns', 'Lakeside planting'],
+    story: 'Royal palms and pots of flowers along the campus road, a wide lawn in front of the long white building, and planting that carries on down to the lake.',
+    plants: ['Royal palms', 'Dahlias in pots', 'Clipped hedges', 'Lawn'],
+  },
+  {
+    slug: 'jindal-regency', name: 'Hotel Jindal Regency', type: 'Hotel', place: 'Raigarh',
+    photos: 3,
+    scope: ['Garden lawn', 'Palms at the front', 'Flowering shrubs', 'Entrance planters'],
+    story: 'Palms soften the front of the hotel on the street side. Behind it a long lawn sweeps away between rows of trees and frangipani.',
+    plants: ['Palms', 'Frangipani', 'Clipped shrubs', 'Lawn'],
+  },
+  {
+    slug: 'wallfort-orchid', name: 'Wallfort Orchid', type: 'Residential', place: 'Raipur',
+    photos: 3,
+    scope: ['Narrow garden and play area', 'Rounded shrubs', 'Palms', 'Shaded entrance drive'],
+    story: 'A garden made in a narrow strip beside the flats: rounded shrubs, a bench, a chequered path and a play area, with palms and a shaded drive at the entrance.',
+    plants: ['Palms', 'Rounded shrubs', 'Frangipani', 'Lawn'],
+  },
+  {
+    slug: 'nrda', name: 'NRDA', type: 'Government', place: 'Naya Raipur',
+    photos: 3,
+    scope: ['Round garden', 'Winding paths', 'Roadside planting', 'Palms'],
+    story: 'A round garden held in the curve of a road in the new capital, with winding paths meeting at the centre, and planting that runs on along the roads and the water.',
+    plants: ['Lawn', 'Flowering beds', 'Palms', 'Young shade trees'],
+  },
+  {
+    slug: 'nalwa', name: 'Nalwa Steel and Power', type: 'Industrial', place: 'Raigarh',
+    photos: 4,
+    scope: ['Office garden', 'Potted drive', 'Sago palms', 'Flower beds'],
+    story: 'A planted garden around the office of a steel plant: a curve of lawn, sago palms and clipped shrubs, and a long drive edged with golden hedges and pots of flowers.',
+    plants: ['Sago palms', 'Areca palms', 'Golden duranta', 'Chrysanthemums', 'Lawn'],
+  },
+  {
+    slug: 'circuit-house', name: 'Circuit House', type: 'Government', place: 'Ambikapur',
+    photos: 3,
+    scope: ['Garden inside the drive', 'Tree-lined approach', 'Palms and conifers', 'Clipped shrubs'],
+    story: 'Old trees shade the way in from the gate. In front of the house a garden of palms and conifers fills the curve of the drive.',
+    plants: ['Conifers', 'Palms', 'Old shade trees', 'Clipped shrubs'],
+  },
+  {
+    slug: 'kalindi-kunj', name: 'Kalindi Kunj', type: 'Residential', place: 'Raigarh',
+    photos: 3,
+    scope: ['Central lawn', 'Rounded trees', 'Palms', 'Boundary planting'],
+    story: 'One big shared lawn with the houses around it, edged with rounded trees, palms and small benches.',
+    plants: ['Lawn', 'Clipped shade trees', 'Palms'],
+  },
+  {
+    slug: 'avinash-time-square', name: 'Avinash Time Square', type: 'Commercial', place: 'Naya Raipur',
+    photos: 5,
+    scope: ['Clipped street trees', 'Palms in hedge planters', 'Lawn strips', 'Raised tree beds'],
+    story: 'Clipped round trees make a green base for a tall curved building. At the entrance, palms stand in square hedges beside strips of lawn and stone-edged tree beds.',
+    plants: ['Palms', 'Clipped ficus', 'Boxed hedges', 'Lawn'],
+  },
+  {
+    slug: 'ntpc-naya-raipur', name: 'NTPC, Naya Raipur', type: 'Office campus', place: 'Naya Raipur',
+    photos: 5,
+    scope: ['Cactus and rock garden', 'Seasonal flower beds', 'Clipped trees', 'Grass paving'],
+    story: 'Gardens around an office: a rock garden of tall cactus, clipped trees with flowers at their feet, and paving laid open so grass can grow through it.',
+    plants: ['Cactus', 'Clipped ficus', 'Marigold', 'Petunia', 'Red salvia', 'Lawn'],
+  },
 ];
 
 /** DEMO: plants that drift through each case study's site walk, by project type. */
-export const plantsByType: Record<string, string[]> = {
-  Campus: ['Bismarck palm', 'Fan palm', 'Coleus', 'Spider plant', 'Foxtail palm', 'Bermuda lawn', 'Cassia'],
-  Farmhouse: ['Foxtail palm', 'Bougainvillea', 'Frangipani', 'Mango', 'Ixora', 'Bermuda lawn', 'Areca palm', 'Hibiscus'],
-  Residential: ['Areca palm', 'Ficus', 'Mondo grass', 'Duranta', 'Cycas', 'Cordyline', 'Bougainvillea', 'Golden cypress'],
-  'Residential township': ['Ficus', 'Topiary box', 'Areca palm', 'Mondo grass', 'Duranta', 'Ixora', 'Bermuda lawn'],
-  Government: ['Royal palm', 'Bougainvillea', 'Canna', 'Bermuda lawn', 'Ixora', 'Golden duranta', 'Neem'],
-  Industrial: ['Neem', 'Gulmohar', 'Royal palm', 'Bermuda lawn', 'Ixora', 'Bougainvillea', 'Cassia'],
-};
 
-/** Full project index, as listed on naturetouch.co.in/projects (names tidied; photographed ones link to case studies). */
-export const projectIndex: { name: string; type: 'Farmhouse' | 'Residential' | 'Public'; slug?: string }[] = [
-  { name: 'Godrej Greenvale Estate', type: 'Residential', slug: 'godrej-greenvale-estate' },
-  { name: 'Courtyard Farmhouse', type: 'Farmhouse', slug: 'courtyard-farmhouse' },
-  { name: 'Modern House', type: 'Residential', slug: 'modern-house' },
-  { name: 'Garden Villa', type: 'Residential', slug: 'garden-villa' },
-  { name: 'Avenue Gardens', type: 'Public', slug: 'avenue-gardens' },
-  { name: 'Riverside Woods', type: 'Farmhouse', slug: 'riverside-woods' },
-  { name: 'Khanuj Khanna Residence', type: 'Farmhouse', slug: 'khanuj-khanna' },
-  { name: 'Vinay Bajaj Farm House', type: 'Farmhouse', slug: 'vinay-bajaj-farm-house' },
-  { name: 'Ramesh Agrawal Farm House', type: 'Farmhouse' },
-  { name: 'Kalpvriksh', type: 'Farmhouse' },
-  { name: 'Signature Homes', type: 'Residential', slug: 'signature-home' },
-  { name: 'Avinash New County', type: 'Residential', slug: 'avinash-new-county' },
-  { name: 'Avinash Maruti Home', type: 'Residential', slug: 'avinash-maruti-home' },
-  { name: 'Romansque', type: 'Residential', slug: 'romansque' },
-  { name: 'Wallfort Orchid', type: 'Residential' },
-  { name: 'Sun City', type: 'Residential' },
-  { name: 'Twin City', type: 'Residential' },
-  { name: 'Swami Vivekananda Airport', type: 'Public', slug: 'raipur-airport' },
-  { name: 'Serikhedi', type: 'Public' }, // case study withdrawn 15 Dec 2026: only blurry video stills exist
-  { name: 'JSPL', type: 'Public', slug: 'jspl-naya-raipur' },
-  { name: 'Gaurav Path', type: 'Public' },
-  { name: 'GMR Chowk', type: 'Public' },
-  { name: 'NRDA', type: 'Public' },
-  { name: 'Avinash Time Square', type: 'Public' },
+/** Every project named by Krish, naturetouch.co.in or the company presentation (slide 6 and the captioned slides). */
+export type IndexKind = 'Farmhouse' | 'Residential' | 'Public' | 'Industrial';
+export const cities = ['Raipur', 'Raigarh', 'Bilaspur and Ambikapur', 'Jharkhand'] as const;
+export const projectIndex: { name: string; kind: IndexKind; city: (typeof cities)[number]; slug?: string; note?: string }[] = [
+  { name: 'Swami Vivekananda Airport', kind: 'Public', city: 'Raipur', slug: 'raipur-airport', note: 'New terminal' },
+  { name: 'Serikhedi Garden', kind: 'Public', city: 'Raipur', slug: 'serikhedi', note: 'Naya Raipur interchange' },
+  { name: 'ISKCON Temple', kind: 'Public', city: 'Raipur', slug: 'iskcon-temple' },
+  { name: 'Mantralaya', kind: 'Public', city: 'Raipur', slug: 'mantralaya', note: 'Naya Raipur' },
+  { name: 'Gaurav Path', kind: 'Public', city: 'Raipur' },
+  { name: 'GMR Chowk', kind: 'Public', city: 'Raipur' },
+  { name: 'Visual corridors', kind: 'Public', city: 'Raipur' },
+  { name: 'NRDA', kind: 'Public', city: 'Raipur', slug: 'nrda', note: 'Naya Raipur' },
+  { name: 'Avinash Time Square', kind: 'Public', city: 'Raipur', slug: 'avinash-time-square' },
+  { name: 'Avenue Gardens', kind: 'Public', city: 'Raipur', slug: 'avenue-gardens' },
+  { name: 'Godrej Greenvale Estate', kind: 'Residential', city: 'Raipur', slug: 'godrej-greenvale-estate' },
+  { name: 'Sun City', kind: 'Residential', city: 'Raipur', slug: 'sun-city' },
+  { name: 'Kalpvriksh Resort and Villas', kind: 'Residential', city: 'Raipur', slug: 'kalpvriksh', note: '170 acres' },
+  { name: 'G.K. Township', kind: 'Residential', city: 'Raipur', note: 'Siltara, 50 acres' },
+  { name: 'Romansque', kind: 'Residential', city: 'Raipur', slug: 'romansque' },
+  { name: 'Signature Homes', kind: 'Residential', city: 'Raipur', slug: 'signature-home' },
+  { name: 'Avinash New County', kind: 'Residential', city: 'Raipur', slug: 'avinash-new-county' },
+  { name: 'Avinash Maruti Home', kind: 'Residential', city: 'Raipur', slug: 'avinash-maruti-home' },
+  { name: 'Twin City', kind: 'Residential', city: 'Raipur', slug: 'twin-city' },
+  { name: 'Wallfort Orchid', kind: 'Residential', city: 'Raipur', slug: 'wallfort-orchid' },
+  { name: 'Wallfort Ozone', kind: 'Residential', city: 'Raipur' },
+  { name: 'Rockfield', kind: 'Residential', city: 'Raipur', slug: 'rockfield' },
+  { name: 'Modern House', kind: 'Residential', city: 'Raipur', slug: 'modern-house' },
+  { name: 'Garden Villa', kind: 'Residential', city: 'Raipur', slug: 'garden-villa' },
+  { name: 'Khanuj Khanna Residence', kind: 'Farmhouse', city: 'Raipur', slug: 'khanuj-khanna', note: 'Nakti' },
+  { name: 'Courtyard Farmhouse', kind: 'Farmhouse', city: 'Raipur', slug: 'courtyard-farmhouse', note: 'Dharampura' },
+  { name: 'Vinay Bajaj Farm House', kind: 'Farmhouse', city: 'Raipur', slug: 'vinay-bajaj-farm-house' },
+  { name: 'Riverside Woods', kind: 'Farmhouse', city: 'Raipur', slug: 'riverside-woods' },
+  { name: 'Ramesh Agrawal Farm House', kind: 'Farmhouse', city: 'Raipur' },
+  { name: 'Jindal Steel and Power', kind: 'Industrial', city: 'Raipur', slug: 'jspl-naya-raipur' },
+  { name: 'NMDC', kind: 'Industrial', city: 'Raipur' },
+  { name: 'NTPC', kind: 'Industrial', city: 'Raipur', slug: 'ntpc-naya-raipur' },
+  { name: 'Jindal Township', kind: 'Residential', city: 'Raigarh', slug: 'jindal-township' },
+  { name: 'Alliance Builders Friends Colony', kind: 'Residential', city: 'Raigarh' },
+  { name: 'Kalindi Kunj', kind: 'Residential', city: 'Raigarh', slug: 'kalindi-kunj' },
+  { name: 'Krishna Vatika', kind: 'Residential', city: 'Raigarh' },
+  { name: 'Krishna Crown', kind: 'Residential', city: 'Raigarh' },
+  { name: 'Prem Nagar Udyan', kind: 'Public', city: 'Raigarh', slug: 'prem-nagar-udyan', note: 'Public garden' },
+  { name: 'Hotel Jindal Regency', kind: 'Public', city: 'Raigarh', slug: 'jindal-regency' },
+  { name: 'Red Queen Marriage Hall', kind: 'Public', city: 'Raigarh' },
+  { name: 'Murli Agrawal Farm House', kind: 'Farmhouse', city: 'Raigarh' },
+  { name: 'Murli Agrawal Guest House, Utsav', kind: 'Farmhouse', city: 'Raigarh' },
+  { name: 'Jindal Power, Tamnar', kind: 'Industrial', city: 'Raigarh', slug: 'jindal-power-tamnar' },
+  { name: 'Nalwa Steel and Power', kind: 'Industrial', city: 'Raigarh', slug: 'nalwa' },
+  { name: 'Raigarh Ispat and Power', kind: 'Industrial', city: 'Raigarh' },
+  { name: 'Ambika Ispat', kind: 'Industrial', city: 'Raigarh' },
+  { name: 'LM Farm', kind: 'Farmhouse', city: 'Bilaspur and Ambikapur', slug: 'lm-farm', note: 'Bilaspur' },
+  { name: 'NTPC Sipat Stadium', kind: 'Public', city: 'Bilaspur and Ambikapur', slug: 'ntpc-sipat', note: 'Bilaspur' },
+  { name: 'Sainik School', kind: 'Public', city: 'Bilaspur and Ambikapur', slug: 'sainik-school', note: 'Ambikapur' },
+  { name: 'Circuit House', kind: 'Public', city: 'Bilaspur and Ambikapur', slug: 'circuit-house', note: 'Ambikapur' },
+  { name: 'Jharkhand Airport', kind: 'Public', city: 'Jharkhand' },
+  { name: 'Jindal, Patratu', kind: 'Industrial', city: 'Jharkhand', slug: 'jindal-patratu' },
 ];
 
-export type Chapter = { id: string; title: string; services: { name: string; blurb: string; seen?: boolean }[] };
-
-// Service names are exact (naturetouch.co.in/services); blurbs are DEMO.
-export const chapters: Chapter[] = [
-  // The original 12 service names are exact (naturetouch.co.in/services). Services marked `seen` were added on
-  // 15 Dec 2026 from what the delivered gardens' photographs show; blurbs are written for the site.
-  {
-    id: 'design-build', title: 'Design & build',
-    services: [
-      { name: 'Creative Landscape design & Development', blurb: 'Drawn by our in-house architects, built by our own teams.' },
-      { name: 'Show gardens & sales-gallery landscapes', blurb: 'Themed gardens, linear parks and arrival courts that sell a township before it is built.', seen: true },
-      { name: 'Township & campus landscapes', blurb: 'Avenues, parks and shared greens planned for whole estates.', seen: true },
-      { name: 'Terrace garden & Rock Garden', blurb: 'Light soils, proper waterproofing and planting that suits a roof.' },
-      { name: 'Interior landscape Services', blurb: 'Atrium planters, indoor greens and planted offices.' },
-      { name: 'Landscape renovation / enhancement & maintenance', blurb: 'We revive tired gardens and keep new ones in shape.' },
-    ],
-  },
-  {
-    id: 'planting', title: 'Planting',
-    services: [
-      { name: 'Avenue & roadside planting', blurb: 'Tree-lined drives and medians, planted to grow into shade.', seen: true },
-      { name: 'Palm groves & palm walks', blurb: 'Foxtail, fan and Bismarck palms set out in rows and groves.', seen: true },
-      { name: 'Seasonal colour beds', blurb: 'Ribbons of coleus, cannas and lilies that hold colour year round.', seen: true },
-      { name: 'Topiary & clipped hedges', blurb: 'Shaped shrubs, hedges and screens kept crisp.', seen: true },
-      { name: 'Lawns & turf', blurb: 'Even, hard-wearing lawns laid and kept green.', seen: true },
-      { name: 'Woodland & orchard planting', blurb: 'Old trees kept and cleared beneath; orchards planted to fruit.', seen: true },
-    ],
-  },
-  {
-    id: 'water', title: 'Water',
-    services: [
-      { name: 'Swimming pools & spas', blurb: 'Pools designed with the garden around them, not after it.' },
-      { name: 'Waterfalls Fountains, Ponds & Other Water Features', blurb: 'Rills, ponds and fountains that sound as good as they look.' },
-      { name: 'Water channels & reflecting rills', blurb: 'Long stone channels that run water through a park.', seen: true },
-      { name: 'Sprinkler Irrigation System', blurb: 'Automated irrigation with Rain Bird equipment.' },
-      { name: 'Water management (STP Plant)', blurb: 'Treated water reused for the garden.' },
-      { name: 'Rain Water harvesting', blurb: 'Monsoon water stored and returned to the ground.' },
-    ],
-  },
-  {
-    id: 'built', title: 'Built outdoors',
-    services: [
-      { name: 'Decks pergolas & custom outdoor structures', blurb: 'Timber decks, pergolas and steel pavilions made for the site.' },
-      { name: 'Patios Walkways & paving', blurb: 'Stone, brick and stepping-stone paths that age well.' },
-      { name: 'Stamped-concrete drives & forecourts', blurb: 'Curving patterned drives edged with hedges.', seen: true },
-      { name: 'Green walls & vertical gardens', blurb: 'Planted walls and pot-walls at gates and courtyards.', seen: true },
-      { name: 'Garden art & sculpture', blurb: 'Sculptures and statues given a garden setting of their own.', seen: true },
-    ],
-  },
-  {
-    id: 'light', title: 'Light',
-    services: [
-      { name: 'Electrical & Landscape lighting', blurb: 'Uplights, path lights and warm pergola light for evenings outdoors.' },
-      { name: 'Bollards & garden lamps', blurb: 'Low lights along paths, lawns and stepping stones.', seen: true },
-    ],
-  },
+/** The services in the company presentation (slides 3, 4, 13-20, 22-25), in the order a site meets them. */
+export type Service = { id: string; name: string; blurb: string; includes: string[] };
+export const services: Service[] = [
+  { id: 'landscape-gardening', name: 'Landscape gardening', blurb: 'The whole garden, drawn by our architects and built by our own crews.', includes: ['Landscape design', 'Lawns', 'Trees and shrubs'] },
+  { id: 'farmhouse', name: 'Farmhouse development', blurb: 'From an open field to drives, lawns, palms, a pool and a place to sit.', includes: ['Master plan', 'Drives and paths', 'Pools', 'Orchards'] },
+  { id: 'township', name: 'Township planning', blurb: 'Avenues, parks and shared greens for estates, campuses and public land.', includes: ['Central gardens', 'Avenue trees', 'Play areas'] },
+  { id: 'home-gardening', name: 'Home gardening', blurb: 'Verandahs, terraces, courtyards and the green corners inside the house.', includes: ['Terrace gardens', 'Rock gardens', 'Indoor plants'] },
+  { id: 'vertical-gardens', name: 'Vertical gardens', blurb: 'Living walls for gates, lobbies and courtyards with no ground to spare.', includes: ['Green walls', 'Pot walls', 'Built-in watering'] },
+  { id: 'stamp-concrete', name: 'Stamp concrete', blurb: 'Drives and paths pressed with the look of stone, brick or slate.', includes: ['Drives', 'Forecourts', 'Garden paths'] },
+  { id: 'irrigation', name: 'Drip and sprinkler irrigation', blurb: 'Automatic watering with Rain Bird equipment, set for each bed and lawn.', includes: ['Drip lines', 'Pop-up sprinklers', 'Timers and valves'] },
+  { id: 'water', name: 'Pools, fountains and water', blurb: 'Water to swim in, to listen to, and to save for the summer.', includes: ['Swimming pools', 'Fountains and ponds', 'Rainwater harvesting', 'Sewage treatment (STP)'] },
+  { id: 'polyhouse', name: 'Greenhouse and polyhouse', blurb: 'Covered growing houses, built the way we build our own.', includes: ['Polyhouses', 'Greenhouses', 'Shade nets'] },
+  { id: 'maintenance', name: 'Garden maintenance', blurb: 'Regular visits that keep a garden the way it was drawn.', includes: ['Lawn care', 'Weed control', 'Plant disease treatment', 'Renovation'] },
+  { id: 'nursery', name: 'Plants and pots', blurb: 'Plants from our own nursery, and pots from Milan, Mali, Blossom, Fox, Harshdeep and Sharman.', includes: ['Small to full-grown plants', 'Pots', 'Wholesale and retail'] },
 ];
+/** Named in the presentation or on naturetouch.co.in, without a photo of their own. */
+export const alsoDo = ['Decks and pergolas', 'Paving and walkways', 'Garden lighting', 'Sculpture and garden art', 'Waterproofing', 'Pots and garden equipment', 'Interior landscapes', 'Consulting on design'];
 
-export const about = {
-  // DEMO
-  lede: 'We are landscape designers and builders from Raipur. Our architects draw the garden, our teams build it, and our own nursery grows the plants that go into it.',
-  steps: [
-    { title: 'Visit the site', text: 'We walk the plot, test the soil and look at sun, wind and water.' },
-    { title: 'Draw the plan', text: 'Our architects prepare a plan with paths, lawns, water and planting.' },
-    { title: 'Build it', text: 'Our teams handle earthwork, paving, water features, lighting and planting.' },
-    { title: 'Look after it', text: 'Maintenance visits keep the garden growing the way it was drawn.' },
-  ],
-};
 
 /** Plants photographed at the nursery (cut-outs in src/assets/plants/). Groups follow naturetouch.co.in. */
 export const nurseryPlants = [

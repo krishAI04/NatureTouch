@@ -1,44 +1,70 @@
 ---
-import { Image } from 'astro:assets';
-import logo from '../assets/logo/logo-full.png';
-import CallLink from './CallLink.astro';
-import LiveContour from './LiveContour.astro';
+// The foot of every page: a quiet dark ground, the few ways to reach us, and the name across the full width.
+// A soft light crosses the name when you arrive and then follows the pointer; on touch screens it is lit throughout.
+import '@fontsource/cormorant-garamond/400.css';
 import { company } from '../content/site';
-const year = 2026;
+const pages = [['/projects/', 'Projects'], ['/services/', 'Services'], ['/nursery/', 'Nursery'], ['/about/', 'About'], ['/contact/', 'Contact']];
+const map = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${company.short} Landscape, ${company.address}`)}`;
 ---
-<footer class="foot on-dark">
-  <LiveContour seed={41} tone="mint" opacity={0.07} />
-  <div class="wrap foot__grid">
-    <div>
-      <a class="foot__mark" href="/" aria-label="Nature Touch, home"><Image src={logo} alt="" width={220} densities={[1, 2]} loading="lazy" /></a>
-      <p class="foot__sign"><span class="deva" lang="hi">हरियाली से ख़ुशहाली</span> · Go Green</p>
+<footer class="foot" data-foot>
+  <div class="foot__top">
+    <p class="foot__hi" lang="hi">हरियाली से ख़ुशहाली</p>
+    <nav aria-label="Footer"><ul>{pages.map(([href, label]) => <li><a href={href}>{label}</a></li>)}</ul></nav>
+    <div class="foot__reach">
+      <a href={`tel:${company.phones[0].replace(/[^\d+]/g, '')}`}>{company.phones[0]}</a>
+      <a href={`mailto:${company.email}`}>{company.email}</a>
+      <address><a href={map} aria-label={`${company.address}, open in Google Maps`}>{company.address}</a></address>
     </div>
-    <address>
-      B-65 Geekay Mile Stone, New Rajendra Nagar,<br />Ring Road No.1, Raipur (C.G.)
-    </address>
-    <ul class="foot__contact">
-      <li><CallLink /></li>
-      <li><CallLink kind="whatsapp" /></li>
-      <li><CallLink phone={company.phones[1]} label="Office" /></li>
-      <li><a class="foot__mail" href={`mailto:${company.email}`}>{company.email}</a></li>
-    </ul>
   </div>
-  <p class="wrap foot__demo">© {year} Nature Touch Landscape Pvt. Ltd. · Raipur, Chhattisgarh</p>
+  <p class="foot__name" aria-hidden="true" translate="no">Nature Touch</p>
+  <p class="foot__legal">© {new Date().getFullYear()} {company.name}</p>
 </footer>
 
 <style>
-  .foot { position: relative; overflow: hidden; padding-block: clamp(56px, 9vh, 96px) 28px; font-size: var(--step--1); }
-  .foot > :not(.live) { position: relative; }
-  .foot__grid { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 32px; }
-  /* the full logo on a mint panel: its grey company line needs a light ground */
-  .foot__mark { display: inline-block; padding: 14px 18px; border-radius: 8px; background: var(--mint); }
-  .foot__mark img { width: 220px; height: auto; display: block; }
-  .foot__mark:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
-  .foot__sign { margin-top: 12px; color: var(--lime); }
-  .foot__sign .deva { font-size: 1.2em; }
-  address { font-style: normal; line-height: 1.7; color: var(--on-dark-muted); }
-  .foot__contact { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
-  .foot__mail { display: inline-flex; min-height: 44px; align-items: center; }
-  .foot__demo { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line-dark); color: var(--on-dark-muted); font-size: 0.85rem; }
-  @media (max-width: 767px) { .foot__grid { grid-template-columns: 1fr; } .foot { padding-bottom: 96px; } }
+  @property --mx { syntax: '<percentage>'; inherits: true; initial-value: 50%; }
+  .foot {
+    container-type: inline-size; overflow: clip; display: flex; flex-direction: column; min-height: min(100svh, 900px);
+    padding: clamp(48px, 9vh, 96px) var(--gutter) 24px; background: #141713; color: #efece2;
+    font: 400 1.3rem/1.5 'Cormorant Garamond', serif;
+  }
+  .foot__top { display: grid; grid-template-columns: 1fr auto auto; gap: 40px clamp(48px, 9cqw, 150px); }
+  .foot__hi { font: 400 clamp(1.9rem, 3.4cqw, 3.2rem)/1.25 var(--text); }
+  .foot ul { list-style: none; margin: -6px 0 0; padding: 0; }
+  .foot__reach { margin-top: -6px; }
+  .foot a { display: flex; align-items: center; width: fit-content; min-height: 40px; text-decoration: none; transition: opacity 0.3s; }
+  address { font-style: normal; max-width: 25ch; margin-top: 6px; }
+  .foot__name {
+    margin: auto 0 0 -0.02em; padding-block: 0.12em 0.1em; white-space: nowrap; font-size: calc(100cqw / 5.04); line-height: 0.95; letter-spacing: -0.03em;
+    background: radial-gradient(circle 34cqw at var(--mx) 50%, #fffdf4, rgb(239 236 226 / var(--dim, 1)) 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .foot:global(.glow) { --dim: 0.26; }
+  .foot__legal { font-size: 1.05rem; opacity: 0.8; }
+  .foot :focus-visible { outline-color: #fff; }
+  @media (hover: hover) and (pointer: fine) { .foot ul:hover a:not(:hover) { opacity: 0.5; } .foot__reach a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; } }
+  @media (max-width: 767px) {
+    .foot { min-height: 78svh; padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+    .foot__top { grid-template-columns: 1fr auto; gap: 28px 24px; }
+    .foot__hi { grid-column: 1 / -1; }
+    .foot nav { order: 2; }
+    .foot a { min-height: 44px; }
+    .foot__name { padding-top: 56px; }
+  }
 </style>
+
+<script>
+  import { motionOK } from '../lib/motion';
+  const f = document.querySelector<HTMLElement>('[data-foot]')!;
+  if (motionOK() && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    f.classList.add('glow');
+    let x = -30, to = -30, on = 0;
+    const step = () => {
+      x += (to - x) * 0.06; f.style.setProperty('--mx', `${x}%`);
+      on = Math.abs(to - x) > 0.05 ? requestAnimationFrame(step) : 0;
+    };
+    const go = (n: number) => { to = n; on ||= requestAnimationFrame(step); };
+    f.style.setProperty('--mx', '-30%');
+    new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); go(62); } }, { threshold: 0.6 }).observe(f);
+    f.addEventListener('pointermove', (e) => go((e.clientX / innerWidth) * 100));
+  }
+</script>

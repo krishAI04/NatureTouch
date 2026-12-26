@@ -42,7 +42,8 @@ export function initReveal() {
 /** Header hides on scroll down, returns on scroll up; solid once past the first screen. */
 export function initHeader(bar: HTMLElement) {
   let last = window.scrollY;
-  const solidAt = document.querySelector('[data-dark-hero]') ? window.innerHeight * 0.5 : 24;
+  const hero = document.querySelector<HTMLElement>('[data-dark-hero]');
+  const solidAt = hero ? hero.offsetHeight - 90 : 24; // clear over the opening photos, solid after them
   const onScroll = () => {
     const y = window.scrollY;
     bar.classList.toggle('is-solid', y > solidAt);
