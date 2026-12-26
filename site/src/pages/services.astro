@@ -1,157 +1,156 @@
 ---
+// One fall through a garden: the services in the order you would pass them, from a drone's height to the pipes under
+// the lawn, then back up to eye level. A height marker counts the metres as you scroll.
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import PageHead from '../components/PageHead.astro';
 import Closing from '../components/home/Closing.astro';
-import { chapters, projects } from '../content/site';
+import { services, alsoDo } from '../content/site';
 import { photosOf } from '../lib/project-photos';
-import { cropTo } from '../lib/crop';
 import { crumbs } from '../lib/seo';
+import farmhouse from '../assets/home/farmhouse.jpg';
+import irrigation from '../assets/services/irrigation.jpg';
+import polyhouse from '../assets/services/polyhouse.jpg';
+import maintenance from '../assets/services/maintenance.jpg';
+import pots from '../assets/services/pots.jpg';
 
-// each chapter opens onto real, sharp work that shows it, with two smaller photos of particular services
-const pic = (slug: string, n: string) => photosOf(slug)[Number(n) - 1];
-type Shot = { photo: ImageMetadata; alt: string; cap: string };
-const detail: Record<string, { numeral: string; intro: string; photo: ImageMetadata; alt: string; seen: string; more: Shot[] }> = {
-  'design-build': {
-    numeral: '01', intro: 'Every garden starts as a drawing by our own architects, and the same company builds it, so nothing is lost between plan and site.',
-    photo: pic('godrej-greenvale-estate', '01'), alt: 'A linear park with foxtail palms, a stepping-stone path and a stone water channel', seen: 'godrej-greenvale-estate',
-    more: [
-      { photo: pic('godrej-greenvale-estate', '10'), alt: 'Planting around a brick sales gallery on a paved forecourt', cap: 'Sales-gallery landscape' },
-      { photo: pic('modern-house', '05'), alt: 'An elephant-ear plant in an atrium planter', cap: 'Interior landscape' },
-    ],
-  },
-  planting: {
-    numeral: '02', intro: 'Trees, palms, hedges and colour, chosen for Raipur heat and much of it grown in our own nursery.',
-    photo: pic('avenue-gardens', '08'), alt: 'An avenue of young trees above red coleus beds', seen: 'avenue-gardens',
-    more: [
-      { photo: pic('courtyard-farmhouse', '03'), alt: 'A row of fan palms above a planted bank', cap: 'Palm groves' },
-      { photo: pic('courtyard-farmhouse', '06'), alt: 'A curving stamped path past topiary and palms', cap: 'Topiary & hedges' },
-    ],
-  },
-  water: {
-    numeral: '03', intro: 'Pools, channels and fountains for the eye; irrigation, treatment and harvesting so the garden drinks well through a Raipur summer.',
-    photo: pic('modern-house', '03'), alt: 'A pool edged with trees and screening shrubs', seen: 'modern-house',
-    more: [
-      { photo: pic('godrej-greenvale-estate', '12'), alt: 'A long lawn with a stone water channel and foxtail palms', cap: 'Water channels' },
-      { photo: pic('modern-house', '04'), alt: 'A pool deck framed by a palm and dense planting', cap: 'Pool gardens' },
-    ],
-  },
-  built: {
-    numeral: '04', intro: 'Pavilions, decks, drives and planted walls made for the site, in steel, timber, stone and brick that weather well.',
-    photo: pic('courtyard-farmhouse', '09'), alt: 'A steel pavilion with leaf-patterned panels in a shaded garden', seen: 'courtyard-farmhouse',
-    more: [
-      { photo: pic('courtyard-farmhouse', '14'), alt: 'A clipped hedge island beside a stamped drive and front steps', cap: 'Stamped drives' },
-      { photo: pic('modern-house', '06'), alt: 'A green wall of round planters beside a gate', cap: 'Green walls' },
-    ],
-  },
-  light: {
-    numeral: '05', intro: 'Bollards along the paths, lamps among the lawns and light on sculpture, so the garden is used after dark.',
-    photo: pic('godrej-greenvale-estate', '02'), alt: 'A rust-red leaf sculpture beside a stone path lit by low bollards', seen: 'godrej-greenvale-estate',
-    more: [
-      { photo: pic('courtyard-farmhouse', '23'), alt: 'Stepping stones set in a lawn between garden lamps', cap: 'Garden lamps' },
-      { photo: pic('godrej-greenvale-estate', '06'), alt: 'A terrace with tall lamp posts, planters and lily borders', cap: 'Terrace lighting' },
-    ],
-  },
-};
-const total = chapters.reduce((n, c) => n + c.services.length, 0);
-const words = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
-const name = (slug: string) => projects.find((p) => p.slug === slug)!.name;
+const pic = (slug: string, n: number) => photosOf(slug)[n - 1];
+const get = (id: string) => services.find((s) => s.id === id)!;
+type Level = { id: string; m: number; src: ImageMetadata; alt: string; cls: string };
+const above: Level[] = [
+  { id: 'township', m: 60, src: pic('romansque', 4), alt: 'A shared garden with red-roofed pavilions between white villas, from above', cls: 'a' },
+  { id: 'farmhouse', m: 25, src: farmhouse, alt: 'A white farmhouse with a round pool and a wide curved lawn, from above', cls: 'b' },
+  { id: 'landscape-gardening', m: 9, src: pic('avenue-gardens', 8), alt: 'An avenue of young trees above red coleus beds', cls: 'c' },
+  { id: 'vertical-gardens', m: 3, src: pic('modern-house', 6), alt: 'A wall of round planters beside a gate', cls: 'b' },
+  { id: 'home-gardening', m: 1.2, src: pic('garden-villa', 6), alt: 'A shaded verandah with a tall potted plant beside clipped shrubs', cls: 'a' },
+  { id: 'nursery', m: 0.4, src: pots, alt: 'Shelves of pots and house plants in the garden shop', cls: 'b' },
+  { id: 'stamp-concrete', m: 0, src: pic('courtyard-farmhouse', 14), alt: 'A stamped drive curving round a clipped hedge island', cls: 'c' },
+];
+const under: Level[] = [
+  { id: 'irrigation', m: -0.3, src: irrigation, alt: 'Sprinklers watering a planted bank in low sun', cls: 'b' },
+  { id: 'water', m: -1.5, src: pic('modern-house', 3), alt: 'A pool edged with trees and screening shrubs', cls: 'a' },
+];
+const back: Level[] = [
+  { id: 'polyhouse', m: 4, src: polyhouse, alt: 'Rows of young plants under a polyhouse roof', cls: 'a' },
+  { id: 'maintenance', m: 1.7, src: maintenance, alt: 'Gardeners at work among young plants beside a stepping-stone path', cls: 'b' },
+];
+const say = (m: number) => (m === 0 ? 'At ground level' : `${Math.abs(m)} m ${m < 0 ? 'under' : 'up'}`);
+const groups = [{ k: 'up', list: above }, { k: 'under', list: under }, { k: 'back', list: back }];
 ---
-<Base fullTitle title="Landscaping Services in Raipur — Nature Touch" description={`${total} landscaping services in Raipur: landscape design, planting and lawns, water features, irrigation, pergolas, paving and garden lighting, by our own teams.`} schema={[crumbs(Astro.site!, [{ name: 'Services', path: '/services/' }])]} og="services">
-  <PageHead kicker={`Services · ${total} in ${chapters.length} chapters`} seed={14} title="One team for the whole garden" lede={`${total} services in ${words[chapters.length]} chapters. Our architects draw the garden, our teams build it, and the nursery grows what goes into it.`} />
+<Base fullTitle title="Landscaping Services in Raipur — Nature Touch" description="Landscape gardening, farmhouses, townships, vertical gardens, stamp concrete, irrigation, polyhouses and garden maintenance in Raipur, by our own teams." schema={[crumbs(Astro.site!, [{ name: 'Services', path: '/services/' }])]} og="services">
+  <div data-fall>
+    <header class="top wrap">
+      <h1>From the treetops to the pipes</h1>
+      <p>Everything we do, in the order you would pass it falling through a garden.</p>
+    </header>
+    <p class="gauge" aria-hidden="true" data-gauge><span data-num>60</span> m</p>
 
-  <nav class="svx-toc wrap" aria-label="Chapters">
-    <ol>
-      {chapters.map((c) => <li><a href={`#${c.id}`}><span>{detail[c.id].numeral}</span>{c.title}</a></li>)}
-    </ol>
-  </nav>
-
-  {chapters.map((c, i) => {
-    const d = detail[c.id];
-    const crop = cropTo(d.photo, 4 / 5, [480, 720, 960, 1280]); // 4:5 frame, cropped on the server
-    return (
-      <section class={`svx ${i % 2 ? 'svx--flip on-dark' : ''}`} id={c.id} aria-labelledby={`${c.id}-title`}>
-        <div class="wrap svx__grid">
-          <figure class="svx__media">
-            <Image src={d.photo} alt={d.alt} width={crop.width} height={crop.height} widths={crop.widths} fit="cover" sizes="(min-width: 900px) 40vw, 92vw" quality={80} class="svx__img" loading={i === 0 ? 'eager' : 'lazy'} />
-            <figcaption>Seen at <a href={`/projects/${d.seen}/`}>{name(d.seen)}</a></figcaption>
-            <ul class="svx__more">
-              {d.more.map((m) => {
-                const c2 = cropTo(m.photo, 4 / 3, [320, 480, 640]);
-                return <li><Image src={m.photo} alt={m.alt} width={c2.width} height={c2.height} widths={c2.widths} fit="cover" sizes="(min-width: 900px) 19vw, 45vw" quality={78} loading="lazy" /><span class="mono">{m.cap}</span></li>;
-              })}
-            </ul>
-          </figure>
-          <div class="svx__body">
-            <p class="svx__num mono kicker">Chapter {d.numeral} · {c.services.length} {c.services.length === 1 ? 'service' : 'services'}</p>
-            <h2 id={`${c.id}-title`}>{c.title}</h2>
-            <p class="svx__intro">{d.intro}</p>
-            <ul class="svx__list">
-              {c.services.map((s) => (
-                <li><h3>{s.name}</h3><p>{s.blurb}</p></li>
-              ))}
-            </ul>
+    {groups.map((g) => (
+      <div class={`zone zone--${g.k}`}>
+        {g.k === 'under' && <p class="turn wrap">Then into the ground. What is laid here decides whether the garden lives.</p>}
+        {g.k === 'back' && <p class="turn wrap">Then back up, to keep it growing.</p>}
+        {g.list.map((l) => {
+          const s = get(l.id);
+          return (
+            <article class={`lv lv--${l.cls} wrap`} id={l.id} data-level={l.m}>
+              <div class="lv__pic" data-pane><Image src={l.src} alt={l.alt} widths={[600, 1000, 1500, 2000].filter((w) => w <= l.src.width)} sizes={l.cls === 'c' ? '(max-width: 800px) 100vw, 82vw' : '(max-width: 800px) 100vw, 56vw'} quality={82} loading="lazy" /></div>
+              <div class="lv__t">
+                <p class="lv__m">{say(l.m)}</p>
+                <h2>{s.name}</h2>
+                <p>{s.blurb}</p>
+                <p class="soft">{s.includes.join(', ')}</p>
+              </div>
+            </article>
+          );
+        })}
+        {g.k === 'under' && (
+          <div class="deep wrap" data-level="-3">
+            <p class="lv__m">3 m under</p>
+            <p class="deep__t">Rainwater stored. Used water cleaned and sent back to the lawn. Tanks and slabs made watertight.</p>
           </div>
-        </div>
-      </section>
-    );
-  })}
+        )}
+      </div>
+    ))}
+  </div>
 
+  <p class="also wrap"><span class="soft">Also: </span>{alsoDo.map((a) => a.toLowerCase()).join(', ')}.</p>
   <Closing />
 </Base>
 
 <style>
-  .svx-toc { padding-block: 22px; border-bottom: 1px solid var(--line); }
-  .svx-toc ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 12px; }
-  .svx-toc a { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 16px; border-radius: 999px; background: var(--fern); text-decoration: none; font-weight: 600; font-size: var(--step--1); transition: background-color 0.2s var(--ease-out); }
-  .svx-toc span { font: 500 0.7rem/1 var(--mono); letter-spacing: 0.1em; color: var(--lime-ink); }
-  @media (hover: hover) and (pointer: fine) { .svx-toc a:hover { background: var(--lime); } }
+  .top { min-height: 78svh; display: flex; flex-direction: column; justify-content: flex-end; padding-block: calc(var(--bar-h) + 60px) clamp(60px, 12vh, 130px); }
+  .top h1 { max-width: 9em; font-size: clamp(3rem, 1rem + 8.4vw, 10rem); line-height: 0.96; letter-spacing: -0.02em; }
+  .top p { margin-top: 30px; max-width: 30em; color: var(--soft); }
 
-  .svx { padding-block: var(--section); scroll-margin-top: var(--bar-h); }
-  .svx__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(40px, 6vw, 100px); align-items: center; }
-  .svx--flip .svx__media { order: 2; }
+  /* the height marker: difference blending keeps it readable on paper and on soil alike */
+  .gauge { position: fixed; z-index: 30; left: max(var(--gutter), calc((100vw - var(--max)) / 2)); bottom: 34px; margin: 0; color: #fff; mix-blend-mode: difference; font: 400 clamp(2.6rem, 5vw, 5rem)/1 var(--display); font-variant-numeric: tabular-nums; pointer-events: none; opacity: 0; transition: opacity 0.4s; }
+  .gauge.is-on { opacity: 1; }
 
-  .svx__media { margin: 0; }
-  .svx__more { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .svx__more img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 6px; }
-  .svx__more .mono { display: block; margin-top: 8px; font-size: 0.68rem; color: var(--lime-ink); }
-  .svx--flip .svx__more .mono { color: var(--lime); }
-  .svx__img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 6px; }
-  figcaption { margin-top: 12px; font-size: var(--step--1); color: var(--muted); }
-  .svx--flip figcaption { color: var(--on-dark-muted); }
-  figcaption a { color: inherit; font-weight: 600; text-underline-offset: 3px; }
+  .zone { padding-block: clamp(40px, 8vh, 90px); }
+  .zone--up { padding-bottom: 0; }
+  .zone--under { background: #241d17; color: var(--paper); padding-bottom: clamp(140px, 30vh, 320px); }
+  .zone--under .soft { color: #b9afa3; }
+  .turn { padding-block: clamp(90px, 20vh, 220px) clamp(60px, 10vh, 120px); font: 400 var(--step-3)/1.14 var(--display); }
+  .turn { padding-left: calc((100vw - 2 * var(--gutter)) * 0.25); }
 
-  h2 { margin-top: 12px; font-size: var(--step-3); }
-  .svx__intro { margin-top: 18px; max-width: 46ch; font-size: var(--step-1); line-height: 1.5; color: var(--muted); }
-  .svx--flip .svx__intro { color: var(--on-dark-muted); }
-  .svx__list { list-style: none; margin: clamp(28px, 5vh, 44px) 0 0; padding: 0; border-top: 1.5px solid currentColor; }
-  .svx__list li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 32px; padding: 18px 0; border-bottom: 1px solid var(--line); }
-  .svx--flip .svx__list li { border-color: var(--line-dark); }
-  h3 { font: 400 1.3rem/1.25 var(--display); }
-  .svx__list p { font-size: var(--step--1); color: var(--muted); }
-  .svx--flip .svx__list p { color: var(--on-dark-muted); }
+  .lv { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; margin-bottom: clamp(100px, 20vh, 220px); scroll-margin-top: 12vh; }
+  .zone--up .lv:last-child { margin-bottom: 0; }
+  .lv__pic { overflow: hidden; background: rgb(29 31 28 / 0.08); }
+  .lv__pic :global(img) { width: 100%; height: 118%; object-fit: cover; will-change: transform; }
+  .lv__m { color: inherit; opacity: 0.7; }
+  .lv h2 { margin: 6px 0 16px; font-size: var(--step-3); }
+  .lv--a h2, .lv--b h2 { font-size: clamp(1.8rem, 2.45vw, 2.7rem); }
+  .lv__t p { max-width: 34ch; }
+  .lv__t .soft { margin-top: 10px; }
+  /* three placements, so no two neighbours sit alike */
+  .lv--a .lv__pic { grid-column: 4 / span 6; aspect-ratio: 4 / 5; max-height: 92vh; width: 100%; }
+  .lv--a .lv__t { grid-column: 10 / span 3; align-self: end; }
+  .lv--b .lv__pic { grid-column: 7 / span 6; grid-row: 1; aspect-ratio: 1; max-height: 86vh; width: 100%; margin-right: calc(-1 * var(--gutter)); width: calc(100% + var(--gutter)); }
+  .lv--b .lv__t { grid-column: 4 / span 3; grid-row: 1; align-self: start; }
+  .lv--c .lv__pic { grid-column: 3 / span 10; aspect-ratio: 16 / 8.6; margin-right: calc(-1 * var(--gutter)); order: 2; }
+  .lv--c .lv__t { grid-column: 4 / span 6; margin-bottom: 34px; }
 
-  @media (max-width: 899px) {
-    .svx__grid { grid-template-columns: 1fr; }
-    .svx--flip .svx__media { order: 0; }
-    .svx__img { aspect-ratio: 4 / 3; }
-    .svx__list li { grid-template-columns: 1fr; }
+  .deep { padding-left: calc((100vw - 2 * var(--gutter)) * 0.25); }
+  .deep__t { margin-top: 14px; max-width: 17em; font: 400 var(--step-3)/1.16 var(--display); }
+  .also { padding-block: 0; font: 400 var(--step-2)/1.4 var(--display); }
+
+  @media (max-width: 800px) {
+    .top { min-height: 64svh; }
+    .gauge { left: auto; right: 0; bottom: calc(76px + env(safe-area-inset-bottom)); padding: 8px 14px 6px; background: var(--paper); color: var(--ink); mix-blend-mode: normal; font-size: 1.7rem; }
+    .turn, .deep { padding-left: 0; }
+    .lv { display: block; margin-bottom: 110px; }
+    .lv:nth-of-type(n) .lv__pic { width: calc(100% + var(--gutter)); aspect-ratio: 4 / 4.6; margin-right: calc(-1 * var(--gutter)); }
+    .lv.lv--b:nth-of-type(n) .lv__pic { margin: 0 0 0 calc(-1 * var(--gutter)); }
+    .lv__t { margin: 20px 0 0; }
+    .lv--c { display: flex; flex-direction: column-reverse; }
+    .lv--c .lv__t { margin: 0 0 24px; order: 3; }
   }
-  /* phones: the photo, one line of intro and the services as name chips; the long blurbs and extra photos stay on wider screens */
-  @media (max-width: 599px) {
-    .svx { padding-block: 56px; }
-    .svx__grid { gap: 22px; }
-    .svx__img { aspect-ratio: 16 / 10; }
-    .svx__more, figcaption { display: none; }
-    h2 { font-size: var(--step-2); }
-    .svx__intro { margin-top: 10px; font-size: var(--step-0); }
-    .svx__list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; border: 0; }
-    .svx__list li { display: block; padding: 9px 14px; border: 1px solid var(--line); border-radius: 999px; }
-    .svx--flip .svx__list li { border-color: var(--line-dark); }
-    .svx__list h3 { font: 500 0.88rem/1.2 var(--sans); }
-    .svx__list p { display: none; }
-    .svx-toc ol { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(var(--gutter, 20px) * -1); padding-inline: var(--gutter, 20px); }
-    .svx-toc li { flex: none; }
-  }
-  @media (prefers-reduced-motion: reduce) { .svx-toc a { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .lv__pic :global(img) { height: 100%; } }
 </style>
+
+<script>
+  import { motionOK, gsap, ScrollTrigger } from '../lib/motion';
+  const root = document.querySelector<HTMLElement>('[data-fall]')!;
+  const gauge = root.querySelector<HTMLElement>('[data-gauge]')!;
+  const num = gauge.querySelector<HTMLElement>('[data-num]')!;
+  const levels = [...root.querySelectorAll<HTMLElement>('[data-level]')].map((el) => ({ el, m: Number(el.dataset.level), y: 0 }));
+  const measure = () => levels.forEach((l) => { const r = l.el.getBoundingClientRect(); l.y = r.top + scrollY + r.height / 2; });
+  let last = '';
+  const read = () => {
+    const y = scrollY + innerHeight / 2;
+    let i = levels.findIndex((l) => l.y > y); if (i < 0) i = levels.length;
+    const a = levels[Math.max(0, i - 1)], b = levels[Math.min(levels.length - 1, i)];
+    const t = a === b ? 0 : (y - a.y) / (b.y - a.y);
+    // rest on each level for a moment, then fall to the next
+    const e = gsap.utils.clamp(0, 1, (t - 0.2) / 0.6);
+    const m = a.m + (b.m - a.m) * (e * e * (3 - 2 * e));
+    const v = Math.abs(m) >= 10 ? Math.round(m) : Math.round(m * 10) / 10;
+    const s = String(v === 0 ? 0 : v).replace('-', '−');
+    if (s !== last) { num.textContent = last = s; }
+  };
+  ScrollTrigger.create({ trigger: root, start: '12% bottom', end: 'bottom bottom', onToggle: (st) => gauge.classList.toggle('is-on', st.isActive), onRefresh: () => { measure(); read(); }, onUpdate: read });
+  measure(); read();
+  // each photo is a window you fall past: what is inside slides up more slowly than its frame
+  if (motionOK()) root.querySelectorAll<HTMLElement>('[data-pane]').forEach((p) => {
+    gsap.fromTo(p.querySelector('img'), { yPercent: -15.2 }, { yPercent: 0, ease: 'none', scrollTrigger: { trigger: p, start: 'top bottom', end: 'bottom top', scrub: true } });
+  });
+</script>

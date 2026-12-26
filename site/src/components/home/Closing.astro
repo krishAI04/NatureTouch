@@ -1,25 +1,20 @@
 ---
-import CallLink from '../CallLink.astro';
-import Contour from '../Contour.astro';
+// The end of every inner page: one line and the ways to reach us.
+import { company } from '../../content/site';
 ---
-<section class="close" aria-labelledby="close-title">
-  <Contour seed={5} tone="jungle" opacity={0.1} />
-  <div class="wrap close__grid">
-    <h2 id="close-title" data-reveal>Tell us about your plot.</h2>
-    <div class="close__actions" data-reveal style="--i:1">
-      <a class="btn btn--jungle close__btn" href="/contact/">Discuss your site <span aria-hidden="true">→</span></a>
-      <CallLink />
-      <CallLink kind="whatsapp" />
-    </div>
+<section class="close wrap" aria-labelledby="close-title">
+  <h2 id="close-title" data-reveal>Show us your land</h2>
+  <p data-reveal>Send a photo or the location. We will visit and tell you what could grow there.</p>
+  <div class="close__actions" data-reveal style="--i:1">
+    <a class="btn" href={company.whatsapp}>Message us on WhatsApp</a>
+    <a class="close__call" href="tel:+919993550303">Call {company.phones[0]}</a>
   </div>
 </section>
 
 <style>
-  .close { position: relative; overflow: hidden; background: var(--lime); color: var(--jungle); padding-block: var(--section); }
-  .close__grid { position: relative; display: flex; justify-content: space-between; align-items: end; gap: 32px 6vw; flex-wrap: wrap; }
-  h2 { font-size: clamp(2.8rem, 1.6rem + 5vw, 6rem); line-height: 0.95; max-width: 12ch; }
-  .close__actions { display: grid; gap: 6px; justify-items: start; }
-  .close__btn { min-height: 56px; padding: 0 28px; font-size: var(--step-0); margin-bottom: 10px; }
-  .close :global(.call__icon) { background: var(--jungle); color: var(--lime); }
-  .close :focus-visible { outline-color: var(--jungle); }
+  .close { padding-block: clamp(96px, 16vh, 190px); text-align: center; }
+  h2 { font-size: clamp(2.6rem, 1.4rem + 5vw, 6.4rem); }
+  p { margin: 20px auto 0; max-width: 34em; color: var(--soft); }
+  .close__actions { margin-top: 34px; display: flex; flex-wrap: wrap; gap: 12px 30px; align-items: center; justify-content: center; }
+  .close__call { display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: 6px; text-decoration-thickness: 1px; }
 </style>

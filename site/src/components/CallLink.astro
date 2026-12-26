@@ -1,6 +1,6 @@
 ---
-// A phone or WhatsApp contact that reads as something to tap: a lime icon disc, a small label and the number.
-// Takes its text colour from where it sits, so it works on mint, fern, lime and jungle grounds.
+// A phone or WhatsApp contact that reads as something to tap: a peach icon disc, a small label and the number.
+// Takes its text colour from where it sits, so it works on any ground.
 import { company } from '../content/site';
 interface Props { kind?: 'call' | 'whatsapp'; phone?: string; label?: string; size?: 'md' | 'lg'; class?: string }
 const { kind = 'call', phone = company.phones[0], label, size = 'md', class: cls = '' } = Astro.props;
@@ -24,18 +24,18 @@ const text = label ?? (kind === 'whatsapp' ? 'WhatsApp us' : 'Call us');
   .call { display: inline-flex; align-items: center; gap: 12px; min-height: 56px; padding-right: 6px; text-decoration: none; color: inherit; }
   .call__icon {
     display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%;
-    background: var(--lime); color: var(--jungle);
+    background: var(--peach); color: var(--ink);
     transition: background-color 0.25s var(--ease-out), transform 0.16s var(--ease-out);
   }
   .call__icon svg { width: 20px; height: 20px; }
   .call__text { display: grid; gap: 3px; line-height: 1.1; }
-  .call__label { font: 500 0.7rem/1.2 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.82; }
+  .call__label { font-size: 1rem; line-height: 1.2; color: var(--soft); }
   .call__num { font: 400 1.2rem/1.1 var(--display); letter-spacing: 0.01em; }
   .call--lg .call__icon { width: 52px; height: 52px; }
   .call--lg .call__icon svg { width: 23px; height: 23px; }
   .call--lg .call__num { font-size: clamp(1.3rem, 1.1rem + 0.8vw, 1.6rem); }
   .call:active .call__icon { transform: scale(0.95); }
   .call:focus-visible { outline-offset: 4px; border-radius: 6px; }
-  @media (hover: hover) and (pointer: fine) { .call:hover .call__icon { background: #b9e07f; } }
+  @media (hover: hover) and (pointer: fine) { .call:hover .call__icon { background: var(--peach-2); } }
   @media (prefers-reduced-motion: reduce) { .call__icon { transition: none; } }
 </style>

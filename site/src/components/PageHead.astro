@@ -1,22 +1,16 @@
 ---
-// The opening of an inner page: a mono kicker, a large Caslon title, one short paragraph, over quiet contour lines.
-import Contour from './Contour.astro';
-interface Props { title: string; lede: string; kicker?: string; id?: string; seed?: number }
-const { title, lede, kicker, id = 'page-title', seed = 7 } = Astro.props;
+// The opening of an inner page: a large title, one short paragraph, and white space.
+interface Props { title: string; lede: string; id?: string }
+const { title, lede, id = 'page-title' } = Astro.props;
 ---
-<header class="ph">
-  <Contour seed={seed} tone="leaf" opacity={0.2} />
-  <div class="wrap ph__in">
-    {kicker && <p class="mono kicker">{kicker}</p>}
-    <h1 id={id}>{title}</h1>
-    <p class="ph__lede">{lede}</p>
-    <slot />
-  </div>
+<header class="ph wrap">
+  <h1 id={id}>{title}</h1>
+  <p class="ph__lede">{lede}</p>
+  <slot />
 </header>
 
 <style>
-  .ph { position: relative; overflow: hidden; background: var(--mint); border-bottom: 1px solid var(--line); }
-  .ph__in { position: relative; padding-block: calc(var(--bar-h) + clamp(56px, 11vh, 120px)) clamp(48px, 8vh, 96px); }
-  h1 { font-size: var(--step-4); max-width: 14ch; margin-top: 14px; }
-  .ph__lede { margin-top: 22px; max-width: 52ch; font-size: var(--step-1); line-height: 1.5; color: var(--muted); }
+  .ph { padding-block: calc(var(--bar-h) + clamp(64px, 14vh, 160px)) clamp(48px, 9vh, 104px); }
+  h1 { font-size: var(--step-4); max-width: 14ch; }
+  .ph__lede { margin-top: 24px; max-width: 46ch; font-size: var(--step-1); line-height: 1.5; color: var(--soft); }
 </style>

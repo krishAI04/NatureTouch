@@ -1,6 +1,6 @@
 // Structured data (schema.org JSON-LD) so search engines read Nature Touch as a local landscaping business in Raipur.
 // Every URL is built from `site` in astro.config.mjs, so switching to the final domain is a one-line change there.
-import { company, chapters, nursery } from '../content/site';
+import { company, services, nursery } from '../content/site';
 
 const AREAS = ['Raipur', 'Naya Raipur (Atal Nagar)', 'Chhattisgarh']; // only places the projects show; add cities once confirmed
 
@@ -33,11 +33,7 @@ export function business(site: URL) {
     hasOfferCatalog: {
       '@type': 'OfferCatalog',
       name: 'Landscaping services',
-      itemListElement: chapters.map((c) => ({
-        '@type': 'OfferCatalog',
-        name: c.title,
-        itemListElement: c.services.map((s) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: s.name, description: s.blurb, areaServed: 'Raipur' } })),
-      })),
+      itemListElement: services.map((s) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: s.name, description: s.blurb, areaServed: 'Raipur' } })),
     },
     subOrganization: { '@type': 'Organization', name: 'Nature Care Nursery', url: nursery.site },
   };

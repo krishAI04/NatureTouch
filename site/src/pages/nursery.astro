@@ -1,40 +1,66 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
-import PlantNiche from '../components/PlantNiche.astro';
 import { nursery, nurseryPlants } from '../content/site';
 
 // photographed groups get a row of niches; the others are listed by name
 const groups = nursery.groups.map((g) => ({ name: g, note: nursery.notes[g], plants: nurseryPlants.filter((p) => p.group === g) }));
 const shown = groups.filter((g) => g.plants.length);
+const cut = import.meta.glob<{ default: ImageMetadata }>('../assets/plants/*.png', { eager: true });
 const listed = groups.filter((g) => !g.plants.length);
 // plant enquiries go to the nursery's own website, where the current stock lives
 const ask = nursery.site;
+import { Image } from 'astro:assets';
+import rows from '../assets/services/nursery-rows.jpg';
+import poly from '../assets/services/polyhouse.jpg';
+import pots from '../assets/services/pots.jpg';
 import Closing from '../components/home/Closing.astro';
 import { crumbs } from '../lib/seo';
 ---
 <Base fullTitle title="Plant Nursery in Raipur — Nature Care by Nature Touch" description="Nature Care, our plant nursery in Raipur: ornamental, indoor and outdoor, avenue, fruit and palm plants, grown for the gardens we build and for sale." og="nursery" schema={[crumbs(Astro.site!, [{ name: 'Nursery', path: '/nursery/' }])]}>
   <div class="nx">
-    <PageHead kicker="Our nursery · Nature Care" seed={18} title="Grown at Nature Care" lede="Our own nursery grows the plants that go into every garden we build, so planting starts with stock we know. Six groups, a few shown here.">
+    <PageHead title="Grown at Nature Care" lede="Our own nursery grows the plants that go into every garden we build, so planting starts with stock we know. Six groups, a few shown here.">
       <a class="btn nx__cta" href={ask}>See the plant list at Nature Care</a>
     </PageHead>
 
-    {shown.map((g, i) => (
-      <section class={`nx-group ${i % 2 ? 'nx-group--fern' : ''}`} aria-labelledby={`g-${i}`}>
-        <div class="wrap nx-group__grid">
-          <div class="nx-group__head">
-            <p class="nx-group__n mono kicker">Group {String(i + 1).padStart(2, '0')} · {g.plants.length} shown</p>
-            <h2 id={`g-${i}`}>{g.name}</h2>
-            <p>{g.note}</p>
-          </div>
-          <ul class="nx-group__row">
-            {g.plants.map((p) => <li><PlantNiche n={p.n} name={p.name} latin={p.latin} sizes="(min-width: 900px) 16vw, 40vw" /></li>)}
-          </ul>
+    <!-- the plant bench: scroll and you walk along it; swipe it on a phone -->
+    <section class="bench" aria-label="Plants from the nursery" data-bench>
+      <div class="bench__pin" data-bench-pin>
+        <div class="bench__track" data-bench-track>
+          {shown.map((g, i) => (
+            <div class="bench__group">
+              <div class="bench__head"><h2 id={`g-${i}`}>{g.name}</h2><p>{g.note}</p></div>
+              <ul aria-labelledby={`g-${i}`}>
+                {g.plants.map((p) => (
+                  <li>
+                    <Image src={cut[`../assets/plants/${p.n}.png`].default} alt={`${p.name} in a pot`} widths={[260, 480]} sizes="(min-width: 900px) 260px, 60vw" loading="lazy" data-plant />
+                    <span class="bench__name">{p.name}</span><span class="bench__latin" lang="la">{p.latin}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </div>
-      </section>
-    ))}
+      </div>
+    </section>
 
-    <section class="nx-more on-dark" aria-labelledby="more-title">
+    <section class="nx-land wrap" aria-labelledby="land-title">
+      <div class="nx-land__t">
+        <h2 id="land-title">110 acres of growing land</h2>
+        <dl>
+          <div><dt>Raigarh</dt><dd>75 acres</dd></div>
+          <div><dt>Piprod, near Abhanpur, Raipur</dt><dd>35 acres</dd></div>
+          <div><dt>Under polyhouse</dt><dd>7 acres</dd></div>
+        </dl>
+      </div>
+      <div class="nx-land__p">
+        <figure><Image src={rows} alt="Rows of young plants under trees at the nursery" widths={[600, 1000, 1500]} sizes="(min-width: 900px) 44vw, 92vw" quality={80} loading="lazy" /></figure>
+        <figure><Image src={poly} alt="Young plants in rows under a polyhouse roof" widths={[480, 800]} sizes="(min-width: 900px) 26vw, 44vw" quality={80} loading="lazy" /><figcaption>In the polyhouse</figcaption></figure>
+        <figure><Image src={pots} alt="Shelves of pots and house plants in the garden shop" widths={[480, 800]} sizes="(min-width: 900px) 26vw, 44vw" quality={80} loading="lazy" /><figcaption>Pots from Milan, Mali, Blossom, Fox, Harshdeep and Sharman</figcaption></figure>
+      </div>
+    </section>
+
+    <section class="nx-more" aria-labelledby="more-title">
       <div class="wrap nx-more__grid">
         <h2 id="more-title">Also grown</h2>
         {listed.map((g) => (
@@ -56,28 +82,75 @@ import { crumbs } from '../lib/seo';
 <style>
   .nx__cta { margin-top: 28px; }
 
-  .nx-group { padding-block: var(--section); }
-  .nx-group--fern { background: var(--fern); }
-  .nx-group--fern :global(.niche__ground) { background-color: var(--mint); }
-  .nx-group__grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(32px, 6vw, 100px); align-items: end; }
-  h2 { margin-top: 10px; font-size: var(--step-3); }
-  .nx-group__head p:last-child { margin-top: 14px; max-width: 34ch; color: var(--muted); }
-  .nx-group__row { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2.4vw, 36px); align-items: end; }
+  h2 { font-size: var(--step-3); }
+  .bench { background: var(--panel); }
+  .bench__pin { min-height: 100svh; display: grid; align-items: center; overflow: hidden; }
+  .bench__track { position: relative; display: flex; gap: clamp(60px, 9vw, 160px); width: max-content; padding-inline: var(--gutter); }
+  .bench__track::after { content: ''; position: absolute; left: 0; right: 0; top: calc(min(52svh, 460px) + 7px); height: 1px; background: rgb(29 31 28 / 0.4); }
+  .bench__group { display: flex; gap: clamp(30px, 4vw, 70px); }
+  .bench__head { width: clamp(220px, 22vw, 320px); height: min(52svh, 460px); display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: 28px; }
+  .bench__head p { margin-top: 12px; color: var(--soft); }
+  .bench ul { list-style: none; margin: 0; padding: 0; display: flex; gap: clamp(30px, 4vw, 70px); }
+  .bench li { width: clamp(180px, 18vw, 260px); }
+  .bench img { width: 100%; height: min(52svh, 460px); object-fit: contain; object-position: 50% 100%; transform-origin: 50% 100%; margin-bottom: 26px; }
+  .bench__name { display: block; font: 400 1.4rem/1.15 var(--display); }
+  .bench__latin { display: block; margin-top: 2px; color: var(--soft); }
+  .bench.is-native .bench__pin { min-height: 0; padding-block: 64px; overflow-x: auto; scrollbar-width: none; }
 
-  .nx-more { padding-block: var(--section); }
+  .nx-land { padding-block: var(--section); display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(32px, 6vw, 100px); align-items: start; }
+  .nx-land__t { position: sticky; top: calc(var(--bar-h) + 24px); }
+  .nx-land dl { margin: 28px 0 0; }
+  .nx-land dl div { display: flex; justify-content: space-between; align-items: baseline; gap: 18px; padding: 14px 0; border-top: 1px solid var(--line); }
+  .nx-land dt { color: var(--soft); }
+  .nx-land dd { margin: 0; font: 400 1.6rem/1.1 var(--display); white-space: nowrap; }
+  .nx-land__p { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(16px, 2.4vw, 36px); }
+  .nx-land__p figure { margin: 0; }
+  .nx-land__p figure:first-child { grid-column: 1 / -1; }
+  .nx-land__p img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 6px; }
+  .nx-land__p figure:first-child img { aspect-ratio: 16 / 10; }
+  .nx-land figcaption { margin-top: 10px; font-size: var(--step--1); color: var(--soft); }
+
+  .nx-more { background: var(--panel); padding-block: var(--section); }
   .nx-more__grid { display: grid; grid-template-columns: minmax(0, 4fr) repeat(2, minmax(0, 4fr)); gap: 32px clamp(32px, 6vw, 100px); align-items: start; }
-  .nx-more h3 { font: 400 var(--step-2)/1.1 var(--display); color: var(--lime); }
-  .nx-more__item p { margin-top: 10px; max-width: 34ch; color: var(--on-dark-muted); }
-  .nx-more__ask { grid-column: 2 / -1; padding-top: 24px; border-top: 1px solid var(--line-dark); display: flex; flex-wrap: wrap; gap: 14px 32px; align-items: center; justify-content: space-between; }
-  .nx-more__ask p { color: var(--on-dark-muted); }
+  .nx-more h3 { font: 400 var(--step-2)/1.1 var(--display); color: var(--ink); }
+  .nx-more__item p { margin-top: 10px; max-width: 34ch; color: var(--soft); }
+  .nx-more__ask { grid-column: 2 / -1; padding-top: 24px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 14px 32px; align-items: center; justify-content: space-between; }
+  .nx-more__ask p { color: var(--soft); }
 
   @media (max-width: 899px) {
-    .nx-group__grid, .nx-more__grid { grid-template-columns: 1fr; }
+    .nx-land, .nx-more__grid { grid-template-columns: 1fr; }
+    .nx-land__t { position: static; }
     .nx-more__ask { grid-column: auto; }
   }
-  /* phones: two plants a row; a lone last one is centred instead of left hanging */
-  @media (max-width: 599px) {
-    .nx-group__row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .nx-group__row > li:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - clamp(16px, 2.4vw, 36px) / 2); }
-  }
 </style>
+
+<script>
+  import { motionOK, gsap, pinTypeFor } from '../lib/motion';
+  const root = document.querySelector<HTMLElement>('[data-bench]')!;
+  const track = root.querySelector<HTMLElement>('[data-bench-track]')!;
+  const plants = [...root.querySelectorAll<HTMLElement>('[data-plant]')];
+  const mm = gsap.matchMedia();
+  mm.add({ big: '(min-width: 900px)', small: '(max-width: 899px)' }, (ctx) => {
+    if (!ctx.conditions!.big || !motionOK()) {
+      root.classList.add('is-native');
+      const pin = root.querySelector<HTMLElement>('[data-bench-pin]')!;
+      pin.tabIndex = 0; // a scrolling row must be reachable by keyboard
+      return () => { root.classList.remove('is-native'); pin.removeAttribute('tabindex'); };
+    }
+    const dist = () => Math.max(0, track.scrollWidth - document.documentElement.clientWidth);
+    // plants lean back a little with the speed of the walk, then settle; each a touch differently
+    const lean = plants.map((el, i) => gsap.quickTo(el, 'rotation', { duration: 0.9 + (i % 3) * 0.25, ease: 'power2.out' }));
+    let rest: gsap.core.Tween | undefined;
+    gsap.to(track, {
+      x: () => -dist(), ease: 'none',
+      scrollTrigger: {
+        trigger: root, start: 'top top', end: () => '+=' + dist() * 0.8, pin: '[data-bench-pin]', pinType: pinTypeFor(), scrub: 0.6, anticipatePin: 1, invalidateOnRefresh: true,
+        onUpdate: (st) => {
+          const a = gsap.utils.clamp(-5, 5, st.getVelocity() / 450);
+          lean.forEach((f, i) => f(a * (0.7 + (i % 4) * 0.15)));
+          rest?.kill(); rest = gsap.delayedCall(0.12, () => lean.forEach((f) => f(0)));
+        },
+      },
+    });
+  });
+</script>

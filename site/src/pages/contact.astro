@@ -7,11 +7,18 @@ const types = ['Farmhouse', 'Home or terrace', 'Township or commercial', 'Public
 import { crumbs } from '../lib/seo';
 ---
 <Base fullTitle title="Contact a Landscape Designer in Raipur — Nature Touch" description="Call +91 999 355 0303 or WhatsApp Nature Touch to discuss your garden, farmhouse or township landscape in Raipur. Office at New Rajendra Nagar, Ring Road No. 1." og="contact" schema={[crumbs(Astro.site!, [{ name: 'Contact', path: '/contact/' }])]}>
-  <PageHead kicker="Contact · Raipur" seed={33} title="Discuss your site" lede="Tell us a little about the plot. We will reply, usually on WhatsApp, and can visit the site anywhere around Raipur." />
+  <PageHead title="Discuss your site" lede="Tell us a little about the plot. We will reply, usually on WhatsApp, and can visit the site anywhere around Raipur." />
 
   <div class="ct wrap">
     <aside class="ct__direct" aria-label="Reach us directly">
-      <h2 class="mono kicker">Talk to us</h2>
+      <!-- the message, writing itself as the form is filled; the form itself carries the same words for screen readers -->
+      <div class="note" aria-hidden="true" data-note>
+        <p>Hello Nature Touch,</p>
+        <p>I am <b data-w="name" data-empty="your name"></b>. I have a <b data-w="type" data-empty="site"></b> in <b data-w="place" data-empty="your town"></b> and would like to discuss a garden.</p>
+        <p data-w-msg></p>
+        <p>You can reach me on <b data-w="phone" data-empty="your number"></b>.</p>
+      </div>
+      <h2 class="lbl">Talk to us</h2>
       <ul>
         <li><CallLink phone={company.phones[0]} size="lg" /></li>
         <li><CallLink kind="whatsapp" size="lg" /></li>
@@ -19,7 +26,7 @@ import { crumbs } from '../lib/seo';
         <li><CallLink phone={company.phones[2]} label="Also on" /></li>
         <li><a class="ct__mail" href={`mailto:${company.email}`}>{company.email}</a></li>
       </ul>
-      <h2 class="mono kicker ct__visit">Visit</h2>
+      <h2 class="lbl ct__visit">Visit</h2>
       <p>{company.address}</p>
     </aside>
 
@@ -74,28 +81,37 @@ import { crumbs } from '../lib/seo';
 
 <style>
   .ct { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(40px, 7vw, 120px); align-items: start; padding-block: clamp(48px, 8vh, 88px) var(--section); }
+  .note { margin-bottom: 44px; padding: clamp(22px, 2.6vw, 34px); border-radius: 6px; background: #fff; box-shadow: 0 24px 50px -34px rgb(29 31 28 / 0.55); transform: rotate(-1.2deg); transform-origin: 0 0; transition: transform 0.8s var(--ease-out); }
+  .note.is-full { transform: none; }
+  .ct .note p { margin: 0; max-width: none; color: var(--ink); font: 400 1.22rem/1.5 var(--display); overflow-wrap: anywhere; }
+  .ct .note p + p { margin-top: 10px; }
+  .ct .note p:empty { display: none; }
+  .note b { font-weight: 400; background: linear-gradient(var(--ink), var(--ink)) 0 100% / 100% 1px no-repeat; }
+  .note b.is-blank { color: var(--soft); background-size: 100% 1px; opacity: 0.75; }
+  .note :global(.ch) { display: inline-block; white-space: pre; animation: ink 0.45s var(--ease-out) both; }
+  @keyframes ink { from { opacity: 0; transform: translateY(0.35em); } }
   .ct__direct ul { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; }
   .ct__mail { display: inline-flex; align-items: center; min-height: 44px; font: 400 var(--step-1)/1.2 var(--display); text-underline-offset: 6px; text-decoration-thickness: 1px; }
   .ct__visit { margin-top: 36px; }
-  .ct__direct p { margin-top: 12px; max-width: 32ch; color: var(--muted); }
+  .ct__direct p { margin-top: 12px; max-width: 32ch; color: var(--soft); }
 
-  /* the form on a jungle panel, fields on mint, the lime button */
-  .ct__form { border-radius: 8px; padding: clamp(28px, 4vw, 52px); background: var(--jungle); color: var(--mint); display: grid; gap: 22px; }
+  /* the form on a quiet panel, white fields */
+  .ct__form { border-radius: 8px; padding: clamp(28px, 4vw, 52px); background: var(--panel); display: grid; gap: 22px; }
   .ct__form h2 { font-size: var(--step-2); }
-  .ct__form :focus-visible { outline-color: var(--lime); }
+  .ct__form :focus-visible { outline-color: var(--ink); }
   .f { display: grid; gap: 6px; margin: 0; padding: 0; border: 0; min-width: 0; }
-  .f label, .f legend { font-weight: 600; padding: 0; }
-  .f__opt { font-weight: 400; color: var(--on-dark-muted); }
+  .f label, .f legend { font-weight: 500; padding: 0; }
+  .f__opt { font-weight: 400; color: var(--soft); }
   .f input[type='text'], .f input[type='tel'], .f textarea {
-    width: 100%; min-height: 48px; padding: 12px 14px; border-radius: 4px; font: inherit; color: var(--jungle);
-    background: var(--mint); border: 1.5px solid transparent; transition: border-color 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out);
+    width: 100%; min-height: 48px; padding: 12px 14px; border-radius: 4px; font: inherit; color: var(--ink);
+    background: #fff; border: 1.5px solid #8b8f87; transition: border-color 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out);
   }
   .f textarea { resize: vertical; }
-  .f input::placeholder, .f textarea::placeholder { color: #5b6b5f; }
-  .f input:focus-visible, .f textarea:focus-visible { outline: none; border-color: var(--lime); box-shadow: 0 0 0 3px rgb(166 212 106 / 0.45); }
-  .f [aria-invalid='true'] { border-color: #f08a7e; box-shadow: 0 0 0 1px #f08a7e; }
-  .f__hint { font-size: var(--step--1); color: var(--on-dark-muted); }
-  .f__err { font-size: var(--step--1); font-weight: 600; color: #ffb4a8; }
+  .f input::placeholder, .f textarea::placeholder { color: #666a63; }
+  .f input:focus-visible, .f textarea:focus-visible { outline: none; border-color: var(--ink); box-shadow: 0 0 0 3px var(--peach); }
+  .f [aria-invalid='true'] { border-color: var(--error); box-shadow: 0 0 0 1px var(--error); }
+  .f__hint { font-size: var(--step--1); color: var(--soft); }
+  .f__err { font-size: var(--step--1); font-weight: 500; color: var(--error); }
   .f__err:empty { display: none; }
 
   .f__chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
@@ -103,20 +119,21 @@ import { crumbs } from '../lib/seo';
   .chip input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
   .chip span {
     display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; font-weight: 500;
-    border: 1px solid var(--line-dark); background: var(--jungle-2); transition: background-color 0.2s var(--ease-out), color 0.2s var(--ease-out);
+    border: 1px solid var(--line); background: #fff; transition: background-color 0.2s var(--ease-out), color 0.2s var(--ease-out);
   }
-  .chip input:checked + span { background: var(--lime); border-color: var(--lime); color: var(--jungle); }
-  .chip input:focus-visible + span { outline: 2px solid var(--lime); outline-offset: 2px; }
+  .chip input:checked + span { background: var(--peach); border-color: var(--peach); color: var(--ink); }
+  .chip input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; }
 
-  .ct__summary { padding: 14px 18px; border: 1px solid #ffb4a8; border-radius: 4px; background: rgb(255 180 168 / 0.1); }
-  .ct__summary p { font-weight: 600; }
+  .ct__summary { padding: 14px 18px; border: 1px solid var(--error); border-radius: 4px; background: rgb(163 39 27 / 0.06); }
+  .ct__summary p { font-weight: 500; }
   .ct__summary ul { margin: 6px 0 0; padding-left: 18px; }
-  .ct__summary a { color: #ffb4a8; }
+  .ct__summary a { color: var(--error); }
   .ct__send { justify-self: start; min-height: 52px; padding: 0 28px; }
-  .ct__note { font-size: var(--step--1); color: var(--on-dark-muted); }
+  .ct__note { font-size: var(--step--1); color: var(--soft); }
 
   @media (max-width: 899px) { .ct { grid-template-columns: 1fr; } .ct__form { order: -1; } }
-  @media (prefers-reduced-motion: reduce) { .f input, .f textarea, .chip span { transition: none; } }
+  @media (max-width: 899px) { .note { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .note { transition: none; } .note :global(.ch) { animation: none; } .f input, .f textarea, .chip span { transition: none; } }
 </style>
 
 <script>
@@ -128,6 +145,28 @@ import { crumbs } from '../lib/seo';
     const note = plotNote(new URLSearchParams(location.search).get('plot'));
     const msg = form.elements.namedItem('message') as HTMLTextAreaElement | null;
     if (note && msg && !msg.value) msg.value = note + ' ';
+    // the note beside the form: new letters settle in as they are typed
+    const note2 = document.querySelector<HTMLElement>('[data-note]')!;
+    const put = (el: HTMLElement, v: string) => {
+      const old = el.dataset.v ?? '';
+      if (v === old && el.textContent) return;
+      el.dataset.v = v;
+      el.classList.toggle('is-blank', !v);
+      if (!v) { el.textContent = el.dataset.empty ?? ''; return; }
+      let k = 0; while (k < old.length && old[k] === v[k]) k++;
+      el.textContent = v.slice(0, k);
+      [...v.slice(k)].forEach((c, i) => { const s = document.createElement('span'); s.className = 'ch'; s.textContent = c; s.style.animationDelay = `${Math.min(i, 20) * 18}ms`; el.append(s); });
+    };
+    const typeWord: Record<string, string> = { Farmhouse: 'farmhouse', 'Home or terrace': 'home', 'Township or commercial': 'township', 'Public or institutional': 'public site', 'Something else': 'site' };
+    const write = () => {
+      const d = new FormData(form);
+      const val = (n: string) => String(d.get(n) ?? '').trim();
+      note2.querySelectorAll<HTMLElement>('[data-w]').forEach((el) => put(el, el.dataset.w === 'type' ? typeWord[val('type')] ?? '' : val(el.dataset.w!)));
+      put(note2.querySelector<HTMLElement>('[data-w-msg]')!, val('message').slice(0, 160));
+      note2.classList.toggle('is-full', !!(val('name') && val('place') && val('phone')));
+    };
+    form.addEventListener('input', write);
+    write();
     const summary = form.querySelector<HTMLElement>('[data-summary]')!;
     const list = form.querySelector<HTMLElement>('[data-summary-list]')!;
     const fields = {

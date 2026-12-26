@@ -1,0 +1,18 @@
+---
+// What we do: four kinds of work, one photo at a time.
+import { Image } from 'astro:assets';
+import heights from '../../assets/home/heights.jpg';
+import beds from '../../assets/home/beds.jpg';
+import pool from '../../assets/home/pool.jpg';
+import stones from '../../assets/home/stones.jpg';
+---
+<section class="work quiet" id="work">
+ <div class="pics" aria-hidden="true"><div class="on"><Image src={heights} alt="" widths={[640, 960, 1440]} sizes="(max-width: 800px) 90vw, 50vw" quality={78} loading="lazy" /></div><div><Image src={beds} alt="" widths={[640, 960, 1440]} sizes="(max-width: 800px) 90vw, 50vw" quality={78} loading="lazy" /></div><div><Image src={pool} alt="" widths={[640, 960, 1440]} sizes="(max-width: 800px) 90vw, 50vw" quality={78} loading="lazy" /></div><div><Image src={stones} alt="" widths={[640, 960, 1440]} sizes="(max-width: 800px) 90vw, 50vw" quality={78} loading="lazy" /></div></div>
+ <div class="list">
+  <div><button aria-expanded="true">Design and building</button><div class="d on"><p>Homes, farmhouses, terraces, townships and campuses, planned by our architects and built by our own crews.</p></div></div>
+  <div><button aria-expanded="false">Planting</button><div class="d"><p>Avenues, palm groves, lawns, hedges and seasonal colour beds.</p></div></div>
+  <div><button aria-expanded="false">Water</button><div class="d"><p>Pools, ponds, fountains, irrigation and rainwater harvesting.</p></div></div>
+  <div><button aria-expanded="false">Stone and light</button><div class="d"><p>Paving, pergolas, pavilions, stepping stones and garden lighting.</p></div></div>
+  <a class="all" href="/services/">See all services</a>
+ </div>
+</section>

@@ -1,23 +1,31 @@
 ---
+import "../styles/home.css";
 import Base from '../layouts/Base.astro';
-import Hero from '../components/home/Hero.astro';
-import Intro from '../components/home/Intro.astro';
-import ProofStrip from '../components/home/ProofStrip.astro';
-import FeaturedProjects from '../components/home/FeaturedProjects.astro';
-import ProjectIndex from '../components/home/ProjectIndex.astro';
-import Services from '../components/home/Services.astro';
-import NurseryTeaser from '../components/home/NurseryTeaser.astro';
-import Sculpt from '../components/home/Sculpt.astro';
-import Closing from '../components/home/Closing.astro';
+import Walk from '../components/home/Walk.astro';
+import Who from '../components/home/Who.astro';
+import Gallery from '../components/home/Gallery.astro';
+import Trust from '../components/home/Trust.astro';
+import Film from '../components/home/Film.astro';
+import Start from '../components/home/Start.astro';
+import Work from '../components/home/Work.astro';
+import Grown from '../components/home/Grown.astro';
+import Land from '../components/home/Land.astro';
 ---
 <Base fullTitle title="Nature Touch — Landscape Designers & Garden Builders in Raipur" description="Landscape architects in Raipur, Chhattisgarh since 2010. We design and build gardens, lawns, water features, pools, irrigation and lighting, with our own nursery.">
-  <Hero />
-  <Intro />
-  <ProofStrip />
-  <FeaturedProjects />
-  <Sculpt />
-  <ProjectIndex />
-  <Services />
-  <NurseryTeaser />
-  <Closing />
+  <!-- "calm" is the still version: it stays for people without JavaScript or who asked for less motion or less data -->
+  <div class="nh calm">
+    <script is:inline>if (!matchMedia('(prefers-reduced-motion:reduce)').matches && !navigator.connection?.saveData) document.currentScript.parentNode.classList.remove('calm')</script>
+    <Walk />
+    <Who />
+    <Gallery />
+    <Trust />
+    <Film />
+    <Start />
+    <Work />
+    <Grown />
+    <Land />
+  </div>
+  <script>
+    import '../lib/home.js';
+  </script>
 </Base>
