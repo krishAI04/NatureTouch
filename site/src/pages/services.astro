@@ -1,7 +1,10 @@
 ---
 // One fall through a garden: the services in the order you would pass them, from a drone's height to the pipes under
 // the lawn, then back up to eye level. A height marker counts the metres as you scroll.
-import { Image } from 'astro:assets';
+// On a phone you fall in 3D: the first photo fills the screen, then draws in to a window with the words on paper under it.
+// The ground closes over you, and opens again on the way up.
+// Without 3D or with reduced motion a phone gets the plain list.
+import { Image, getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Closing from '../components/home/Closing.astro';
 import { services, alsoDo } from '../content/site';
@@ -15,43 +18,52 @@ import pots from '../assets/services/pots.jpg';
 
 const pic = (slug: string, n: number) => photosOf(slug)[n - 1];
 const get = (id: string) => services.find((s) => s.id === id)!;
-type Level = { id: string; m: number; src: ImageMetadata; alt: string; cls: string };
+// map: its depth map in public/walk (tools/make_walks.py). x: what a phone keeps in the middle of its narrow screen
+type Level = { id: string; m: number; src: ImageMetadata; alt: string; cls: string; map: string; x: number };
 const above: Level[] = [
-  { id: 'township', m: 60, src: pic('romansque', 4), alt: 'A shared garden with red-roofed pavilions between white villas, from above', cls: 'a' },
-  { id: 'farmhouse', m: 25, src: farmhouse, alt: 'A white farmhouse with a round pool and a wide curved lawn, from above', cls: 'b' },
-  { id: 'landscape-gardening', m: 9, src: pic('avenue-gardens', 8), alt: 'An avenue of young trees above red coleus beds', cls: 'c' },
-  { id: 'vertical-gardens', m: 3, src: pic('modern-house', 6), alt: 'A wall of round planters beside a gate', cls: 'b' },
-  { id: 'home-gardening', m: 1.2, src: pic('garden-villa', 6), alt: 'A shaded verandah with a tall potted plant beside clipped shrubs', cls: 'a' },
-  { id: 'nursery', m: 0.4, src: pots, alt: 'Shelves of pots and house plants in the garden shop', cls: 'b' },
-  { id: 'stamp-concrete', m: 0, src: pic('courtyard-farmhouse', 14), alt: 'A stamped drive curving round a clipped hedge island', cls: 'c' },
+  { id: 'township', m: 60, src: pic('romansque', 4), alt: 'A shared garden with red-roofed pavilions between white villas, from above', cls: 'a', map: 'romansque-04', x: 0.36 },
+  { id: 'farmhouse', m: 25, src: farmhouse, alt: 'A white farmhouse with a round pool and a wide curved lawn, from above', cls: 'b', map: 'home-farmhouse', x: 0.61 },
+  { id: 'landscape-gardening', m: 9, src: pic('avenue-gardens', 8), alt: 'An avenue of young trees above red coleus beds', cls: 'c', map: 'avenue-gardens-08', x: 0.7 },
+  { id: 'vertical-gardens', m: 3, src: pic('modern-house', 6), alt: 'A wall of round planters beside a gate', cls: 'b', map: 'modern-house-06', x: 0.54 },
+  { id: 'home-gardening', m: 1.2, src: pic('garden-villa', 6), alt: 'A shaded verandah with a tall potted plant beside clipped shrubs', cls: 'a', map: 'garden-villa-06', x: 0.5 },
+  { id: 'nursery', m: 0.4, src: pots, alt: 'Shelves of pots and house plants in the garden shop', cls: 'b', map: 'services-pots', x: 0.44 },
+  { id: 'stamp-concrete', m: 0, src: pic('courtyard-farmhouse', 14), alt: 'A stamped drive curving round a clipped hedge island', cls: 'c', map: 'courtyard-farmhouse-14', x: 0.45 },
 ];
 const under: Level[] = [
-  { id: 'irrigation', m: -0.3, src: irrigation, alt: 'Sprinklers watering a planted bank in low sun', cls: 'b' },
-  { id: 'water', m: -1.5, src: pic('modern-house', 3), alt: 'A pool edged with trees and screening shrubs', cls: 'a' },
+  { id: 'irrigation', m: -0.3, src: irrigation, alt: 'Sprinklers watering a planted bank in low sun', cls: 'b', map: 'services-irrigation', x: 0.42 },
+  { id: 'water', m: -1.5, src: pic('modern-house', 3), alt: 'A pool edged with trees and screening shrubs', cls: 'a', map: 'modern-house-03', x: 0.6 },
 ];
 const back: Level[] = [
-  { id: 'polyhouse', m: 4, src: polyhouse, alt: 'Rows of young plants under a polyhouse roof', cls: 'a' },
-  { id: 'maintenance', m: 1.7, src: maintenance, alt: 'Gardeners at work among young plants beside a stepping-stone path', cls: 'b' },
+  { id: 'polyhouse', m: 4, src: polyhouse, alt: 'Rows of young plants under a polyhouse roof', cls: 'a', map: 'services-polyhouse', x: 0.5 },
+  { id: 'maintenance', m: 1.7, src: maintenance, alt: 'Gardeners at work among young plants beside a stepping-stone path', cls: 'b', map: 'services-maintenance', x: 0.32 },
 ];
 const say = (m: number) => (m === 0 ? 'At ground level' : `${Math.abs(m)} m ${m < 0 ? 'under' : 'up'}`);
+// how long each stop lasts on a phone; the first also holds the title, and the ground is a stop of its own after the seventh
+const FIRST = 1.7, GROUND = 0.9;
+const total = above.length + under.length + back.length - 1 + FIRST + GROUND;
+const small = new Map(await Promise.all([...above, ...under, ...back].map(async (l) => [l.id, (await getImage({ src: l.src, width: Math.min(1500, l.src.width), quality: 78 })).src] as const)));
 const groups = [{ k: 'up', list: above }, { k: 'under', list: under }, { k: 'back', list: back }];
 ---
 <Base fullTitle title="Landscaping Services in Raipur — Nature Touch" description="Landscape gardening, farmhouses, townships, vertical gardens, stamp concrete, irrigation, polyhouses and garden maintenance in Raipur, by our own teams." schema={[crumbs(Astro.site!, [{ name: 'Services', path: '/services/' }])]} og="services">
-  <div data-fall>
+  <div class="fall" data-fall style={`--len:${total}`}>
+   <div class="stage">
+    <div class="win"><picture class="stage__first" aria-hidden="true"><source media="(max-width: 800px)" srcset={small.get('township')} /><img src="data:," alt="" /></picture>
+    <canvas aria-hidden="true"></canvas><div class="shade" aria-hidden="true"></div></div><div class="soil" aria-hidden="true"></div>
     <header class="top wrap">
       <h1>From the treetops to the pipes</h1>
       <p>Everything we do, in the order you would pass it falling through a garden.</p>
+      <p class="hint" aria-hidden="true">Scroll to fall</p>
     </header>
-    <p class="gauge" aria-hidden="true" data-gauge><span data-num>60</span> m</p>
+    <p class="gauge" aria-hidden="true" data-gauge><b><span class="gauge__s" data-sign></span><span data-num>60</span> m</b><i></i></p>
 
     {groups.map((g) => (
       <div class={`zone zone--${g.k}`}>
-        {g.k === 'under' && <p class="turn wrap">Then into the ground. What is laid here decides whether the garden lives.</p>}
+        {g.k === 'under' && <p class="turn turn--in wrap" data-stop data-len={GROUND} data-m="-0.1">Then into the ground. What is laid here decides whether the garden lives.</p>}
         {g.k === 'back' && <p class="turn wrap">Then back up, to keep it growing.</p>}
         {g.list.map((l) => {
           const s = get(l.id);
           return (
-            <article class={`lv lv--${l.cls} wrap`} id={l.id} data-level={l.m}>
+            <article class={`lv lv--${l.cls} wrap`} id={l.id} data-level={l.m} data-stop data-len={l.id === 'township' ? FIRST : 1} data-m={l.m} data-x={l.x} data-src={small.get(l.id)} data-map={`/walk/${l.map}.webp`} data-rise={l === back[0] ? '' : undefined}>
               <div class="lv__pic" data-pane><Image src={l.src} alt={l.alt} widths={[600, 1000, 1500, 2000].filter((w) => w <= l.src.width)} sizes={l.cls === 'c' ? '(max-width: 800px) 100vw, 82vw' : '(max-width: 800px) 100vw, 56vw'} quality={82} loading="lazy" /></div>
               <div class="lv__t">
                 <p class="lv__m">{say(l.m)}</p>
@@ -70,9 +82,14 @@ const groups = [{ k: 'up', list: above }, { k: 'under', list: under }, { k: 'bac
         )}
       </div>
     ))}
+   </div>
   </div>
+  <script is:inline>
+    // set before anything is measured, so nothing below moves later
+    if (matchMedia('(max-width: 800px)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) { const f = document.querySelector('[data-fall]'); f.classList.add('live'); f.dataset.darkHero = ''; }
+  </script>
 
-  <p class="also wrap"><span class="soft">Also: </span>{alsoDo.map((a) => a.toLowerCase()).join(', ')}.</p>
+  <p class="also wrap" data-also>Also {alsoDo.map((a) => a.toLowerCase()).join(', ')}.</p>
   <Closing />
 </Base>
 
@@ -84,6 +101,10 @@ const groups = [{ k: 'up', list: above }, { k: 'under', list: under }, { k: 'bac
   /* the height marker: difference blending keeps it readable on paper and on soil alike */
   .gauge { position: fixed; z-index: 30; left: max(var(--gutter), calc((100vw - var(--max)) / 2)); bottom: 34px; margin: 0; color: #fff; mix-blend-mode: difference; font: 400 clamp(2.6rem, 5vw, 5rem)/1 var(--display); font-variant-numeric: tabular-nums; pointer-events: none; opacity: 0; transition: opacity 0.4s; }
   .gauge.is-on { opacity: 1; }
+  .gauge b { font-weight: 400; }
+  .gauge i { display: none; }
+
+  .stage__first, .stage canvas, .shade, .soil, .hint { display: none; }
 
   .zone { padding-block: clamp(40px, 8vh, 90px); }
   .zone--up { padding-bottom: 0; }
@@ -114,43 +135,168 @@ const groups = [{ k: 'up', list: above }, { k: 'under', list: under }, { k: 'bac
   .also { padding-block: 0; font: 400 var(--step-2)/1.4 var(--display); }
 
   @media (max-width: 800px) {
-    .top { min-height: 64svh; }
-    .gauge { left: auto; right: 0; bottom: calc(76px + env(safe-area-inset-bottom)); padding: 8px 14px 6px; background: var(--paper); color: var(--ink); mix-blend-mode: normal; font-size: 1.7rem; }
+    .top { min-height: 0; padding-block: calc(var(--bar-h) + 44px) 24px; }
+    .top h1 { font-size: 2.5rem; line-height: 1.02; }
+    .top p { margin-top: 18px; }
+    .zone { padding-block: 32px; }
+    .zone--under { padding-bottom: 72px; }
+    .turn { padding-block: 56px 36px; }
+    .gauge { display: none; }
     .turn, .deep { padding-left: 0; }
-    .lv { display: block; margin-bottom: 110px; }
-    .lv:nth-of-type(n) .lv__pic { width: calc(100% + var(--gutter)); aspect-ratio: 4 / 4.6; margin-right: calc(-1 * var(--gutter)); }
-    .lv.lv--b:nth-of-type(n) .lv__pic { margin: 0 0 0 calc(-1 * var(--gutter)); }
-    .lv__t { margin: 20px 0 0; }
-    .lv--c { display: flex; flex-direction: column-reverse; }
-    .lv--c .lv__t { margin: 0 0 24px; order: 3; }
+    .lv { display: block; margin-bottom: 60px; scroll-margin-top: 66px; }
+    .lv h2:nth-child(n) { margin: 2px 0 8px; font-size: 1.45rem; }
+    .lv:nth-of-type(n) .lv__pic { width: 100%; aspect-ratio: 5 / 4; margin: 0; }
+    .lv:nth-of-type(n) .lv__t { margin: 14px 0 0; }
   }
+  /* the fall on a phone: photo, a shade for the words, the soil, the words, the height */
+  @media (max-width: 800px) {
+    .fall.live { height: calc(100svh + var(--len) * 52svh); --win: 40svh; --o: 0; }
+    .live .stage { position: sticky; top: 0; height: 100svh; overflow: hidden; background: var(--paper); }
+    .live.is-under .stage { background: #241911; color: var(--paper); }
+    .live :is(.stage__first, canvas, .shade, .soil) { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+    .live .win { position: absolute; top: calc(var(--o) * 66px); left: calc(var(--o) * var(--gutter)); right: calc(var(--o) * 58px); height: calc(100svh - var(--o) * (100svh - var(--win))); overflow: hidden; will-change: transform; }
+    .live .stage__first img { width: 100%; height: 100%; object-fit: cover; object-position: 30% 50%; }
+    .live canvas { opacity: 0; transition: opacity 0.5s; }
+    .live.drawn canvas { opacity: 1; }
+    .live .shade { background: linear-gradient(rgb(12 15 10 / 0.42), transparent 20%, transparent 42%, rgb(12 15 10 / 0.82) 82%); opacity: calc(1 - var(--o)); }
+    .live .soil { height: 112%; background: #241911; transform: translateY(102%); will-change: transform; }
+    .live .zone { display: contents; }
+    .live :is(.lv__pic, .lv__m, .deep, .turn:not(.turn--in)) { display: none; }
+    .live :is(.lv, .turn, .top) { position: absolute; inset: calc(var(--win) + 152px) 44px auto 0; min-height: 0; margin: 0; padding: 0 var(--gutter); pointer-events: none; }
+    .live :is(.lv, .turn) { opacity: 0; transform: translateY(70px); transition: opacity 0.45s, transform 0.8s var(--ease-out); }
+    .live :is(.lv, .turn, .top):global(.past) { opacity: 0; transform: translateY(-90px); }
+    .live :is(.lv, .turn):global(.on) { opacity: 1; transform: none; transition-delay: 0.08s; }
+    .live .lv:nth-of-type(n) .lv__t { margin: 0; }
+    .live .lv h2:nth-child(n) { margin: 0 0 6px; font-size: 1.5rem; line-height: 1.12; }
+    .live .lv__t p { max-width: none; font-size: 1.05rem; line-height: 1.42; }
+    .live .lv__t .soft { margin-top: 6px; font-size: 0.95rem; opacity: 0; transition: opacity 0.6s; }
+    .live .lv:global(.on) .soft { opacity: 1; transition-delay: 0.35s; }
+    .live.is-under .soft { color: #b9afa3; }
+    @media (max-height: 620px) { .fall.live { --win: 33svh; } .live .lv__t .soft { display: none; } }
+    .live .turn--in { top: 19svh; font-size: 1.8rem; }
+    .live .top { display: block; inset: auto 0 calc(88px + env(safe-area-inset-bottom)); color: #fff; transition: opacity 0.5s, transform 0.9s var(--ease-out); }
+    .live .top h1 { font-size: 2.9rem; }
+    .live .top p { color: rgb(255 255 255 / 0.86); }
+    .live .hint { display: flex; align-items: center; gap: 14px; margin-top: 20px; }
+    .live .hint::before { content: ''; width: 1px; height: 44px; background: linear-gradient(#f6cba4, #f6cba4) 0 0 / 1px 16px no-repeat rgb(255 255 255 / 0.3); animation: drop 1.9s cubic-bezier(0.6, 0, 0.7, 1) infinite; }
+    /* the height: large, right above the name; the staff along the edge slides past its needle */
+    .live .gauge { display: block; inset: 0; bottom: 0; height: auto; mix-blend-mode: normal; opacity: 0; font: 400 3.9rem/1 var(--display); position: absolute; z-index: 2; color: inherit; transition: opacity 0.5s; }
+    .live.falling .gauge { opacity: 1; }
+    .live .gauge:global(.lit) { color: var(--paper); }
+    .live .gauge b { position: absolute; left: var(--gutter); top: calc(var(--win) + 82px); display: flex; align-items: baseline; white-space: pre; }
+    .live .gauge i { display: block; position: absolute; right: 0; top: 66px; bottom: 60px; width: 34px; -webkit-mask: linear-gradient(transparent, #000 15% 85%, transparent); mask: linear-gradient(transparent, #000 15% 85%, transparent); }
+    .live .gauge i::before { content: ''; position: absolute; inset: 0; opacity: 0.5; background: repeating-linear-gradient(currentColor 0 1px, transparent 1px 60px) 100% var(--y, 0) / 28px 60px repeat-y, repeating-linear-gradient(currentColor 0 1px, transparent 1px 12px) 100% var(--y, 0) / 13px 60px repeat-y; }
+    .live .gauge i::after { content: ''; position: absolute; right: 0; top: calc(var(--win) + 50px); width: 34px; height: 2px; background: #b87a2e; }
+    .also { margin-top: 64px; }
+  }
+  @media (max-width: 350px) {
+    .live .lv h2:nth-child(n) { font-size: 1.35rem; }
+    .live .lv__t p { font-size: 1rem; }
+    .live .turn--in { font-size: 1.6rem; }
+    .live .top h1 { font-size: 2.4rem; }
+  }
+  @keyframes drop { from { background-position: 0 -16px; } to { background-position: 0 44px; } }
   @media (prefers-reduced-motion: reduce) { .lv__pic :global(img) { height: 100%; } }
 </style>
 
 <script>
-  import { motionOK, gsap, ScrollTrigger } from '../lib/motion';
+  import { motionOK, gsap, ScrollTrigger, lightWords } from '../lib/motion';
+  import { Depth } from '../lib/depth.js';
   const root = document.querySelector<HTMLElement>('[data-fall]')!;
   const gauge = root.querySelector<HTMLElement>('[data-gauge]')!;
-  const num = gauge.querySelector<HTMLElement>('[data-num]')!;
-  const levels = [...root.querySelectorAll<HTMLElement>('[data-level]')].map((el) => ({ el, m: Number(el.dataset.level), y: 0 }));
-  const measure = () => levels.forEach((l) => { const r = l.el.getBoundingClientRect(); l.y = r.top + scrollY + r.height / 2; });
+  const num = gauge.querySelector<HTMLElement>('[data-num]')!, sign = gauge.querySelector<HTMLElement>('[data-sign]')!;
   let last = '';
-  const read = () => {
-    const y = scrollY + innerHeight / 2;
-    let i = levels.findIndex((l) => l.y > y); if (i < 0) i = levels.length;
-    const a = levels[Math.max(0, i - 1)], b = levels[Math.min(levels.length - 1, i)];
-    const t = a === b ? 0 : (y - a.y) / (b.y - a.y);
-    // rest on each level for a moment, then fall to the next
-    const e = gsap.utils.clamp(0, 1, (t - 0.2) / 0.6);
-    const m = a.m + (b.m - a.m) * (e * e * (3 - 2 * e));
+  const write = (m: number) => {
     const v = Math.abs(m) >= 10 ? Math.round(m) : Math.round(m * 10) / 10;
     const s = String(v === 0 ? 0 : v).replace('-', '−');
-    if (s !== last) { num.textContent = last = s; }
+    if (s === last) return;
+    last = s; num.textContent = s.replace('−', ''); sign.textContent = v < 0 ? '−' : '';
   };
-  ScrollTrigger.create({ trigger: root, start: '12% bottom', end: 'bottom bottom', onToggle: (st) => gauge.classList.toggle('is-on', st.isActive), onRefresh: () => { measure(); read(); }, onUpdate: read });
-  measure(); read();
-  // each photo is a window you fall past: what is inside slides up more slowly than its frame
-  if (motionOK()) root.querySelectorAll<HTMLElement>('[data-pane]').forEach((p) => {
-    gsap.fromTo(p.querySelector('img'), { yPercent: -15.2 }, { yPercent: 0, ease: 'none', scrollTrigger: { trigger: p, start: 'top bottom', end: 'bottom top', scrub: true } });
-  });
+  const clamp = gsap.utils.clamp(0, 1), soft = (t: number) => t * t * (3 - 2 * t);
+  if (motionOK() && matchMedia('(max-width: 800px)').matches) lightWords(document.querySelector<HTMLElement>('[data-also]')!);
+
+  function list() {
+    const levels = [...root.querySelectorAll<HTMLElement>('[data-level]')].map((el) => ({ el, m: Number(el.dataset.level), y: 0 }));
+    const measure = () => levels.forEach((l) => { const r = l.el.getBoundingClientRect(); l.y = r.top + scrollY + r.height / 2; });
+    const read = () => {
+      const y = scrollY + innerHeight / 2;
+      let i = levels.findIndex((l) => l.y > y); if (i < 0) i = levels.length;
+      const a = levels[Math.max(0, i - 1)], b = levels[Math.min(levels.length - 1, i)];
+      const t = a === b ? 0 : (y - a.y) / (b.y - a.y);
+      // rest on each level for a moment, then fall to the next
+      write(a.m + (b.m - a.m) * soft(clamp((t - 0.2) / 0.6)));
+    };
+    ScrollTrigger.create({ trigger: root, start: '12% bottom', end: 'bottom bottom', onToggle: (st) => gauge.classList.toggle('is-on', st.isActive), onRefresh: () => { measure(); read(); }, onUpdate: read });
+    measure(); read();
+    // each photo is a window you fall past: what is inside slides up more slowly than its frame
+    if (motionOK()) root.querySelectorAll<HTMLElement>('[data-pane]').forEach((p) => {
+      gsap.fromTo(p.querySelector('img'), { yPercent: -15.2 }, { yPercent: 0, ease: 'none', scrollTrigger: { trigger: p, start: 'top bottom', end: 'bottom top', scrub: true } });
+    });
+  }
+
+  function fall() {
+    const cv = root.querySelector('canvas')!, soil = root.querySelector<HTMLElement>('.soil')!, top = root.querySelector<HTMLElement>('.top')!;
+    const d = new Depth(cv, 22);
+    const el = [...root.querySelectorAll<HTMLElement>('[data-stop]')], n = el.length;
+    const st = el.map((e) => ({ len: Number(e.dataset.len), m: Number(e.dataset.m), x: Number(e.dataset.x), photo: !!e.dataset.src, rise: 'rise' in e.dataset, at: 0 }));
+    const total = st.reduce((a, s) => { s.at = a; return a + s.len; }, 0);
+    // links such as /services/#water land on the right stop
+    el.forEach((e, i) => { if (!e.id) return; const a = document.createElement('span'); a.id = e.id; e.removeAttribute('id'); a.style.cssText = `position:absolute;top:${(i ? st[i].at + 0.3 : 0.9) * 52}svh`; root.append(a); });
+    root.style.position = 'relative';
+    if (location.hash) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
+    const has = new Set<number>(), asked = new Set<number>();
+    const get = (i: number) => {
+      if (i >= n || !st[i].photo || asked.has(i)) return;
+      asked.add(i); d.loadFrom(String(i), el[i].dataset.src!, el[i].dataset.map!).then(() => has.add(i), () => {});
+    };
+    const fit = () => d.size(cv.offsetWidth, cv.offsetHeight, Math.min(devicePixelRatio, 1.6));
+    let open = -1; // how far the photo has drawn in
+    fit(); addEventListener('resize', () => { fit(); open = -1; }); get(0);
+    // turned sideways or resized past the phone layout: start again in the right one
+    matchMedia('(max-width: 800px)').addEventListener('change', () => location.reload());
+    const trig = ScrollTrigger.create({ trigger: root, start: 'top top', end: 'bottom bottom' });
+    const view = (i: number, t: number) => ({ k: String(i), f: [st[i].x, 0.5], z: 1.06, c: [st[i].x, 0.46], w: 0.02 + t * 0.15 });
+    // on arrival you drop the last stretch from the sky
+    const drop = { h: 130, w: -0.1 }; gsap.to(drop, { h: 0, w: 0, duration: 2.8, ease: 'power3.out' });
+    gsap.from(top.children, { y: 70, autoAlpha: 0, duration: 1.2, ease: 'power3.out', stagger: 0.14, delay: 0.25 });
+    const ground = st.findIndex((s) => !s.photo), climb = st.findIndex((s) => s.rise), win = root.querySelector<HTMLElement>('.win')!;
+    let x = -1, on = -2, tilt = 0;
+    gsap.ticker.add(() => {
+      if (document.hidden || scrollY > trig.end + innerHeight) return;
+      const goal = trig.progress * total;
+      const was = x; x = x < 0 || Math.abs(goal - x) > 2 ? goal : x + (goal - x) * 0.14;
+      let i = n - 1; while (i && st[i].at > x) i--;
+      const s = st[i], t = clamp((x - s.at) / s.len), next = i < n - 1, mix = next ? clamp((t - 0.66) / 0.34) : 0, b = st[i + 1];
+      get(i); get(i + 1); get(i + 2);
+      // the words: the title first, then one service at a time; what you have passed is above you
+      const now = i === 0 && t < 0.26 ? -1 : mix > 0.5 ? i + 1 : i;
+      if (now !== on) {
+        on = now; top.classList.toggle('past', on >= 0); root.classList.toggle('falling', on >= 0);
+        el.forEach((e, j) => { e.classList.toggle('on', j === on); e.classList.toggle('past', j < on); });
+      }
+      const m = s.m + (next ? (b.m - s.m) * soft(clamp((t - 0.45) / 0.55)) : 0) + drop.h;
+      write(m);
+      // the page is soil only while the ground covers the change
+      const under = i >= ground && (i < climb - 1 || (i === climb - 1 && mix < 0.5));
+      root.classList.toggle('is-under', under); gauge.classList.toggle('lit', !!next && !b.photo && mix > 0.5);
+      // the first photo draws in from the whole screen to a window
+      const o = i ? 1 : soft(clamp((t - 0.04) / 0.34));
+      if (o !== open) { open = o; root.style.setProperty('--o', o.toFixed(4)); d.ar = win.offsetWidth / win.offsetHeight; }
+      if (o < 0.5 || under) root.dataset.darkHero = ''; else delete root.dataset.darkHero; // light words in the bar over the photo and the soil
+      gauge.style.setProperty('--y', `${(-x * 260).toFixed(1)}px`);
+      // the ground: it comes up from below, and on the way out it falls away under you
+      const y = !s.photo ? (mix ? -102 * soft(mix) : 0) : next && !b.photo ? 102 * (1 - soft(mix)) : next && b.rise && mix ? 204 * mix - 102 : 102;
+      soil.style.transform = `translateY(${y}%)`;
+      // which photo is behind it
+      let a = i, to = -1, go = t;
+      if (!s.photo) { a = i + 1; go = 0; } else if (next && b.photo && mix) { if (b.rise) { if (mix > 0.5) { a = i + 1; go = 0; } } else to = i + 1; }
+      win.style.transform = `translateY(${(-tilt * 900).toFixed(1)}px)`; // the window lifts as you drop past it
+      tilt += (gsap.utils.clamp(-0.03, 0.03, (x - was) * 0.9) - tilt) * 0.08; // you look the way you fall
+      const ok = has.has(a) && (to < 0 || has.has(to));
+      if (ok) { root.classList.add('drawn'); d.draw({ ...view(a, go), w: view(a, go).w + drop.w }, to < 0 ? null : view(to, 0), to < 0 ? 0 : mix, [Math.sin(performance.now() / 2000) * 0.01, tilt]); }
+    });
+  }
+
+  if (!root.classList.contains('live')) list();
+  else try { fall(); } catch (e) { console.warn('3D view off:', e); root.classList.remove('live'); delete root.dataset.darkHero; list(); }
 </script>

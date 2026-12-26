@@ -23,7 +23,7 @@ import { crumbs } from '../lib/seo';
       <a class="btn nx__cta" href={ask}>See the plant list at Nature Care</a>
     </PageHead>
 
-    <!-- the plant bench: scroll and you walk along it; swipe it on a phone -->
+    <!-- the plant bench: scroll and you walk along it; on a phone the plants stand on shelves -->
     <section class="bench" aria-label="Plants from the nursery" data-bench>
       <div class="bench__pin" data-bench-pin>
         <div class="bench__track" data-bench-track>
@@ -96,6 +96,21 @@ import { crumbs } from '../lib/seo';
   .bench__name { display: block; font: 400 1.4rem/1.15 var(--display); }
   .bench__latin { display: block; margin-top: 2px; color: var(--soft); }
   .bench.is-native .bench__pin { min-height: 0; padding-block: 64px; overflow-x: auto; scrollbar-width: none; }
+  /* phones: every plant stands on its own shelf, none is cut off by the edge of the screen */
+  @media (max-width: 899px) {
+    .bench .bench__pin { display: block; min-height: 0; padding-block: 56px; }
+    .bench__track { flex-direction: column; width: auto; gap: 44px; }
+    .bench__track::after { display: none; }
+    .bench__group { display: block; }
+    .bench__head { width: auto; height: auto; padding-bottom: 18px; }
+    .bench__head p { margin-top: 6px; }
+    .bench ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .bench li { position: relative; width: auto; }
+    .bench li::before { content: ''; position: absolute; inset: 127px 0 auto; height: 1px; background: rgb(29 31 28 / 0.4); }
+    .bench img { height: 128px; margin-bottom: 10px; }
+    .bench__name { font-size: 1.05rem; }
+    .bench__latin { font-size: 0.9rem; line-height: 1.3; }
+  }
 
   .nx-land { padding-block: var(--section); display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(32px, 6vw, 100px); align-items: start; }
   .nx-land__t { position: sticky; top: calc(var(--bar-h) + 24px); }
@@ -131,7 +146,14 @@ import { crumbs } from '../lib/seo';
   const plants = [...root.querySelectorAll<HTMLElement>('[data-plant]')];
   const mm = gsap.matchMedia();
   mm.add({ big: '(min-width: 900px)', small: '(max-width: 899px)' }, (ctx) => {
-    if (!ctx.conditions!.big || !motionOK()) {
+    if (!ctx.conditions!.big) { // phones: the plants grow up from their shelves, then nod as you scroll past
+      if (!motionOK()) return;
+      root.querySelectorAll('.bench__group').forEach((g) => gsap.fromTo(g.querySelectorAll('img'), { scaleY: 0.3, scaleX: 0.7, clipPath: 'inset(100% -20% 0% -20%)' }, { scaleY: 1, scaleX: 1, clipPath: 'inset(-10% -20% 0% -20%)', duration: 1.5, ease: 'back.out(1.3)', stagger: 0.16, scrollTrigger: { trigger: g.querySelector('ul'), start: 'top 82%', once: true } }));
+      const nod = plants.map((el, i) => gsap.quickTo(el, 'rotation', { duration: 0.9 + (i % 3) * 0.25, ease: 'power2.out' }));
+      gsap.to({}, { scrollTrigger: { trigger: root, start: 'top bottom', end: 'bottom top', onUpdate: (st) => { const a = gsap.utils.clamp(-4, 4, st.getVelocity() / 500); nod.forEach((f, i) => f(a * (0.7 + (i % 4) * 0.15))); }, onScrubComplete: () => nod.forEach((f) => f(0)), scrub: 0.2 } });
+      return;
+    }
+    if (!motionOK()) {
       root.classList.add('is-native');
       const pin = root.querySelector<HTMLElement>('[data-bench-pin]')!;
       pin.tabIndex = 0; // a scrolling row must be reachable by keyboard

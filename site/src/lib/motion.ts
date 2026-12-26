@@ -39,6 +39,17 @@ export function initReveal() {
   els.forEach((el) => io.observe(el));
 }
 
+/** The words of a sentence light up one after another as you scroll to them: pale, then bronze, then ink. */
+export function lightWords(el: HTMLElement, start = 'top 84%', end = 'top 42%') {
+  const words = el.textContent!.trim().split(/\s+/);
+  el.setAttribute('aria-label', words.join(' ')); el.setAttribute('role', 'text');
+  el.innerHTML = words.map(() => '<span aria-hidden="true"></span>').join(' ');
+  const s = [...el.children] as HTMLElement[]; s.forEach((x, i) => { x.textContent = words[i]; });
+  const ink = getComputedStyle(el).color;
+  gsap.timeline({ scrollTrigger: { trigger: el, start, end, scrub: 0.5 }, defaults: { ease: 'none', stagger: 0.5 } })
+    .fromTo(s, { color: '#d3cfc4' }, { color: '#b87a2e', duration: 1 }, 0).to(s, { color: ink, duration: 1.2 }, 1);
+}
+
 /** Header hides on scroll down, returns on scroll up; solid once past the first screen. */
 export function initHeader(bar: HTMLElement) {
   let last = window.scrollY;

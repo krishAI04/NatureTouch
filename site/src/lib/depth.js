@@ -138,7 +138,7 @@ export class Depth{
     const c=document.createElement('canvas');c.width=320;c.height=Math.round(320/ar);const q=c.getContext('2d',{willReadFrequently:true});q.drawImage(y,0,0,c.width,c.height);T.px={d:q.getImageData(0,0,c.width,c.height).data,w:c.width,h:c.height};this.tex[k]=T}
   // any photo with its own depth map, by address
   // bitmaps decode off the main thread, so a photo arriving does not stall the scroll
-  async loadFrom(k,src,map){const [x,y]=await Promise.all([src,map].map(async u=>createImageBitmap(await(await fetch(u)).blob(),{colorSpaceConversion:'none'})));await this.ready;this.tex[k]={c:this.tx(x),m:this.tx(y),ar:x.width/x.height}}
+  async loadFrom(k,src,map){const [x,y]=await Promise.all([src,map].map(async u=>createImageBitmap(await(await fetch(u)).blob(),{colorSpaceConversion:'none'})));await this.ready;this.tex[k]={c:await this.up(x),m:await this.up(y),ar:x.width/x.height}}
   size(w,h,dpr){const W=Math.round(w*dpr),H=Math.round(h*dpr);if(this.cv.width!=W||this.cv.height!=H){this.cv.width=W;this.cv.height=H;this.g.viewport(0,0,W,H)}this.ar=w/h}
   cover(ar,f,z=1){const s=(this.ar>ar?[1,ar/this.ar]:[this.ar/ar,1]).map(x=>x/z);return [s,[Math.min(1-s[0]/2,Math.max(s[0]/2,f[0])),Math.min(1-s[1]/2,Math.max(s[1]/2,f[1]))]]}
   at(k,u,v){const p=this.tex[k].px,x=Math.min(p.w-1,Math.max(0,Math.round(u*p.w))),y=Math.min(p.h-1,Math.max(0,Math.round(v*p.h)));return p.d[(y*p.w+x)*4]/255}

@@ -14,15 +14,15 @@ const walk=$('.hero'),stage=walk.querySelector('.stage'),caps=[...walk.querySele
 // sun: [x at the horizon, x at the top, horizon, top] on screen. hz: the horizon in the photo, for the colours of the sky
 const S=[{k:'apday',f:[small?.66:.5,.62],c:[.6,.62],up:1,hz:.80,sun:small?[.10,.30,.62,.16]:[.10,.30,.64,.17]},
   {k:'lmpool',f:[small?.53:.5,.55],c:[.50,.52],s:.5,hz:.58,sun:small?[.58,.68,.45,-.12]:[.575,.66,.45,-.12]},
-  {k:'stonewall',f:[small?.44:.5,.6],c:[.47,.66],up:1,hz:.52,sun:small?[.12,.26,.5,.17]:[.25,.65,.5,.1]},
+  {k:'stonewall',f:[small?.44:.5,.6],c:[.47,.66],s:.6,up:1,hz:.52,sun:small?[.12,.26,.5,.17]:[.25,.65,.5,.1]},
   {k:'chowk',f:[.5,.5],c:[.5,.38],s:.5,hz:.30,sun:small?[.58,.75,.225,-.12]:[.545,.66,.21,-.12]},
   {k:'ville',f:[.49,.55],c:[.48,.60],s:.75,up:1,hz:.62,sun:small?[.50,.60,.52,.15]:[.49,.565,.52,.13]}],END=4,LAMP=2;
 // places you can step to: [from, to, x, y in the photo, name]
 const GO=[[0,1,.80,small?.5:.645,'LM Farm'],[1,2,.17,.47,'The stone garden'],[2,3,.60,.50,'Naya Raipur'],[3,4,.72,.33,'Wallfort Ville'],[4,1,.48,.66,'LM Farm']];
 GO.forEach(g=>{const b=document.createElement('button');b.innerHTML='<i></i>'+g[4];b.onclick=()=>travel(g[0],g[1]);ways.append(b);g.b=b});
-const L={mx:0,my:0,dolly:0,on:0,glow:.6},LP=S.map(()=>new Float32Array(36)),TOTAL=6.95;
-// [scroll, place]: the walk slows down in every garden while the sun moves, and waits at the stone garden so there is time to place lamps
-const WAY=[[0,0],[.25,.2],[.95,.6],[1.6,1.2],[2.3,1.6],[2.9,2.2],[3.3,2.38],[4.2,2.62],[4.8,3.2],[5.5,3.6],[6.1,4.2],[6.8,4.6],[6.95,4.7]],along=(v,x,y)=>{const i=Math.max(1,WAY.findIndex(q=>v<=q[x])),[a,b]=[WAY[i-1],WAY[i]];return a[y]+(v-a[x])/(b[x]-a[x])*(b[y]-a[y])},
+const L={mx:0,my:0,dolly:0,on:0,glow:.6},LP=S.map(()=>new Float32Array(36)),EACH=1.35,TOTAL=6.55;
+// [scroll, place]: every garden takes the same length of scroll, and in each the walk slows down while the sun moves
+const WAY=[[0,0],...S.flatMap((s,i)=>[[.25+i*EACH,i+.2],[.95+i*EACH,i+.6]]),[TOTAL,4.7]],along=(v,x,y)=>{const i=Math.max(1,WAY.findIndex(q=>v<=q[x])),[a,b]=[WAY[i-1],WAY[i]];return a[y]+(v-a[x])/(b[x]-a[x])*(b[y]-a[y])},
   warp=t=>along(Math.min(t,TOTAL),0,1),unwarp=p=>along(p,1,0);
 let view,ready=false,shown=-1,jump=null,cur=0,placed=0,pt=null,over=false;
 // a title lights up letter by letter in the middle of the picture, where you are looking, then moves to its corner
@@ -36,15 +36,15 @@ function show(i){if(i==shown)return;const was=T[shown];shown=i;say?.kill();T.for
   gsap.set(t.h,{x:innerWidth/2-r.left-r.width/2,y:s.top+s.height*.44-r.top-r.height/2,scale:k});
   say=gsap.timeline().fromTo(t.l,{opacity:0,y:'.32em',color:'#ffb45e'},{opacity:1,y:0,duration:.8,ease:'power3.out',stagger:.75/n},.1).to(t.l,{color:'#fff',duration:.9,ease:'sine.inOut',stagger:.75/n},.55)
     .to(t.h,{x:0,y:0,scale:1,duration:1.25,ease:'power3.inOut'},1.65).add(()=>stage.classList.remove('saying'),1.9).fromTo(t.f,{autoAlpha:0,y:16},{autoAlpha:1,y:0,duration:.8,ease:'power2.out'},2.55).add(()=>stage.classList.add('told'),2.7)}
-const span=()=>walk.offsetHeight-innerHeight,wAt=(pos,n)=>n==LAMP&&pos>n?.138+(pos-n)*.1:cl((pos-n+.38)/1.38)*.5*(S[n].s||1),far=()=>[L.mx*.022,L.my*.014];
+const span=()=>walk.offsetHeight-innerHeight,wAt=(pos,n)=>cl((pos-n+.38)/1.38)*.5*(S[n].s||1),far=()=>[L.mx*.022,L.my*.014];
 function travel(a,b){if(jump||!view.tex[S[b].k])return;show(-1);jump={a,b,m:0,n:dark(at_),sun:sunAt(pose(at_),at_,far()),hz:S[a].hz,wa:wAt(at_,a),wb:.02};
   gsap.to(jump,{m:1,wa:'+=.32',wb:wAt(b+.1,b),duration:2,ease:'power2.inOut',onComplete(){getLenis()?.scrollTo(walk.offsetTop+unwarp(b+.1)/TOTAL*span(),{immediate:true,force:true});at_=b+.1;setTimeout(()=>{jump=null},60)}})}
 let at_=0;
 // how high the day stands in a garden: 0 night, 1 full day. The sun is drawn where it stands, on its way up or down
-const [FROM,TO]=[.2,.6],high=pos=>{const i=Math.min(END,Math.floor(pos)),f=pos-i,p=i==LAMP?cl((f-.37)/.25):cl((f-FROM)/(TO-FROM));return S[i].up?p:1-p};let clear=0;
+const [FROM,TO]=[.2,.6],high=pos=>{const i=Math.min(END,Math.floor(pos)),f=pos-i,p=cl((f-FROM)/(TO-FROM));return S[i].up?p:1-p};let clear=0;
 function sunAt(A,pos,mo){const p=high(pos);if(p<=0||!A.up&&p>=1)return;const h=cl((p-.16)/.84),[x0,x1,y0,y1]=A.sun,q=view.sky(A,x0+(x1-x0)*h,y0+(y1-y0)*Math.pow(h,.85),mo);clear+=(q[2]-clear)*.25;
   return [q[0],q[1],sm(cl(p/.2))*(A.up?1:sm(cl((1-p)/.18))),h,clear*sm(cl((p-.14)/.12))]}
-const dark=pos=>1-sm(cl(high(pos)/.72)),pose=pos=>{const i=Math.min(END,Math.floor(pos));return {...S[i],w:wAt(pos,i)+(i?0:L.dolly-.137)}};
+const dark=pos=>1-sm(cl(high(pos)/.72)),pose=pos=>{const i=Math.min(END,Math.floor(pos));return {...S[i],w:wAt(pos,i)+(i?0:L.dolly-.137),...(small&&!i&&{w:wAt(pos,0)+L.dolly-.137+pos*.1,z:1+pos*.42})}}; // the airport stands far off, so on a narrow screen you walk further towards it
 function frame(){
   const t=walk.getBoundingClientRect();if(t.bottom<0||!view)return;
   if(jump){GO.forEach(g=>g.b.classList.remove('on'));view.draw({...S[jump.a],w:jump.wa},{...S[jump.b],w:jump.wb},sm(jump.m),far(),{night:jump.n,on:1,lamps:LP[jump.a],glow:jump.a?0:L.glow*jump.n,nightB:S[jump.b].up?1:0,sun:jump.sun,hz:jump.hz});return}

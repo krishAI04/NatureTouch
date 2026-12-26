@@ -47,6 +47,8 @@ const credits = [
   { kind: 'Public', label: 'Public places' }, { kind: 'Residential', label: 'Townships and homes' },
   { kind: 'Farmhouse', label: 'Farmhouses' }, { kind: 'Industrial', label: 'Industry' },
 ];
+const kinds = [['Public', 'Public'], ['Residential', 'Homes'], ['Farmhouse', 'Farms'], ['Industrial', 'Industry']];
+const kindOf = (slug: string) => projectIndex.find((p) => p.slug === slug)?.kind;
 const where = (p: (typeof others)[number]) => (p.city === 'Raipur' ? p.note : p.city === 'Raigarh' ? 'Raigarh' : p.city === 'Jharkhand' && p.name.startsWith('Jharkhand') ? undefined : p.note ?? p.city);
 ---
 <Base fullTitle title="Landscape Projects in Raipur & Naya Raipur — Nature Touch" description="Gardens we have designed and built across Chhattisgarh and Jharkhand: the airport, townships, farmhouses, temples and steel campuses, with photos." og="projects" schema={[crumbs(Astro.site!, [{ name: 'Projects', path: '/projects/' }])]}>
@@ -56,6 +58,17 @@ const where = (p: (typeof others)[number]) => (p.city === 'Raipur' ? p.note : p.
   </header>
   <p class="intro wrap">{projectIndex.length} projects, from an airport forecourt to a family verandah. We drew them, built them and planted them.</p>
 
+  <!-- phones: the count, then a guide that stays at the top: pick a kind of garden, and the line shows how far you have come -->
+  <div class="count wrap" data-count>
+    <p class="count__n" aria-hidden="true">{projectIndex.length}</p>
+    <p class="count__t" data-light>gardens, from an airport to a family verandah</p>
+  </div>
+  <div class="guide" role="group" aria-label="Show" data-guide>
+    <button type="button" aria-pressed="true" data-pick="">All</button>
+    {kinds.map(([k, label]) => <button type="button" aria-pressed="false" data-pick={k}>{label}</button>)}
+  </div>
+
+  <div class="wall" data-wall>
   {scenes.map((s) => <Garden {...s} />)}
 
   {rows.map((g) => (
@@ -64,14 +77,15 @@ const where = (p: (typeof others)[number]) => (p.city === 'Raipur' ? p.note : p.
           const p = get(slug);
           const img = src ?? heroOf(slug);
           return (
-            <a href={`/projects/${slug}/`} class="shot">
-              <span class="shot__p"><Image src={img} alt={alt} widths={[480, 800, 1200, 1600].filter((w) => w <= img.width)} sizes="(max-width: 700px) 82vw, 46vw" quality={80} loading="lazy" style={pos && `object-position: ${pos}`} /></span>
+            <a href={`/projects/${slug}/`} class="shot" data-kind={kindOf(slug)}>
+              <span class="shot__p"><Image src={img} alt={alt} widths={[480, 800, 1200, 1600].filter((w) => w <= img.width)} sizes="(max-width: 700px) 60vw, 46vw" quality={80} loading="lazy" style={pos && `object-position: ${pos}`} /></span>
               <span class="shot__t"><span class="shot__n">{p.name}</span><span class="soft">{p.place}</span></span>
             </a>
           );
         })}
       </section>
   ))}
+  </div>
 
   <section class="names wrap" aria-labelledby="names-title">
     <h2 id="names-title">And {others.length} more</h2>
@@ -100,6 +114,8 @@ const where = (p: (typeof others)[number]) => (p.city === 'Raipur' ? p.note : p.
   .intro { padding-block: clamp(48px, 10vh, 110px) 0; }
   .intro { max-width: var(--max); font: 400 var(--step-2)/1.25 var(--display); }
   .intro { padding-right: max(0px, calc(100% - 24em)); }
+
+  .count, .guide { display: none; }
 
   /* more gardens: equal area, different shapes, one always hanging lower than its neighbour */
   .set { display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); align-items: start; margin-top: clamp(80px, 9vw, 150px); }
@@ -141,23 +157,61 @@ const where = (p: (typeof others)[number]) => (p.city === 'Raipur' ? p.note : p.
   .names > p { text-align: center; }
 
   @media (max-width: 700px) {
-    .open h1 { top: calc(var(--bar-h) + 5vh); font-size: 17.2vw; }
+    .open h1 { top: calc(var(--bar-h) + 4vh); font-size: 13vw; }
     .open__l { display: block; }
-    .open :global(img) { height: 74svh; object-position: 84% 0; }
-    /* one at a time, all the same width, leaning left then right */
-    .set { display: flex; flex-direction: column; gap: 52px; margin-top: 52px; }
-    .shot { --r: 1.2; width: 82vw; }
-    .set > :nth-child(odd) { margin-left: var(--gutter); }
-    .set > :nth-child(even) { align-self: flex-end; margin-right: var(--gutter); }
-    .set--three ~ .set > :nth-child(odd) { align-self: flex-end; margin-right: var(--gutter); }
-    .set--three ~ .set > :nth-child(even) { align-self: flex-start; margin: 0 0 0 var(--gutter); }
+    .open { height: 86svh; }
+    .open :global(img) { height: 66svh; object-position: 84% 0; }
+    .intro { display: none; }
+    .count { display: flex; align-items: center; gap: 18px; padding-block: 34px 22px; }
+    .count__n { font: 400 5.6rem/0.9 var(--display); font-variant-numeric: lining-nums tabular-nums; color: #a06a2c; }
+    .count__t { max-width: 11em; font: 400 1.35rem/1.25 var(--display); }
+    .guide { position: sticky; z-index: 20; top: 0; display: flex; justify-content: space-between; padding-inline: calc(var(--gutter) - 6px); background: var(--paper); border-bottom: 1px solid var(--line); }
+    .guide::after { content: ''; position: absolute; left: 0; bottom: -1px; width: 100%; height: 2px; background: #b87a2e; transform: scaleX(var(--far, 0)); transform-origin: 0 0; }
+    .guide button { min-height: 50px; padding: 0 6px; border: 0; background: none; color: var(--soft); font: inherit; font-size: 1rem; transition: color 0.3s; }
+    .guide button[aria-pressed='true'] { color: var(--ink); text-decoration: underline 1px; text-underline-offset: 7px; }
+    .wall { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 30px 14px; transition: opacity 0.25s; }
+    .wall:global(.off) { opacity: 0; }
+    .wall > :global(.sk) { grid-column: 1 / -1; margin-top: calc(var(--name) + 8px); }
+    .wall > :global(.sk[hidden]), .shot[hidden] { display: none; }
+    /* two at a time, a long photo beside a short one, and the long one changes sides */
+    .set { display: contents; }
+    .shot:global(.l) { margin-left: var(--gutter); }
+    .shot:global(.r) { margin-right: var(--gutter); }
+    .shot { --r: 1.04; }
+    .set--a > :nth-child(1), .set--c > :nth-child(1), .set--b > :nth-child(2), .set--d > :nth-child(2), .set--e > :nth-child(1) { --r: 0.76; }
+    .set--a > :nth-child(2), .set--c > :nth-child(2), .set--b > :nth-child(1), .set--d > :nth-child(1), .set--e > :nth-child(2) { align-self: end; }
+    .wall .shot:global(.wide) { --r: 1.5; align-self: auto; grid-column: 1 / -1; margin-inline: var(--gutter); }
+    .shot__t { padding-top: 8px; font-size: 0.95rem; line-height: 1.4; }
+    .shot__n { font-size: 1.05rem; }
+    .names { padding-top: 90px; }
     .names dl { display: block; }
     .names dd span { display: none; }
   }
 </style>
 
 <script>
-  import { motionOK, gsap } from '../../lib/motion';
+  import { motionOK, gsap, ScrollTrigger, getLenis, lightWords } from '../../lib/motion';
+  // the guide on a phone
+  const guide = document.querySelector<HTMLElement>('[data-guide]')!, wall = document.querySelector<HTMLElement>('[data-wall]')!;
+  const items = [...wall.querySelectorAll<HTMLElement>('[data-kind]')], phone = matchMedia('(max-width: 700px)');
+  const lay = () => { // two by two; an odd one out takes the whole width
+    const s = items.filter((e) => e.classList.contains('shot') && !e.hidden);
+    s.forEach((e, i) => { const wide = s.length % 2 === 1 && i === 0; e.classList.toggle('wide', wide); const left = (i + (s.length % 2)) % 2 === 0; e.classList.toggle('l', !wide && left); e.classList.toggle('r', !wide && !left); });
+  };
+  lay();
+  const choose = (k: string) => {
+    guide.querySelectorAll<HTMLElement>('[data-pick]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pick === k)));
+    wall.classList.add('off');
+    setTimeout(() => {
+      items.forEach((e) => { e.hidden = !!k && e.dataset.kind !== k; }); lay(); ScrollTrigger.refresh();
+      const y = wall.getBoundingClientRect().top + scrollY - guide.offsetHeight, l = getLenis();
+      if (l) l.scrollTo(y, { immediate: true, force: true }); else scrollTo({ top: y, behavior: 'instant' });
+      wall.classList.remove('off');
+    }, 250);
+  };
+  guide.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-pick]'); if (b) choose(b.dataset.pick!); });
+  phone.addEventListener('change', () => { if (!phone.matches) choose(''); }); // the wide page always shows them all
+  ScrollTrigger.create({ trigger: wall, start: 'top 50', end: 'bottom bottom', onUpdate: (st) => guide.style.setProperty('--far', st.progress.toFixed(3)) });
   if (motionOK()) {
     // letters come up from behind the planting, each at its own pace, the way seedlings do
     const order = [0.35, 0, 0.55, 0.15, 0.7, 0.3, 0.05, 0.6, 0.2, 0.45];
@@ -165,6 +219,13 @@ const where = (p: (typeof others)[number]) => (p.city === 'Raipur' ? p.note : p.
     s.querySelectorAll<HTMLElement>('[data-ch]').forEach((c, i) => gsap.from(c, { yPercent: 230, duration: 1.7, delay: 0.25 + order[i % 10] * 0.9, ease: 'power3.out' }));
     // leaving the page top, the title sinks back behind the trees
     gsap.to(s.querySelector('h1'), { yPercent: 55, ease: 'none', scrollTrigger: { trigger: s, start: 'top top', end: 'bottom 25%', scrub: true } });
+    if (phone.matches) {
+      const n = document.querySelector<HTMLElement>('.count__n')!, v = { n: 0 }, to = Number(n.textContent);
+      gsap.to(v, { n: to, duration: 1.8, ease: 'power2.out', onUpdate: () => { n.textContent = String(Math.round(v.n)); }, scrollTrigger: { trigger: n, start: 'top 88%', once: true } });
+      lightWords(document.querySelector<HTMLElement>('[data-light]')!, 'top 86%', 'top 55%');
+      // photos open upwards and downwards in turn
+      document.querySelectorAll<HTMLElement>('.shot__p').forEach((f, i) => gsap.fromTo(f, { clipPath: i % 2 ? 'inset(0% 0% 100% 0%)' : 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.2, ease: 'power3.inOut', scrollTrigger: { trigger: f, start: 'top 94%', once: true } }));
+    }
     // the lower photo of a pair rises a little faster than its neighbour, so the wall has depth
     gsap.matchMedia().add('(min-width: 701px)', () => {
       document.querySelectorAll<HTMLElement>('[data-set] > *').forEach((el) => {

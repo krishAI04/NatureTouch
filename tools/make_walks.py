@@ -1,6 +1,7 @@
 """Depth maps for the photos you walk through on each project page (src/lib/gardens.ts lists them).
 
 Usage: python tools/make_walks.py slug/NN ...   -> site/public/walk/<slug>-<NN>.webp
+Photos outside assets/projects work too (services/irrigation), for the fall on the services page.
 Red is how near each spot is, blue is where leaves may sway. Kept lossless: a lossy map tears the edges of trees.
 Needs tools/models/depth/model.onnx (Depth Anything V2 small).
 """
@@ -19,7 +20,8 @@ S = ort.InferenceSession(os.path.join(ROOT, "tools/models/depth/model.onnx"), o,
 os.makedirs(os.path.join(ROOT, "site/public/walk"), exist_ok=True)
 for key in sys.argv[1:]:
     slug, n = key.split("/")
-    im = Image.open(os.path.join(ROOT, f"site/src/assets/projects/{slug}/{n}.jpg")).convert("RGB")
+    src = [os.path.join(ROOT, "site/src/assets", d, f"{slug}/{n}.jpg") for d in ("projects", "")]
+    im = Image.open(next(f for f in src if os.path.exists(f))).convert("RGB")
     H = 518
     W = round(H * im.width / im.height / 14) * 14
     a = np.asarray(im.resize((W, H), Image.BICUBIC), np.float32) / 255

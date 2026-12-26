@@ -1,70 +1,52 @@
 ---
-// The foot of every page: a quiet dark ground, the few ways to reach us, and the name across the full width.
-// A soft light crosses the name when you arrive and then follows the pointer; on touch screens it is lit throughout.
-import '@fontsource/cormorant-garamond/400.css';
+// The foot of every page: a quiet dark ground, our name, the pages and the ways to reach us, in the site's own two typefaces.
+// The name is dim until you arrive; then a warm light crosses it once and leaves it lit.
+import Mark from './Mark.astro';
 import { company } from '../content/site';
 const pages = [['/projects/', 'Projects'], ['/services/', 'Services'], ['/nursery/', 'Nursery'], ['/about/', 'About'], ['/contact/', 'Contact']];
 const map = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${company.short} Landscape, ${company.address}`)}`;
 ---
 <footer class="foot" data-foot>
-  <div class="foot__top">
-    <p class="foot__hi" lang="hi">हरियाली से ख़ुशहाली</p>
-    <nav aria-label="Footer"><ul>{pages.map(([href, label]) => <li><a href={href}>{label}</a></li>)}</ul></nav>
-    <div class="foot__reach">
-      <a href={`tel:${company.phones[0].replace(/[^\d+]/g, '')}`}>{company.phones[0]}</a>
-      <a href={`mailto:${company.email}`}>{company.email}</a>
-      <address><a href={map} aria-label={`${company.address}, open in Google Maps`}>{company.address}</a></address>
-    </div>
+  <p class="foot__name" translate="no"><Mark size={46} plate /><span>Nature Touch</span></p>
+  <nav aria-label="Footer"><ul>{pages.map(([href, label]) => <li><a href={href}>{label}</a></li>)}</ul></nav>
+  <div class="foot__reach">
+    <a class="foot__tel" href={`tel:${company.phones[0].replace(/[^\d+]/g, '')}`}>{company.phones[0]}</a>
+    <a href={`mailto:${company.email}`}>{company.email}</a>
+    <address><a href={map} aria-label={`${company.address}, open in Google Maps`}>{company.address}</a></address>
   </div>
-  <p class="foot__name" aria-hidden="true" translate="no">Nature Touch</p>
   <p class="foot__legal">© {new Date().getFullYear()} {company.name}</p>
 </footer>
 
 <style>
-  @property --mx { syntax: '<percentage>'; inherits: true; initial-value: 50%; }
-  .foot {
-    container-type: inline-size; overflow: clip; display: flex; flex-direction: column; min-height: min(100svh, 900px);
-    padding: clamp(48px, 9vh, 96px) var(--gutter) 24px; background: #141713; color: #efece2;
-    font: 400 1.3rem/1.5 'Cormorant Garamond', serif;
-  }
-  .foot__top { display: grid; grid-template-columns: 1fr auto auto; gap: 40px clamp(48px, 9cqw, 150px); }
-  .foot__hi { font: 400 clamp(1.9rem, 3.4cqw, 3.2rem)/1.25 var(--text); }
-  .foot ul { list-style: none; margin: -6px 0 0; padding: 0; }
-  .foot__reach { margin-top: -6px; }
-  .foot a { display: flex; align-items: center; width: fit-content; min-height: 40px; text-decoration: none; transition: opacity 0.3s; }
-  address { font-style: normal; max-width: 25ch; margin-top: 6px; }
-  .foot__name {
-    margin: auto 0 0 -0.02em; padding-block: 0.12em 0.1em; white-space: nowrap; font-size: calc(100cqw / 5.04); line-height: 0.95; letter-spacing: -0.03em;
-    background: radial-gradient(circle 34cqw at var(--mx) 50%, #fffdf4, rgb(239 236 226 / var(--dim, 1)) 100%);
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-  }
-  .foot:global(.glow) { --dim: 0.26; }
-  .foot__legal { font-size: 1.05rem; opacity: 0.8; }
+  .foot { display: grid; grid-template-columns: 1fr auto; gap: clamp(40px, 7vh, 72px) 60px; align-items: end; padding: clamp(64px, 12vh, 130px) var(--gutter) 30px; background: #141713; color: #efece2; }
+  .foot__name { display: flex; align-items: center; gap: 18px; font: 400 clamp(2.1rem, 4.6vw, 4.6rem)/1.1 var(--display); letter-spacing: -0.01em; }
+  .foot__name span:last-child { padding-block: 0.1em; background: linear-gradient(100deg, #efece2 44%, #f6cba4 50%, rgb(239 236 226 / 0.22) 56%) 0 0 / 260% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; transition: background-position 2.4s cubic-bezier(0.4, 0, 0.2, 1); }
+  .foot:global(.unlit) .foot__name span:last-child { background-position: 100% 0; transition: none; }
+  .foot ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 30px; }
+  .foot a { display: flex; align-items: center; width: fit-content; min-height: 44px; text-decoration: none; transition: opacity 0.3s; }
+  .foot__reach { display: flex; flex-wrap: wrap; gap: 0 36px; }
+  .foot__reach, .foot__legal { color: rgb(239 236 226 / 0.72); }
+  address { font-style: normal; }
+  .foot__legal { font-size: 0.95rem; line-height: 44px; }
   .foot :focus-visible { outline-color: #fff; }
-  @media (hover: hover) and (pointer: fine) { .foot ul:hover a:not(:hover) { opacity: 0.5; } .foot__reach a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; } }
+  @media (hover: hover) and (pointer: fine) { .foot ul:hover a:not(:hover) { opacity: 0.5; } .foot__reach a:hover { color: #efece2; } }
+  @media (max-width: 1100px) { .foot { grid-template-columns: 1fr; gap: 26px; } }
   @media (max-width: 767px) {
-    .foot { min-height: 78svh; padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
-    .foot__top { grid-template-columns: 1fr auto; gap: 28px 24px; }
-    .foot__hi { grid-column: 1 / -1; }
-    .foot nav { order: 2; }
-    .foot a { min-height: 44px; }
-    .foot__name { padding-top: 56px; }
+    .foot { gap: 18px; padding-block: 48px calc(82px + env(safe-area-inset-bottom)); }
+    .foot__name { gap: 12px; }
+    .foot__name :global(.mark) { --s: 38px !important; }
+    .foot ul { flex-wrap: wrap; justify-content: space-between; gap: 0 12px; padding-block: 6px; border-block: 1px solid rgb(239 236 226 / 0.16); }
+    .foot__reach { display: block; }
+    .foot .foot__tel { display: none; } /* the Call button sits right below */
+    .foot__legal { line-height: 1.5; font-size: 0.9rem; }
   }
 </style>
 
 <script>
   import { motionOK } from '../lib/motion';
   const f = document.querySelector<HTMLElement>('[data-foot]')!;
-  if (motionOK() && matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    f.classList.add('glow');
-    let x = -30, to = -30, on = 0;
-    const step = () => {
-      x += (to - x) * 0.06; f.style.setProperty('--mx', `${x}%`);
-      on = Math.abs(to - x) > 0.05 ? requestAnimationFrame(step) : 0;
-    };
-    const go = (n: number) => { to = n; on ||= requestAnimationFrame(step); };
-    f.style.setProperty('--mx', '-30%');
-    new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); go(62); } }, { threshold: 0.6 }).observe(f);
-    f.addEventListener('pointermove', (e) => go((e.clientX / innerWidth) * 100));
+  if (motionOK()) {
+    f.classList.add('unlit');
+    new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); f.classList.remove('unlit'); } }, { threshold: 0.45 }).observe(f);
   }
 </script>

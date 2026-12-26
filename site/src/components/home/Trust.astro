@@ -19,10 +19,27 @@ const rates = [
 </section>
 
 <section class="said quiet" aria-label="Google reviews">
- <blockquote>“This is best company in a raipur for garden design development and maintenance work”</blockquote>
+ <blockquote data-light>“This is best company in a raipur for garden design development and maintenance work”</blockquote>
  <p class="by">Ajay Baghel, 5 stars on Google. <a href="https://www.google.com/maps/search/?api=1&query=Nature+Touch+Landscape+Pvt+Ltd+Raipur" target="_blank" rel="noopener">Read all our reviews</a></p>
  <ul class="rates">
-  {rates.map((r) => <li><a href={`https://www.google.com/maps/search/?api=1&query=${r.q}`} target="_blank" rel="noopener"><b>{r.score}</b><span>{r.name}</span><small>{r.count} Google reviews</small></a></li>)}
+  {rates.map((r) => <li><a href={`https://www.google.com/maps/search/?api=1&query=${r.q}`} target="_blank" rel="noopener"><b data-score>{r.score}</b><i class="stars" aria-hidden="true"><u style={`width:${Number(r.score) * 20}%`}></u></i><span>{r.name}</span><small>{r.count} reviews</small></a></li>)}
  </ul>
- <p class="note">Google ratings out of 5 for places we planted, {checked}. They rate the whole place, not only the garden.</p>
+ <p class="note">Google ratings of the whole place, {checked}</p>
 </section>
+
+<script>
+  import { motionOK, gsap, lightWords } from '../../lib/motion';
+  if (motionOK()) {
+    lightWords(document.querySelector<HTMLElement>('[data-light]')!);
+    gsap.from('.logos img', { autoAlpha: 0, y: 26, duration: 1.1, ease: 'power3.out', stagger: 0.09, scrollTrigger: { trigger: '.logos', start: 'top 84%', once: true } });
+    // each score counts up while its stars fill to the same point
+    document.querySelectorAll<HTMLElement>('.rates li').forEach((li, i) => {
+      const b = li.querySelector<HTMLElement>('[data-score]')!, u = li.querySelector<HTMLElement>('u')!, to = Number(b.textContent), n = { v: 0 };
+      const wide = innerWidth > 800;
+      gsap.timeline({ delay: wide ? i * 0.15 : 0, scrollTrigger: { trigger: li, start: 'top 90%', once: true } })
+        .from(li, { autoAlpha: 0, y: 22, duration: 0.8, ease: 'power3.out' }, 0)
+        .to(n, { v: to, duration: 1.7, ease: 'power2.out', onUpdate: () => { b.textContent = n.v.toFixed(1); } }, 0.1)
+        .from(u, { width: 0, duration: 1.7, ease: 'power2.out' }, 0.1);
+    });
+  }
+</script>
