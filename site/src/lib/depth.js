@@ -110,7 +110,8 @@ export const count={n:0}; // photos arrived so far, for the opening screen
 const early={},pic=s=>{const p=early[s];delete early[s];return p??grab(s)},grab=async s=>{const r=await fetch(s,{priority:s.includes('/ap')?'high':'low'});if(!r.ok)throw new Error(s+' '+r.status);const im=await createImageBitmap(await r.blob(),{colorSpaceConversion:'none'});count.n++;count.tell?.();return im};
 // width / height of each photo (files in public/home, made by tools/hero_light.py: the photo by day, its map, its light sheet)
 const RATIO={apday:1500/993,chowk:2370/1372,ville:2560/1707,stonewall:2560/1707,lmpool:2400/1368};
-const files=(k,small)=>[`/home/${k}${small&&k!='apday'?'-s':''}.webp`,...['map',small?'light-s':'light'].map(x=>`/home/${k=='apday'?'apnight':k}-${x}.webp`)];
+// raise v when a photo changes: browsers and Cloudflare keep /home/ for a week
+const files=(k,small)=>[`/home/${k}${small&&k!='apday'?'-s':''}.webp?v=2`,...['map',small?'light-s':'light'].map(x=>`/home/${k=='apday'?'apnight':k}-${x}.webp?v=2`)];
 // start the downloads before there is a 3D view to put them in
 export const fetchEarly=(ks,small)=>ks.flatMap(k=>files(k,small)).forEach(s=>(early[s]=grab(s)).catch(()=>{}));
 // the lamps alone, very soft: shrunk until nothing sharp is left
