@@ -8,7 +8,11 @@ export function startFilm(film) {
   let rest = 0;
   is('tall', file.endsWith('m')); film.querySelector('.film__now').hidden = false;
   v.controls = false; v.poster = `${file}.webp`; btn.hidden = false;
-  v.src = v.canPlayType('video/mp4; codecs="av01.0.08M.08"') === 'probably' ? `${file}-av1.mp4` : `${file}.mp4`;
+  v.src = `${file}.mp4`;
+  // the smaller file, where the computer plays it smoothly. Asked in the background: canPlayType can freeze the page for seconds
+  const [width, height] = file.endsWith('m') ? [810, 1080] : [1920, 1080];
+  navigator.mediaCapabilities?.decodingInfo({ type: 'file', video: { contentType: 'video/mp4; codecs="av01.0.08M.08"', width, height, bitrate: 3e6, framerate: 24 } })
+    .then((d) => { if (d.supported && d.smooth && v.paused && !v.currentTime) v.src = `${file}-av1.mp4`; }, () => {});
   const label = () => { is('playing', !v.paused); btn.setAttribute('aria-label', v.paused ? (v.ended ? 'Watch the film again' : 'Play the film') : 'Pause the film'); };
   const tick = () => {
     const t = v.currentTime;
