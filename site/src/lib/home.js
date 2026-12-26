@@ -98,17 +98,14 @@ if(!calm){
   document.fonts.ready.then(()=>ScrollTrigger.refresh());
 }
 
-/* what we do */
-const bs=$$('.list button'),ps=$$('.pics div');let at=0;
-const pick=n=>{if(n==at)return;ps.forEach(p=>p.classList.remove('was'));ps[at].classList.add('was');ps[at].classList.remove('on');ps[n].classList.add('on');at=n;bs.forEach((b,i)=>{b.setAttribute('aria-expanded',i==n);b.nextElementSibling.classList.toggle('on',i==n)})};
-if(calm)bs.forEach((b,i)=>b.onclick=()=>pick(i));
-else{
-  // each name gets a quarter of the way: written in, held, then wiped as the next is written
-  const w=$('.work'),run=()=>w.offsetHeight-innerHeight,nm=bs.map(b=>b.firstElementChild),tl=gsap.timeline({defaults:{ease:'none',duration:.11},scrollTrigger:{trigger:w,start:()=>`top ${run()*.1}px`,end:'bottom bottom',scrub:.5,invalidateOnRefresh:true},
-    onUpdate(){pick(Math.max(0,Math.min(3,Math.floor((tl.time()-.1+.03)/.25))))}});
-  nm.forEach((n,i)=>{tl.fromTo(n,{'--f':'0%'},{'--f':'112%'},i*.25+(i?.05:0));if(i)tl.fromTo(nm[i-1],{'--a':'0%'},{'--a':'100%'},i*.25+.03)});
-  tl.to({},{duration:.01},1.09);
-  bs.forEach((b,i)=>b.onclick=()=>{const y=w.getBoundingClientRect().top+scrollY+run()*(i*.25+.13),l=getLenis();l?l.scrollTo(y,{duration:1.1}):scrollTo({top:y,behavior:'smooth'})});
+/* what we make: the four columns drift past each other, long and short photos open up or down, names are written in */
+if(!calm){
+  const wide=innerWidth>1000;
+  $$('.made article').forEach((a,i)=>{const up=i%2?-1:1,delay=wide?i*.12:0;
+    if(wide)gsap.fromTo(a,{y:44*up},{y:-44*up,ease:'none',scrollTrigger:{trigger:'.made',start:'top bottom',end:'bottom top',scrub:.8}});
+    a.querySelectorAll('figure').forEach(f=>gsap.fromTo(f,{clipPath:up>0?'inset(100% 0% 0% 0%)':'inset(0% 0% 100% 0%)'},{clipPath:'inset(0% 0% 0% 0%)',duration:1.5,ease:'power3.inOut',delay,scrollTrigger:{trigger:f,start:'top 92%',once:true}}));
+    const t=a.querySelector('.made__t');
+    gsap.timeline({delay,scrollTrigger:{trigger:t,start:'top 88%',once:true}}).fromTo(t.querySelector('span'),{'--f':'0%'},{'--f':'112%',duration:1.5,ease:'power2.inOut'}).fromTo(t.lastElementChild,{autoAlpha:0},{autoAlpha:1,duration:.9},.7)});
   // the words on the bare land come up from behind the wall
   gsap.from('.film__now b',{yPercent:135,ease:'power2.out',stagger:.16,scrollTrigger:{trigger:'.film__box',start:'top 72%',end:()=>innerWidth>innerHeight?'top 32%':'top 45%',scrub:.6}});
 }
