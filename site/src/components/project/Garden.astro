@@ -2,7 +2,7 @@
 // A garden standing on the page with its name rising from behind it. `head` is the top of a project's own page;
 // otherwise it is a link to that page, and the picture carries over from one to the other.
 import { Image } from 'astro:assets';
-import { projects } from '../../content/site';
+import { projects, projectIndex } from '../../content/site';
 import { gardens, openingOf, fitName } from '../../lib/gardens';
 interface Props { slug: string; w?: number; side?: 'l' | 'r' | 'full'; head?: boolean; go?: string; alt?: string }
 const { slug, w = 100, side = 'full', head = false, go = 'See the garden', alt = '' } = Astro.props;
@@ -12,7 +12,7 @@ const src = openingOf(slug);
 const Tag = head ? 'div' : 'a';
 const Name = head ? 'h1' : 'span';
 ---
-<section class:list={['sk', `sk--${side}`, head && 'sk--head']} style={`--w:${w}vw; --line:${g.line}; --fs:${fitName(g.label, w).toFixed(2)}vw; --ar:${g.ar ?? src.width / src.height}; --up:${g.open ? 1.02 : slug === 'raipur-airport' ? 0.92 : 0.78}; --pos:${g.pos ?? '50% 50%'}`} data-garden={head ? 'head' : 'link'}>
+<section class:list={['sk', `sk--${side}`, head && 'sk--head']} style={`--w:${w}vw; --line:${g.line}; --fs:${fitName(g.label, w).toFixed(2)}vw; --ar:${g.ar ?? src.width / src.height}; --up:${g.open ? 1.02 : slug === 'raipur-airport' ? 0.92 : 0.78}; --pos:${g.pos ?? '50% 50%'}`} data-garden={head ? 'head' : 'link'} data-kind={projectIndex.find((x) => x.slug === slug)?.kind}>
   <Tag class="sk__in" {...(head ? {} : { href: `/projects/${slug}/`, 'aria-label': `${p.name}, ${p.type.toLowerCase()} in ${p.place}` })}>
     <span class="sk__view">
       <Name class="sk__name" {...(head ? { 'aria-label': p.name } : { 'aria-hidden': 'true' })}>{[...g.label].map((c) => <i data-ch aria-hidden="true">{c}</i>)}</Name>
@@ -35,9 +35,10 @@ const Name = head ? 'h1' : 'span';
   @media (hover: hover) and (pointer: fine) { .sk__in:hover .sk__go { background-size: 0% 1px; } }
   .sk__in:focus-visible { outline-offset: -4px; }
   @media (max-width: 700px) {
-    .sk { --name: calc(var(--fs) * 1.02); --h: 100vw; margin-top: calc(var(--fs) * 1.25 + 60px); }
+    .sk { --name: calc(var(--fs) * 0.8); --h: 100vw; margin-top: calc(var(--name) + 48px); }
     .sk__in { width: 100vw; }
     .sk__view :global(img) { aspect-ratio: 1; }
+    .sk__cap { padding-top: 12px; font-size: 1rem; line-height: 1.45; }
   }
   /* top of a page: the letters start just under the menu, and the garden follows from there */
   .sk--head { margin-top: 0; max-height: 100svh; padding-top: max(var(--bar-h), calc(var(--bar-h) + 3vh + var(--name) * var(--up) - var(--h) * var(--line))); overflow: hidden; }

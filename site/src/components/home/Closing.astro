@@ -15,6 +15,7 @@ import { company } from '../../content/site';
   .close { padding-block: clamp(96px, 16vh, 190px); text-align: center; }
   h2 { font-size: clamp(2.6rem, 1.4rem + 5vw, 6.4rem); }
   p { margin: 20px auto 0; max-width: 34em; color: var(--soft); }
+  @media (max-width: 700px) { .close { padding-block: 72px; } h2 { font-size: 2.1rem; } }
   .close__actions { margin-top: 34px; display: flex; flex-wrap: wrap; gap: 12px 30px; align-items: center; justify-content: center; }
   .close__call { display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: 6px; text-decoration-thickness: 1px; }
 </style>

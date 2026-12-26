@@ -1,6 +1,7 @@
 ---
 // A walk through one garden. A single large photo stands beside the words; scrolling (or "Next photo") walks you
 // forward into it and on into the next one, and the words change with it.
+// On a phone nothing is held in place: one photo with all the others under it; tap or swipe and you walk into the next.
 // Without WebGL the photos cross-fade; without scripts or with reduced motion they are plain rows.
 import { Image, getImage } from 'astro:assets';
 import type { Project } from '../../content/site';
@@ -35,6 +36,7 @@ const did = low(p.scope), planted = p.plants && low(p.plants);
     ))}
     <canvas aria-hidden="true"></canvas>
     <p class="tr__n"><span class="tr__c" aria-live="polite"><b data-now>1</b> of {n}</span><button type="button" data-next>{n > 1 ? 'Next photo' : 'Next garden'}</button></p>
+    {n > 1 && <div class="tr__k">{stops.map((s, i) => <button type="button" data-pick aria-label={`Photo ${i + 1}: ${s.alt}`} aria-pressed={i === 0 ? 'true' : 'false'}><Image src={s.src} alt="" width={240} quality={70} loading="lazy" /></button>)}</div>}
   </div>
 </section>
 
@@ -48,7 +50,7 @@ const did = low(p.scope), planted = p.plants && low(p.plants);
   .st__story { font: 400 clamp(1.35rem, 1.75vw, 1.9rem)/1.32 var(--display); text-wrap: pretty; }
   .st__p { background: var(--panel); overflow: hidden; }
   .st__p :global(img) { width: 100%; height: 100%; object-fit: cover; }
-  canvas, .tr__n { display: none; }
+  canvas, .tr__n, .tr__k { display: none; }
 
   .tr:global(.live) { height: calc(100svh + var(--n) * 85svh); }
   .live .tr__stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
@@ -68,25 +70,30 @@ const did = low(p.scope), planted = p.plants && low(p.plants);
   @media (min-width: 901px) and (max-width: 1150px) { .st__story, .tr__c { font-size: 1.2rem; } }
 
   @media (max-width: 900px) {
-    .tr__stage { --edge: var(--gutter); --pw: 100vw; --ph: 58svh; }
+    .tr__stage { --edge: var(--gutter); --pw: 100vw; --ph: min(58svh, 100vw); }
     .st { display: flex; flex-direction: column-reverse; align-items: stretch; padding: 0; margin-bottom: 56px; }
     .st__t { padding: 22px var(--gutter) 0; }
     .wide { display: none; }
     .narrow { display: block; }
-    .tell { padding-top: 44px; }
+    .tell { padding-top: 28px; }
     .tr { margin-top: 0; }
-    .st__story { font-size: 1.28rem; }
-    .live .tr__stage { top: 0; }
-    .live .st { top: 0; justify-content: flex-end; }
-    .live .st__t { padding-bottom: 0; }
-    .live canvas { top: 0; left: 0; right: auto; }
-    .live .tr__n { bottom: max(84px, calc(env(safe-area-inset-bottom) + 84px)); justify-content: space-between; left: var(--gutter); right: var(--gutter); }
+    .st__story { font-size: 1.12rem; }
+    .tr__c { font-size: 1.12rem; }
+    .tr:global(.live) { height: auto; margin-top: 36px; }
+    .live .tr__stage { position: relative; height: auto; padding: calc(var(--ph) + 88px) var(--gutter) 0; }
+    .live .st { inset: 0 0 auto; justify-content: flex-end; }
+    .live .st__t { padding: 14px var(--gutter) 0; }
+    .live canvas { top: 0; left: 0; right: auto; touch-action: pan-y; }
+    .live .tr__n { position: static; justify-content: space-between; }
+    .live .tr__k { display: flex; gap: 8px; margin-top: 16px; }
+    .tr__k button { flex: 1 1 0; min-width: 0; max-width: 25%; height: 58px; padding: 0; border: 0; background: var(--panel); opacity: 0.55; transition: opacity 0.4s, box-shadow 0.4s; }
+    .tr__k button[aria-pressed='true'] { opacity: 1; box-shadow: 0 3px 0 var(--paper), 0 5px 0 #b87a2e; }
+    .tr__k :global(img) { width: 100%; height: 100%; object-fit: cover; }
   }
-  @media (max-width: 900px) and (max-height: 700px) { .tr__stage { --ph: 50svh; } .st__story { font-size: 1.12rem; } }
 </style>
 
 <script>
-  import { motionOK, getLenis, gsap, ScrollTrigger } from '../../lib/motion';
+  import { motionOK, getLenis, gsap, ScrollTrigger, lightWords } from '../../lib/motion';
   import { Depth } from '../../lib/depth.js';
   const root = document.querySelector<HTMLElement>('[data-tour]');
   if (root && motionOK()) {
@@ -98,26 +105,43 @@ const did = low(p.scope), planted = p.plants && low(p.plants);
     const cv = root.querySelector('canvas')!;
     const touch = matchMedia('(pointer: coarse)').matches;
     const v = st.map((s) => ({ c: [Number(s.dataset.x), Number(s.dataset.y)], far: Number(s.dataset.far) }));
+    const phone = matchMedia('(max-width: 900px)');
+    const picks = [...root.querySelectorAll<HTMLButtonElement>('[data-pick]')];
+    const story = document.querySelector<HTMLElement>('.tell .st__story');
+    if (story && phone.matches) lightWords(story, 'top 90%', 'top 45%');
     let at = 0;
     const show = (i: number) => {
       if (i === at) return;
       st[at].classList.remove('on'); st[i].classList.add('on'); at = i;
+      picks.forEach((b, j) => b.setAttribute('aria-pressed', String(j === i)));
       now.textContent = String(i + 1); btn.textContent = i === n - 1 ? 'Next garden' : 'Next photo';
     };
     const trig = ScrollTrigger.create({ trigger: root, start: 'top top', end: 'bottom bottom' });
     const next = () => {
+      if (phone.matches && at < n - 1) return pick(at + 1);
       const y = at === n - 1 ? root.offsetTop + root.offsetHeight - innerHeight * 0.1 : trig.start + ((at + 1.12) / n) * (trig.end - trig.start);
       const lenis = getLenis();
       if (lenis) lenis.scrollTo(y, { duration: 1.8 }); else scrollTo({ top: y, behavior: 'smooth' });
     };
     btn.addEventListener('click', next); cv.addEventListener('click', next);
+    // phone: walk = how far you have gone into this photo; going = the way over to the one you chose
+    let walk = 0, going: { to: number; m: number } | null = null, x0 = 0;
+    const pick = (i: number) => {
+      if (going || i === at || i < 0 || i >= n) return;
+      const go = () => { going = { to: i, m: 0 }; gsap.to(going, { m: 1, duration: 1.1, ease: 'power2.inOut', onUpdate: () => { if (going!.m > 0.5) show(i); }, onComplete: () => { show(i); walk = 0; going = null; } }); };
+      if (!d) return show(i);
+      get(i)?.then(go) ?? go();
+    };
+    picks.forEach((b, i) => b.addEventListener('click', () => pick(i)));
+    cv.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+    cv.addEventListener('touchend', (e) => { const dx = e.changedTouches[0].clientX - x0; if (phone.matches && Math.abs(dx) > 40) { e.preventDefault(); pick(at + (dx < 0 ? 1 : -1)); } });
 
-    let d: Depth | null = null; let near = false; let q = 0;
+    let d: Depth | null = null; let near = false; let q = 0; let prev = 0;
     const has = new Set<number>(), asked = new Set<number>();
     const get = (i: number) => {
       if (!d || i >= n || asked.has(i)) return;
       asked.add(i);
-      d.loadFrom(String(i), touch ? st[i].dataset.small! : st[i].dataset.big!, st[i].dataset.map!).then(() => has.add(i), () => {});
+      return d.loadFrom(String(i), touch ? st[i].dataset.small! : st[i].dataset.big!, st[i].dataset.map!).then(() => has.add(i), () => {});
     };
     const aim = [0, 0], m = [0, 0];
     if (!touch) root.addEventListener('pointermove', (e) => { aim[0] = (e.clientX / innerWidth - 0.5) * -0.045; aim[1] = (e.clientY / innerHeight - 0.5) * -0.025; });
@@ -127,8 +151,20 @@ const did = low(p.scope), planted = p.plants && low(p.plants);
       if (near && !d) try { d = new Depth(cv, touch ? 22 : 40); fit(); addEventListener('resize', fit); get(0); get(1); } catch (x) { console.warn('3D view off:', x); }
     }, { rootMargin: '80% 0px' }).observe(root);
     const view = (i: number, t: number) => ({ k: String(i), f: v[i].c, z: 1.05, c: v[i].c, w: 0.02 + t * v[i].far });
-    gsap.ticker.add(() => {
+    gsap.ticker.add((_t, ms) => {
       if (!near || document.hidden) return;
+      if (phone.matches) {
+        if (!d) return;
+        get(at + 1);
+        // you keep walking slowly into the photo, and slow down as you get there
+        const from = going ? at === going.to ? prev : at : (prev = at), s = performance.now() / 1000, ok = has.has(from);
+        walk += (0.95 - walk) * (1 - Math.exp(-Math.min(ms, 50) / 3800));
+        m[0] += (Math.sin(s * 0.5) * 0.012 - m[0]) * 0.06;
+        root.classList.toggle('drawn', ok);
+        const to = going && has.has(going.to) ? going.to : -1;
+        if (ok) d.draw(view(from, walk), to < 0 ? null : view(to, 0), to < 0 ? 0 : going!.m, m);
+        return;
+      }
       const goal = trig.progress * n;
       q = Math.abs(goal - q) > 1.5 ? goal : q + (goal - q) * 0.1; // far jumps go straight there
       const i = Math.min(n - 1, Math.floor(q)), t = q - i;

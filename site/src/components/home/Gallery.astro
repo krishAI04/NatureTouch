@@ -1,5 +1,5 @@
 ---
-// Our projects in a row that moves by itself; you can drag it. The height is a share of the screen, r is width / height.
+// Our projects in a row that moves by itself; you can drag it. The height is a share of the screen, r is width / height; on a phone they stand in two rows (home.css).
 import { Image } from 'astro:assets';
 const files = import.meta.glob<{ default: ImageMetadata }>('../../assets/home/*.jpg', { eager: true });
 const shots = [
@@ -24,7 +24,7 @@ const shots = [
     const src = files[`../../assets/home/${s.k}.jpg`].default;
     return (
       <figure class="g" style={`--h:${s.h};--r:${s.r}`}>
-        <Image src={src} alt={s.alt} widths={[480, 800, 1200].filter((w) => w < src.width).concat(src.width)} sizes={`(max-width: 800px) ${Math.round(s.h * 0.72 * s.r)}vh, ${Math.round(s.h * s.r)}vh`} quality={78} draggable="false" loading="lazy" />
+        <Image src={src} alt={s.alt} widths={[480, 800, 1200].filter((w) => w < src.width).concat(src.width)} sizes={`(max-width: 800px) 100vw, ${Math.round(s.h * s.r)}vh`} quality={78} draggable="false" loading="lazy" />
         <figcaption><h3>{s.name}</h3><p>{s.line}</p></figcaption>
       </figure>
     );

@@ -1,7 +1,7 @@
 // Records the homepage film (bare land becomes a garden) as normal videos, one for wide screens and one for phones.
 // Run from the repo root:  node tools/make_film_video.mjs "<mockup folder with film/d, film/w and img/court.jpg>" "<work folder>" "<path to @playwright/test>"
-// The phone film is the middle of the wide one (3:4). Pictures already in the work folder are not recorded again.
-// Writes site/public/home/film/garden-<d|m>.mp4 (H.264), garden-<d|m>-av1.mp4 (smaller, newer browsers) and the bare-land cover as .webp.
+// The phone film is the same picture in a smaller size, never cropped. Pictures already in the work folder are not recorded again.
+// Writes site/public/home/film/garden-<d|s>.mp4 (H.264), garden-<d|s>-av1.mp4 (smaller, newer browsers) and the bare-land cover as .webp.
 import { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync, readFileSync, readdirSync } from 'node:fs';
 import { spawn } from 'node:child_process';
@@ -52,9 +52,9 @@ if (!readdirSync(dir).length) {
   await browser.close();
 }
 const input = ['-framerate', String(FPS), '-i', join(dir, '%04d.jpg')];
-await Promise.all([['d', '', '7M'], ['m', 'crop=810:1080,', '4M']].map(async ([set, crop, max]) => {
-  const tail = ['-vf', `${crop}scale=out_color_matrix=bt709:out_range=tv,format=yuv420p`, '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-movflags', '+faststart', '-an'];
+await Promise.all([['d', '', '7M'], ['s', 'scale=1280:720,', '4M']].map(async ([set, size, max]) => {
+  const tail = ['-vf', `${size}scale=out_color_matrix=bt709:out_range=tv,format=yuv420p`, '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-movflags', '+faststart', '-an'];
   await run([...input, '-c:v', 'libx264', '-preset', 'slow', '-crf', '20', '-maxrate', max, '-bufsize', '8M', ...tail, join(OUT, `garden-${set}.mp4`)]);
   await run([...input, '-c:v', 'libsvtav1', '-preset', '5', '-crf', '28', '-g', '96', ...tail, join(OUT, `garden-${set}-av1.mp4`)]);
-  await run(['-i', join(dir, '0000.jpg'), '-vf', crop ? `${crop}null` : 'crop=1890:1063:0:8,scale=1920:1080', '-quality', '84', join(OUT, `garden-${set}.webp`)]);
+  await run(['-i', join(dir, '0000.jpg'), '-vf', `crop=1890:1063:0:8,scale=${set === 's' ? '1280:720' : '1920:1080'}`, '-quality', '84', join(OUT, `garden-${set}.webp`)]);
 }));

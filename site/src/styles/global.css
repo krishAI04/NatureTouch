@@ -39,6 +39,9 @@
   scrollbar-color: var(--ink) var(--paper);
 }
 
+/* phones: headings a size smaller, so words never crowd the photos out */
+@media (max-width: 700px) { :root { --step-1: 1.15rem; --step-2: 1.4rem; --step-3: 1.7rem; --step-4: 2.3rem; --section: 60px; } }
+
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--bar-h) + 12px); }
 html, body { overflow-x: clip; }
@@ -46,6 +49,7 @@ html, body { overflow-x: clip; }
 img { color: transparent; }
 body {
   margin: 0; min-height: 100svh;
+  cursor: default; caret-color: transparent; /* a click on words shows no text cursor; form fields set their own */
   background: var(--paper); color: var(--ink);
   font-family: var(--text); font-size: var(--step-0); line-height: 1.6;
   text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased;

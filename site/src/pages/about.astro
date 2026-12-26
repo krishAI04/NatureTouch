@@ -8,6 +8,8 @@ import { photosOf } from '../lib/project-photos';
 import { crumbs } from '../lib/seo';
 import ranchi from '../assets/about/ranchi-airport.jpg';
 import jspl from '../assets/clients/jspl.png';
+import aerial from '../assets/home/aerial.jpg';
+import oneGarden from '../assets/gallery/mixed-gardens-02.jpg';
 import avinash from '../assets/clients/avinash.png';
 
 const shot = (slug: string, n: number) => photosOf(slug)[n - 1];
@@ -21,6 +23,9 @@ const places = [
 ];
 const sized = async (src: ImageMetadata, width: number) => (await getImage({ src, width: Math.min(width, src.width), quality: 84 })).src;
 const walls = await Promise.all(places.map(async (p) => ({ ...p, big: await sized(p.src, 1900), small: await sized(p.src, 1000) })));
+
+// phones: the year is cut out of one garden, and the five trades are five strips of another
+const inYear = await sized(aerial, 1100), inTeam = await sized(oneGarden, 1400);
 
 const since = new Date(Date.UTC(2010, 0, 4));
 const now = new Date();
@@ -76,7 +81,7 @@ const checks = [
   </section>
 
   <section class="years wrap" aria-labelledby="years-title">
-    <p class="years__n" data-years aria-hidden="true"><span>20</span><span class="drum"><span data-drum="tens">{Array.from({ length: tens }, (_, i) => <i>{i + 1}</i>)}</span></span><span class="drum"><span data-drum="ones">{drum.map((n) => <i>{n}</i>)}</span></span></p>
+    <p class="years__n" data-years aria-hidden="true" style={`--pic:url(${inYear})`}><span class="years__i"><span>20</span><span class="drum"><span data-drum="tens">{Array.from({ length: tens }, (_, i) => <i>{i + 1}</i>)}</span></span><span class="drum"><span data-drum="ones">{drum.map((n) => <i>{n}</i>)}</span></span></span></p>
     <div class="years__t">
       <h2 id="years-title">{years} years, one company</h2>
       <p>Nature Touch was registered in Raipur in January 2010, and is still building gardens here.</p>
@@ -86,8 +91,8 @@ const checks = [
   <section class="team" aria-labelledby="team-title">
     <div class="wrap">
       <h2 id="team-title">Usually five phone calls.<br />Here, one.</h2>
-      <ul class="team__list" data-team>
-        {trades.map((t) => <li><b>{t.who}</b> <span>{t.does}</span></li>)}
+      <ul class="team__list" data-team style={`--pic:url(${inTeam})`}>
+        {trades.map((t, i) => <li style={`--i:${i}`}><b>{t.who}</b> <span>{t.does}</span></li>)}
       </ul>
       <p class="team__one">If something needs fixing, you call the people who built it. <a href="tel:+919993550303">Call {company.phones[0]}</a></p>
     </div>
@@ -118,8 +123,10 @@ const checks = [
         {checks.map((c) => (
           <li><div class="fold">
             <h3>{c.q}</h3>
-            <p>{c.a}<small>{c.small}</small></p>
-            <a class="link" href={c.href} {...(c.href.startsWith('/') ? {} : { target: '_blank', rel: 'noopener' })}>{c.to}</a>
+            <div class="fold__a"><div class="fold__i">
+              <p>{c.a}<small>{c.small}</small></p>
+              <a class="link" href={c.href} {...(c.href.startsWith('/') ? {} : { target: '_blank', rel: 'noopener' })}>{c.to}</a>
+            </div></div>
           </div></li>
         ))}
       </ul>
@@ -157,7 +164,8 @@ const checks = [
   @media (hover: hover) and (pointer: fine) { .ring button:hover { color: var(--ink); } }
 
   .years { padding-block: clamp(110px, 22vh, 240px); display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 32px clamp(32px, 5vw, 80px); align-items: end; }
-  .years__n { display: flex; margin: 0; font: 400 clamp(8rem, 21vw, 21rem)/1 var(--display); letter-spacing: -0.03em; height: 1em; margin-left: -0.04em; }
+  .years__i { display: flex; height: 1em; }
+  .years__n { margin: 0; font: 400 clamp(8rem, 21vw, 21rem)/1 var(--display); letter-spacing: -0.03em; height: 1em; margin-left: -0.04em; }
   .drum { display: block; height: 1em; clip-path: inset(0 -0.2em); }
   .drum > span { display: flex; flex-direction: column-reverse; justify-content: flex-start; height: 1em; }
   .drum i { flex: none; display: block; height: 1em; font-style: normal; text-align: center; }
@@ -188,7 +196,9 @@ const checks = [
   .sheet li { perspective: 1400px; }
   .fold { position: relative; display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 6fr) minmax(0, 3fr); gap: 10px clamp(24px, 4vw, 64px); align-items: baseline; padding: clamp(24px, 4.4vh, 42px) clamp(20px, 3vw, 48px); background: #fff; transform-origin: 50% 0; backface-visibility: hidden; }
   .sheet li + li .fold { border-top: 1px solid var(--line); }
+  .fold__a, .fold__i { display: contents; }
   .fold h3 { font-size: var(--step-2); }
+  .fold h3 :global(button) { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
   .fold p { font-size: var(--step-0); max-width: 40ch; }
   .fold small { display: block; margin-top: 4px; font-size: var(--step--1); color: var(--soft); overflow-wrap: anywhere; }
   .fold .link { justify-self: end; }
@@ -207,9 +217,25 @@ const checks = [
     .ring__foot ul { padding: 0; }
     .ring__pause { position: static; }
     .live .ring__foot { flex-direction: column; align-items: center; }
-    .years__n { font-size: 33vw; }
-    .team__list b { font-size: var(--step-3); }
-    .team__list span { display: block; margin: 4px 0 0; }
+    .years { padding-block: 60px 72px; gap: 22px; }
+    /* the digits are holes in the paper, with a garden seen from above behind them */
+    .years__n { width: 100%; margin: 0; font-size: 35.5vw; isolation: isolate; background: linear-gradient(rgb(12 24 8 / 0.25) 0 0), var(--pic) 50% var(--py, 0%) / 125% auto; }
+    .years__i { margin: 0 -1px; background: var(--paper); color: #000; mix-blend-mode: lighten; }
+    /* the questions fold away; tap one to open it */
+    .tap .fold { padding: 0 18px; }
+    .tap .fold h3 { font-size: 1.2rem; }
+    .tap .fold h3 :global(button) { display: flex; justify-content: space-between; align-items: center; gap: 16px; width: 100%; min-height: 62px; }
+    .tap .fold h3 :global(button)::after { content: ''; flex: none; width: 15px; height: 15px; background: linear-gradient(#a06a2c, #a06a2c) 50% 50% / 100% 1.5px no-repeat, linear-gradient(#a06a2c, #a06a2c) 50% 50% / 1.5px 100% no-repeat; transition: transform 0.4s var(--ease-out); }
+    .tap .fold h3 :global(button[aria-expanded='true'])::after { transform: rotate(135deg); }
+    .tap .fold { gap: 0; }
+    .tap .fold__a { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.5s var(--ease-out); }
+    .tap .fold__i { display: block; min-height: 0; overflow: hidden; visibility: hidden; transition: visibility 0.5s; }
+    .tap .fold:global(.is-open) .fold__a { grid-template-rows: 1fr; }
+    .tap .fold:global(.is-open) .fold__i { visibility: visible; }
+    .tap .fold .link { display: inline-block; margin: 14px 0 22px; }
+    .team__list li { padding-block: 7px; }
+    .team__list b { font-size: 1.35rem; }
+    .team__list span { display: block; margin: 2px 0 0; font-size: 1rem; }
     .deal__row { grid-template-columns: 1fr 1fr; gap: 20px 12px; }
     .deal__row :global(img) { aspect-ratio: 1; }
     .deal__row li:last-child:nth-child(odd) { grid-column: 1 / -1; }
@@ -217,10 +243,17 @@ const checks = [
     .fold { grid-template-columns: 1fr; }
     .fold .link { justify-self: start; }
   }
+  /* phones: five strips slide together into one garden */
+  @media (max-width: 600px) {
+    .team__list { --s: 82px; margin-top: 28px; }
+    .team__list li { display: flex; flex-direction: column; justify-content: center; width: 100%; height: var(--s); padding: 0 18px; color: #fff; background: linear-gradient(90deg, rgb(10 16 9 / 0.72), rgb(10 16 9 / 0.42) 55%, rgb(10 16 9 / 0)), var(--pic) 62% calc(var(--i) * -1 * var(--s)) / auto calc(5 * var(--s)); }
+    .team__list span { color: rgb(255 255 255 / 0.88); }
+    .team__one { margin-top: 22px; }
+  }
 </style>
 
 <script>
-  import { motionOK, gsap, ScrollTrigger } from '../lib/motion';
+  import { motionOK, gsap, ScrollTrigger, lightWords } from '../lib/motion';
   import { Ring } from '../lib/ring';
   const move = motionOK();
 
@@ -262,6 +295,19 @@ const checks = [
     });
   } catch { root.classList.remove('live'); }
 
+  /* phones: the questions open one at a time */
+  if (matchMedia('(max-width: 899px)').matches) {
+    const sheet = document.querySelector<HTMLElement>('[data-sheet]')!, folds = [...sheet.querySelectorAll<HTMLElement>('.fold')];
+    const open = (k: number) => folds.forEach((f, i) => { f.classList.toggle('is-open', i === k); f.querySelector('button')!.setAttribute('aria-expanded', String(i === k)); });
+    folds.forEach((f, i) => {
+      const h = f.querySelector('h3')!, b = document.createElement('button');
+      b.type = 'button'; b.append(...h.childNodes); h.append(b);
+      b.addEventListener('click', () => open(f.classList.contains('is-open') ? -1 : i));
+    });
+    sheet.classList.add('tap'); open(0);
+    if (move) lightWords(document.querySelector<HTMLElement>('.years__t p')!, 'top 90%', 'top 58%');
+  }
+
   if (move) {
     /* 2. the year rolls like a meter, from 2010 to now */
     const roll = document.querySelector<HTMLElement>('[data-years]')!;
@@ -273,12 +319,13 @@ const checks = [
       tens.style.transform = `translateY(${d + Math.max(0, r)}em)`;
     };
     const o = { v: 0 }; set(0);
-    gsap.to(o, { v: last, ease: 'power1.inOut', onUpdate: () => set(o.v), scrollTrigger: { trigger: roll, start: 'top 88%', end: 'top 30%', scrub: 0.6 } });
+    gsap.to(o, { v: last, ease: 'power1.inOut', onUpdate: () => { set(o.v); roll.style.setProperty('--py', `${(o.v / last) * 100}%`); }, scrollTrigger: { trigger: roll, start: 'top 88%', end: 'top 30%', scrub: 0.6 } });
 
     /* 3. five separate trades slide into one line */
     const list = document.querySelector<HTMLElement>('[data-team]')!;
     const from = [0.42, 0.08, 0.62, 0.26, 0.5];
-    [...list.children].forEach((li, i) => gsap.fromTo(li, { x: () => (list.clientWidth - (li as HTMLElement).offsetWidth) * from[i] * 1.2 }, { x: 0, ease: 'power2.inOut', scrollTrigger: { trigger: list, start: 'top 80%', end: 'top 14%', scrub: 0.6, invalidateOnRefresh: true } }));
+    if (matchMedia('(max-width: 600px)').matches) [...list.children].forEach((li, i) => gsap.fromTo(li, { xPercent: [-62, 48, -34, 66, -50][i] }, { xPercent: 0, ease: 'power2.out', scrollTrigger: { trigger: list, start: 'top 92%', end: 'top 24%', scrub: 0.6 } }));
+    else [...list.children].forEach((li, i) => gsap.fromTo(li, { x: () => (list.clientWidth - (li as HTMLElement).offsetWidth) * from[i] * 1.2 }, { x: 0, ease: 'power2.inOut', scrollTrigger: { trigger: list, start: 'top 80%', end: 'top 14%', scrub: 0.6, invalidateOnRefresh: true } }));
 
     /* 4. each client's photos are dealt from one pile */
     gsap.matchMedia().add('(min-width: 900px)', () => {
