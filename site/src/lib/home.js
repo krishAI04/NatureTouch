@@ -1,7 +1,7 @@
 // The new homepage: the walk through five gardens, the photo row, and the film of bare land becoming a garden.
 import { gsap, ScrollTrigger, getLenis } from './motion';
 import { Depth } from './depth.js';
-import { Film } from './film.js';
+import { startFilm } from './film.js';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],root=$('.nh');
 const calm=root.classList.contains('calm'), // set in index.astro
   touch=matchMedia('(pointer:coarse)').matches,small=innerWidth<=800;
@@ -29,23 +29,17 @@ function frame(){
   const pos=at_=warp(cl(-t.top/span())*TOTAL),i=Math.min(END,Math.floor(pos)),f=pos-i,m=i<END?sm(cl((f-.62)/.38)):0,A=pose(pos),B=i<END?{...S[i+1],w:wAt(pos,i+1)}:null,mo=far(),n=dark(pos),lamps=LP[i];
   if(i!=cur){cur=i;lamps[2]=0}
   stage.classList.toggle('isday',n<.35);const can=!touch&&n>.5&&m<.1&&over&&ready;stage.classList.toggle('canlight',can);
-  if(pt&&n>.05){const h=view.hit(A,pt[0],pt[1],mo),q=lamps[2]?.16:1;lamps[0]+=(h[0]-lamps[0])*q;lamps[1]+=(h[1]-lamps[1])*q;lamps[2]+=(h[2]-lamps[2])*q}
+  const got=view.tex[S[i].k]; // a quick scroll can arrive before the photo has
+  if(pt&&got&&n>.05){const h=view.hit(A,pt[0],pt[1],mo),q=lamps[2]?.16:1;lamps[0]+=(h[0]-lamps[0])*q;lamps[1]+=(h[1]-lamps[1])*q;lamps[2]+=(h[2]-lamps[2])*q}
   lamps[3]+=((can?i?1.15:3.4:0)-lamps[3])*.08;
   view.draw(A,B,m,mo,{night:n,on:i?1:L.on,lamps});
   if(ready)show(m>.62?i+1:m>.12?-1:i);
-  GO.forEach(g=>{g.b.classList.toggle('on',ready&&g[0]==i&&shown==i&&!!view.tex[S[g[1]].k]);if(g[0]!=i)return;const [x,y]=view.spot(A,g[2],g[3],mo),bw=g.b.offsetWidth||150;g.b.style.transform=`translate(${Math.round(cl(x*innerWidth-15,12,innerWidth-bw-12))}px,${Math.round(y*stage.offsetHeight-22)}px)`})
+  GO.forEach(g=>{g.b.classList.toggle('on',ready&&g[0]==i&&shown==i&&!!view.tex[S[g[1]].k]);if(g[0]!=i||!got)return;const [x,y]=view.spot(A,g[2],g[3],mo),bw=g.b.offsetWidth||150;g.b.style.transform=`translate(${Math.round(cl(x*innerWidth-15,12,innerWidth-bw-12))}px,${Math.round(y*stage.offsetHeight-22)}px)`})
 }
 function place(x,y){ // a lamp stays where you put it, in 3D
-  if(jump||dark(at_)<.5||at_-cur>.62&&cur<END)return;const h=view.hit(pose(at_),x,y,far());if(h[2]<.06)return;
+  if(jump||!view.tex[S[cur].k]||dark(at_)<.5||at_-cur>.62&&cur<END)return;const h=view.hit(pose(at_),x,y,far());if(h[2]<.06)return;
   const lamps=LP[cur],i=1+placed++%8,o={v:0};lamps[i*4]=h[0];lamps[i*4+1]=h[1];lamps[i*4+2]=h[2];gsap.to(o,{v:cur?.85:2.4,duration:.9,ease:'power2.out',onUpdate:()=>lamps[i*4+3]=o.v})}
-/* bare land becomes a garden. SLOW, WALK and IN give those parts of the film extra scrolling */
-const film=$('.fm'),lc=$('.land'),SLOW=1.6,WALK=1.3,IN=1.3,T0=1.02,END2=5.35,LONG=SLOW+WALK+IN-.09,come=q=>q<1.02?q:q<1.02+IN?1.02+(q-1.02)*.04/IN:q-IN+.04,build=q=>q<1.85?q:q<4.75+SLOW?1.85+(q-1.85)*2.9/(2.9+SLOW):q<4.75+SLOW+WALK?4.75+(q-4.75-SLOW)*.05/WALK:q-SLOW-WALK+.05,filmAt=r=>build(come(r));
-const WORDS=[[0,1.86],[1.86,2.76],[2.76,4.06],[4.06,4.765]],bar=film.querySelector(".bar i"),fc=[...film.querySelectorAll('.cap')];let land,said=-1;
-function drawFilm(){const t=film.getBoundingClientRect();if(t.bottom<0||t.top>innerHeight||!land.ready)return;const q=cl(-t.top/(t.height-innerHeight)),p=filmAt(T0+q*(END2+LONG-T0)),i=WORDS.findIndex(([a,b])=>p>=a&&p<b);
-  land.draw(p,L.mx,L.my);bar.style.transform=`scaleX(${q})`;if(i!=said){said=i;fc.forEach((x,n)=>x.classList.toggle('on',n==i))}}
-// it starts loading while the gallery is on screen
-const drawFilmSoon=()=>new IntersectionObserver(([e],o)=>{if(!e.isIntersecting)return;o.disconnect();land=new Film(lc,{small:small&&innerWidth<innerHeight*.8});
-  const box=film.querySelector(".frame"),fit=()=>land.size(box.offsetWidth,box.offsetHeight,Math.min(devicePixelRatio,1.5));fit();addEventListener('resize',fit);gsap.ticker.add(drawFilm);land.load().catch(x=>{console.error(x);root.classList.add('calm');ScrollTrigger.refresh()})},{rootMargin:'100% 0px'}).observe($('.gardens'));
+startFilm($('.film'));
 
 (async()=>{
   if(calm){root.classList.add('calm');return}
@@ -64,7 +58,6 @@ const drawFilmSoon=()=>new IntersectionObserver(([e],o)=>{if(!e.isIntersecting)r
     const mark=()=>sun.style.setProperty('--n',L.night);mark();
     sun.addEventListener('input',()=>gsap.to(L,{night:sun.value/100,duration:.5,overwrite:'auto',onUpdate:mark}));
     for(const k of ['chowk','ville','stonewall','lmpool'])await view.load(k,9999,small);await view.loadNight('stonewall');const n=shown;shown=-2;show(n);
-    drawFilmSoon();
   }catch(e){console.error(e);root.classList.add('calm')}
 })();
 
@@ -82,8 +75,21 @@ if(!calm){
     row.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){e.preventDefault();x-=e.deltaX;v=0}},{passive:false});
     row.addEventListener('keydown',e=>{const k={ArrowLeft:1,ArrowRight:-1}[e.key];if(k){e.preventDefault();v=k*1100}});
     btn.onclick=()=>{paused=!paused;btn.textContent=paused?'Play':'Pause'}}
-  /* the sentence after the hero fills in as you read it */
-  {const p=$('.read');p.setAttribute('aria-label',p.textContent);p.innerHTML=p.textContent.split(' ').map(w=>`<i aria-hidden="true">${w}</i>`).join(' ');gsap.to(p.children,{opacity:1,ease:'none',stagger:.5,scrollTrigger:{trigger:p,start:'top 78%',end:'top 42%',scrub:.4}})}
+  /* 2010 is drawn in bronze and filled in from the ground up, the sentence turns from bronze to ink as it is read, then the teams are marked off */
+  {const w=$('.who'),p=$('.read'),lines=w.querySelectorAll('.year__line path'),own=$('.own'),li=[...own.children];
+    p.setAttribute('aria-label',p.textContent);p.setAttribute('role','text');p.innerHTML=p.textContent.split(' ').map(x=>`<i aria-hidden="true"><b>${x}</b></i>`).join(' ');
+    const words=p.querySelectorAll('b'),box=w.querySelector('.year__up'),y=+box.getAttribute('y'),h=+box.getAttribute('height');
+    // the drawing starts while the section is still coming up, so the screen is never empty
+    gsap.timeline({defaults:{ease:'none'},scrollTrigger:{trigger:w,start:'top 88%',end:'bottom bottom+=8%',scrub:.6}})
+      .fromTo(lines,{strokeDashoffset:1},{strokeDashoffset:0,duration:3.9,stagger:.35,ease:'sine.inOut'},0)
+      .fromTo(box,{attr:{y:y+h}},{attr:{y},duration:2.6,ease:'sine.inOut'},3.9)
+      .fromTo(words,{yPercent:118},{yPercent:0,duration:1.1,ease:'power3.out',stagger:.2},5)
+      .fromTo(words,{color:'#a06a2c'},{color:'#1d1f1c',duration:1.3,stagger:.2},5.6)
+      .fromTo(own,{'--w':0},{'--w':1,duration:2.2,ease:'sine.inOut'},7.8)
+      .fromTo(li,{'--t':0},{'--t':1,duration:.5,stagger:.66},7.8)
+      .fromTo(li.at(-1),{'--e':0},{'--e':1,duration:.5},9.8)
+      .fromTo(li.map(x=>x.firstChild),{autoAlpha:0,y:18},{autoAlpha:1,y:0,duration:.9,ease:'power2.out',stagger:.66},8.1)
+      .to({},{duration:.7})}
   /* headings rise, plants grow, the title comes up behind the tree */
   $$('.up').forEach(h=>{h.innerHTML=`<span class="ln"><span>${h.innerHTML}</span></span>`;gsap.from(h.querySelector('.ln>span'),{yPercent:115,duration:1.3,ease:'expo.out',scrollTrigger:{trigger:h,start:'top 86%'}})});
   gsap.from('.shelf img',{yPercent:104,duration:1.7,ease:'expo.out',stagger:.13,scrollTrigger:{trigger:'.shelf',start:'top 72%'}});
@@ -95,4 +101,14 @@ if(!calm){
 /* what we do */
 const bs=$$('.list button'),ps=$$('.pics div');let at=0;
 const pick=n=>{if(n==at)return;ps.forEach(p=>p.classList.remove('was'));ps[at].classList.add('was');ps[at].classList.remove('on');ps[n].classList.add('on');at=n;bs.forEach((b,i)=>{b.setAttribute('aria-expanded',i==n);b.nextElementSibling.classList.toggle('on',i==n)})};
-bs.forEach((b,i)=>b.onclick=()=>pick(i));
+if(calm)bs.forEach((b,i)=>b.onclick=()=>pick(i));
+else{
+  // each name gets a quarter of the way: written in, held, then wiped as the next is written
+  const w=$('.work'),run=()=>w.offsetHeight-innerHeight,nm=bs.map(b=>b.firstElementChild),tl=gsap.timeline({defaults:{ease:'none',duration:.11},scrollTrigger:{trigger:w,start:()=>`top ${run()*.1}px`,end:'bottom bottom',scrub:.5,invalidateOnRefresh:true},
+    onUpdate(){pick(Math.max(0,Math.min(3,Math.floor((tl.time()-.1+.03)/.25))))}});
+  nm.forEach((n,i)=>{tl.fromTo(n,{'--f':'0%'},{'--f':'112%'},i*.25+(i?.05:0));if(i)tl.fromTo(nm[i-1],{'--a':'0%'},{'--a':'100%'},i*.25+.03)});
+  tl.to({},{duration:.01},1.09);
+  bs.forEach((b,i)=>b.onclick=()=>{const y=w.getBoundingClientRect().top+scrollY+run()*(i*.25+.13),l=getLenis();l?l.scrollTo(y,{duration:1.1}):scrollTo({top:y,behavior:'smooth'})});
+  // the words on the bare land come up from behind the wall
+  gsap.from('.film__now b',{yPercent:135,ease:'power2.out',stagger:.16,scrollTrigger:{trigger:'.film__box',start:'top 72%',end:()=>innerWidth>innerHeight?'top 32%':'top 45%',scrub:.6}});
+}

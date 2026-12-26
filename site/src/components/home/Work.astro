@@ -1,18 +1,21 @@
 ---
-// What we do: four kinds of work, one photo at a time.
+// What we do: four kinds of work, one photo at a time. Scrolling writes each name in and changes the photo.
 import { Image } from 'astro:assets';
 import heights from '../../assets/home/heights.jpg';
 import beds from '../../assets/home/beds.jpg';
 import pool from '../../assets/home/pool.jpg';
 import stones from '../../assets/home/stones.jpg';
 ---
-<section class="work quiet" id="work">
+<section class="work" id="work">
+ <div class="work__in">
  <div class="pics" aria-hidden="true"><div class="on"><Image src={heights} alt="" widths={[640, 960, 1440]} sizes="(max-width: 800px) 90vw, 50vw" quality={78} loading="lazy" /></div><div><Image src={beds} alt="" widths={[640, 960, 1440]} sizes="(max-width: 800px) 90vw, 50vw" quality={78} loading="lazy" /></div><div><Image src={pool} alt="" widths={[640, 960, 1440]} sizes="(max-width: 800px) 90vw, 50vw" quality={78} loading="lazy" /></div><div><Image src={stones} alt="" widths={[640, 960, 1440]} sizes="(max-width: 800px) 90vw, 50vw" quality={78} loading="lazy" /></div></div>
  <div class="list">
-  <div><button aria-expanded="true">Design and building</button><div class="d on"><p>Homes, farmhouses, terraces, townships and campuses, planned by our architects and built by our own crews.</p></div></div>
-  <div><button aria-expanded="false">Planting</button><div class="d"><p>Avenues, palm groves, lawns, hedges and seasonal colour beds.</p></div></div>
-  <div><button aria-expanded="false">Water</button><div class="d"><p>Pools, ponds, fountains, irrigation and rainwater harvesting.</p></div></div>
-  <div><button aria-expanded="false">Stone and light</button><div class="d"><p>Paving, pergolas, pavilions, stepping stones and garden lighting.</p></div></div>
+  <h2>What we make</h2>
+  <div><button aria-expanded="true"><span data-t="Gardens of every size">Gardens of every size</span></button><div class="d on"><p>From a home terrace to a whole township. Our architects plan it and our own crews build it.</p></div></div>
+  <div><button aria-expanded="false"><span data-t="Trees, lawns and flowers">Trees, lawns and flowers</span></button><div class="d"><p>Shady avenues, palm groves, soft lawns, and beds that change colour with the season.</p></div></div>
+  <div><button aria-expanded="false"><span data-t="Pools, ponds and fountains">Pools, ponds and fountains</span></button><div class="d"><p>Water to sit beside, pipes that keep the garden green, and tanks that save the rain.</p></div></div>
+  <div><button aria-expanded="false"><span data-t="Stone paths, evening light">Stone paths, evening light</span></button><div class="d"><p>Paving, pergolas and pavilions, lit so you can enjoy the garden after dark.</p></div></div>
   <a class="all" href="/services/">See all services</a>
+ </div>
  </div>
 </section>
