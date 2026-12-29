@@ -7,8 +7,8 @@ import { business, website } from '../lib/seo';
 
 // `title` is the full <title> when `fullTitle` is set; otherwise " — Nature Touch" is added.
 // `schema` adds page-specific JSON-LD on top of the business and website records every page carries.
-interface Props { title: string; description: string; og?: string; fullTitle?: boolean; schema?: object[]; noindex?: boolean; opening?: boolean }
-const { title, description, og = 'home', fullTitle = false, schema = [], noindex = false, opening = false } = Astro.props;
+interface Props { title: string; description: string; og?: string; fullTitle?: boolean; schema?: object[]; noindex?: boolean }
+const { title, description, og = 'home', fullTitle = false, schema = [], noindex = false } = Astro.props;
 const site = Astro.site!;
 const ld = [business(site), website(site), ...schema];
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -22,7 +22,6 @@ import displayUrl from '@fontsource/marcellus/files/marcellus-latin-400-normal.w
   <head>
     <script is:inline>document.documentElement.classList.add('js')</script>
     <meta charset="utf-8" />
-    {opening && <script is:inline>if (!matchMedia('(prefers-reduced-motion:reduce)').matches && !navigator.connection?.saveData && !location.hash) document.documentElement.classList.add('wait')</script>}
     <link rel="preload" as="font" type="font/woff2" href={displayUrl} crossorigin />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{full}</title>

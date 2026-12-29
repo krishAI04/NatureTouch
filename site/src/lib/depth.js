@@ -71,7 +71,7 @@ vec3 lit(vec3 day,sampler2D S,vec2 u,vec3 m,float n,float ar,float sz,float lamp
   vec3 a=sheet(S,u,back>.5?4.:0.),l=sheet(S,u,back>.5?5.:1.); vec3 x=dx*pow(1.-n,2.4)+a*a*.5*smoothstep(0.,.55,n);
   float at=mix(m.r,u.x*.9,sweep),w=smoothstep(at-.02,at+.13,on*1.2); x*=mix(1.,.3+.7*smoothstep(0.,.8,on),sweep);
   x+=l*l*6.*w*smoothstep(.12,.55,n)*(1.+sweep*1.1*w*(1.-smoothstep(at+.1,at+.3,on*1.2)));
-  if(glow>0.){vec3 h=texture2D(Gl,u).rgb; x+=glow*w*h*(vec3(1.,.66,.34)*mix(.08,.6,m.g)+al*vec3(1.,.8,.5)*6.*smoothstep(.16,.3,m.r));}
+  if(glow>0.){vec3 h=texture2D(Gl,u).rgb; x+=glow*w*h*(vec3(1.,.66,.34)*mix(.08,.6,m.g)+al*vec3(1.,.8,.5)*6.*smoothstep(.16,.3,m.r)*smoothstep(.735,.775,u.y));} // on the ground only: on the trees it would show their cut-out edge
   if(sz>0.) x+=beams(u,m)*sz*smoothstep(0.,.12,sol.w+.06);
   vec3 add=vec3(0.);
   if(lamps>.5&&n>.01) for(int i=0;i<9;i++){ vec4 L=lamp[i]; if(L.w<.002) continue;
@@ -105,17 +105,6 @@ void main(){
   gl_FragColor=vec4(col,1.);
 }
 #endif`.replaceAll('TOP','(2./3.)');
-export const count={n:0}; // photos arrived so far, for the opening screen
-// unpacked off the main thread, so the page keeps moving while photos arrive
-const early={},pic=s=>{const p=early[s];delete early[s];return p??grab(s)},grab=async s=>{const r=await fetch(s,{priority:s.includes('/ap')?'high':'low'});if(!r.ok)throw new Error(s+' '+r.status);const im=await createImageBitmap(await r.blob(),{colorSpaceConversion:'none'});count.n++;count.tell?.();return im};
-// width / height of each photo (files in public/home, made by tools/hero_light.py: the photo by day, its map, its light sheet)
-const RATIO={apday:1500/993,chowk:2370/1372,ville:2560/1707,stonewall:2560/1707,lmpool:2400/1368};
-// raise v when a photo changes: browsers and Cloudflare keep /home/ for a week
-const files=(k,small)=>[`/home/${k}${small&&k!='apday'?'-s':''}.webp?v=2`,...['map',small?'light-s':'light'].map(x=>`/home/${k=='apday'?'apnight':k}-${x}.webp?v=2`)];
-// start the downloads before there is a 3D view to put them in
-export const fetchEarly=(ks,small)=>ks.flatMap(k=>files(k,small)).forEach(s=>(early[s]=grab(s)).catch(()=>{}));
-// the lamps alone, very soft: shrunk until nothing sharp is left
-const soft=im=>{let from=document.createElement('canvas');from.width=750;from.height=500;from.getContext('2d').drawImage(im,im.width/2,0,im.width/2,im.height*2/3,0,0,750,500);for(const w of [160,48,16,9,18,40,90,180]){const c=document.createElement('canvas');c.width=w;c.height=Math.round(w/1.51);const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(from,0,0,c.width,c.height);from=c}return from};
 export class Depth{
   constructor(cv,steps=26,lightOn=false){
     this.cv=cv; const g=this.g=cv.getContext('webgl',{antialias:false,alpha:false}); if(!g) throw new Error('no webgl');
@@ -133,9 +122,6 @@ export class Depth{
   up(im,unit){return this.line=this.line.then(()=>new Promise(r=>setTimeout(r,20))).then(()=>this.tx(im,unit))}
   tx(im,unit){const g=this.g,t=g.createTexture();g.activeTexture(g.TEXTURE0+(unit||0));g.bindTexture(g.TEXTURE_2D,t);g.pixelStorei(g.UNPACK_COLORSPACE_CONVERSION_WEBGL,g.NONE);g.texImage2D(g.TEXTURE_2D,0,g.RGB,g.RGB,g.UNSIGNED_BYTE,im);
     for(const [k,v] of [[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]])g.texParameteri(g.TEXTURE_2D,k,v);return t}
-  async load(k,small=false){if(this.tex[k])return;const ar=RATIO[k];const [x,y,z]=await Promise.all(files(k,small).map(pic));await this.ready;
-    const T={c:await this.up(x),m:await this.up(y),n:await this.up(z),ar};if(k=='apday')this.gl=await this.up(soft(z),6);
-    const c=document.createElement('canvas');c.width=320;c.height=Math.round(320/ar);const q=c.getContext('2d',{willReadFrequently:true});q.drawImage(y,0,0,c.width,c.height);T.px={d:q.getImageData(0,0,c.width,c.height).data,w:c.width,h:c.height};this.tex[k]=T}
   // any photo with its own depth map, by address
   // bitmaps decode off the main thread, so a photo arriving does not stall the scroll
   async loadFrom(k,src,map){const [x,y]=await Promise.all([src,map].map(async u=>createImageBitmap(await(await fetch(u)).blob(),{colorSpaceConversion:'none'})));await this.ready;this.tex[k]={c:await this.up(x),m:await this.up(y),ar:x.width/x.height}}

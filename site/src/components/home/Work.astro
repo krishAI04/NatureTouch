@@ -1,20 +1,16 @@
 ---
-// What we make: four kinds of work, each a long photo, a short photo and a few words, set high and low across the page.
+// What we make: four kinds of work, each a photo and a few words, all on one line.
 import { Image } from 'astro:assets';
 import heights from '../../assets/home/heights.jpg';
 import beds from '../../assets/home/beds.jpg';
-import pool from '../../assets/home/pool.jpg';
-import stones from '../../assets/home/stones.jpg';
-import lawn from '../../assets/projects/modern-house/02.jpg';
-import colour from '../../assets/projects/serikhedi/05.jpg';
 import dusk from '../../assets/projects/rockfield/04.jpg';
 import door from '../../assets/projects/rockfield/07.jpg';
 
 const made = [
-  { t: 'Gardens of every size', d: 'From a home terrace to a whole township. Our architects plan it and our own crews build it.', long: heights, at: '80% 50%', la: 'A township garden with red-roofed pavilions and winding paths, from above', short: lawn, sa: 'A curved home lawn edged with palms and shrubs' },
-  { t: 'Trees, lawns and flowers', d: 'Shady avenues, palm groves, soft lawns, and beds that change colour with the season.', long: beds, at: '72% 50%', la: 'An avenue of young trees above red flower beds', short: colour, sa: 'Red and yellow planting on a slope' },
-  { t: 'Pools, ponds and fountains', d: 'Water to sit beside, pipes that keep the garden green, and tanks that save the rain.', long: dusk, at: '40% 50%', la: 'A pool with a shaded deck at dusk', short: pool, sa: 'A blue pool in front of a tall green hedge' },
-  { t: 'Stone paths, evening light', d: 'Paving, pergolas and pavilions, lit so you can enjoy the garden after dark.', long: door, at: '50% 50%', la: 'A white arched doorway lit at night among palms', short: stones, sa: 'Stepping stones across a lawn' },
+  { t: 'Gardens of every size', d: 'From a home terrace to a whole township. Our architects plan it and our own crews build it.', long: heights, at: '80% 50%', la: 'A township garden with red-roofed pavilions and winding paths, from above' },
+  { t: 'Trees, lawns and flowers', d: 'Shady avenues, palm groves, soft lawns, and beds that change colour with the season.', long: beds, at: '72% 50%', la: 'An avenue of young trees above red flower beds' },
+  { t: 'Pools, ponds and fountains', d: 'Water to sit beside, pipes that keep the garden green, and tanks that save the rain.', long: dusk, at: '40% 50%', la: 'A pool with a shaded deck at dusk' },
+  { t: 'Stone paths, evening light', d: 'Paving, pergolas and pavilions, lit so you can enjoy the garden after dark.', long: door, at: '50% 50%', la: 'A white arched doorway lit at night among palms' },
 ];
 ---
 <section class="work quiet" id="work">
@@ -24,7 +20,6 @@ const made = [
    <article>
     <figure class="long"><Image src={m.long} alt={m.la} widths={[640, 900, 1200, 1600].filter((w) => w <= m.long.width)} sizes="(max-width: 1000px) 90vw, 56vw" quality={80} loading="lazy" style={`object-position:${m.at}`} /></figure>
     <div class="made__t"><h3><span data-t={m.t}>{m.t}</span></h3><p>{m.d}</p></div>
-    <figure class="short"><Image src={m.short} alt={m.sa} widths={[400, 640, 900, 1200]} sizes="(max-width: 1000px) 60vw, 30vw" quality={80} loading="lazy" /></figure>
    </article>
   ))}
  </div>

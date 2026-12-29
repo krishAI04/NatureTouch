@@ -101,13 +101,13 @@ export const projects: Project[] = [
   },
   {
     slug: 'romansque', name: 'Romansque', type: 'Residential', place: 'Raipur',
-    photos: 4,
+    photos: 6,
     scope: ['Central garden', 'Gazebos', 'Seasonal beds', 'Play court'],
     story: 'A central garden ringed by villas, with red-roofed gazebos, seasonal colour beds and a play court at its heart.',
   },
   {
     slug: 'raipur-airport', name: 'Swami Vivekananda Airport', type: 'Government', place: 'Raipur',
-    photos: 5,
+    photos: 11,
     scope: ['Forecourt landscape', 'Fountain', 'Flower beds', 'Water feature'],
     story: 'The city\'s welcome: forecourt lawns, a fountain and flowering beds along the approach, built to stay green through Raipur summers.',
   },
@@ -127,7 +127,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'serikhedi', name: 'Serikhedi Garden', type: 'Government', place: 'Naya Raipur',
-    photos: 7,
+    photos: 10,
     scope: ['Round garden at the interchange', 'City name in hedges', 'Fountain', 'Lawns and paths'],
     story: 'A round garden inside the road interchange at Naya Raipur, laid out to be read from the air: ringed paths, a fountain at the centre and the name of the city planted in hedges.',
     plants: ['Golden duranta', 'Lawn', 'Clipped hedges', 'Flowering beds'],
@@ -163,7 +163,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'jindal-power-tamnar', name: 'Jindal Power, Tamnar', type: 'Industrial', place: 'Tamnar, Raigarh',
-    photos: 6,
+    photos: 8,
     scope: ['Broad lawns', 'Curved hedge beds', 'Potted borders', 'Roadside planting'],
     story: 'A power plant with a garden at its door: broad lawns in front of the low buildings, flower beds drawn in curves of clipped hedge and golden planting along the roads.',
     plants: ['Lawn', 'Golden duranta', 'Clipped hedges', 'Potted palms'],
@@ -177,7 +177,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'jindal-township', name: 'Jindal Township', type: 'Residential township', place: 'Raigarh',
-    photos: 7,
+    photos: 9,
     scope: ['Avenue trees', 'Paved lanes and planted beds', 'Terraced hedges', 'Seasonal flowers'],
     story: 'A steel town that lives under trees. Avenues close overhead, paved lanes run between planted beds, and hedges step up in green, gold and red with marigolds along the kerb.',
     plants: ['Marigold', 'Golden duranta', 'Clipped hedges', 'Palms', 'Shade trees'],

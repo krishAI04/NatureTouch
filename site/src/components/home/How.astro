@@ -1,0 +1,34 @@
+---
+// How we do it, step by step: one real place from bare soil to garden (Swagat Vatika, photographed by Nature Touch), then the film.
+// Each photo stands beside its step. On wide screens src/lib/home.js puts all photos in one frame that stays while the steps go by.
+import { Image } from 'astro:assets';
+import { company } from '../../content/site';
+import Film from './Film.astro';
+import land from '../../assets/how/land.jpg';
+import plan from '../../assets/how/plan.jpg';
+import build from '../../assets/how/build.jpg';
+import garden from '../../assets/how/garden.jpg';
+import care from '../../assets/how/care.jpg';
+const steps = [
+  { t: 'We visit your land', d: 'We walk it with you, test the soil and look at the sun, wind and water. Bare land is fine.', src: land, cap: 'Swagat Vatika, Naya Raipur, before the garden', alt: 'A wide site of bare red soil with a concrete mixer and workers' },
+  { t: 'We draw the plan', d: 'Every path, tree and flower bed goes on paper first. You see it before we touch the soil.', src: plan, cap: 'A plan for a garden at a township gate', alt: 'Coloured landscape plan with lawns, curved walkways, flower beds and trees' },
+  { t: 'We build the hard parts', d: 'Our crews shape the ground, lay the paths and put in the water and the lights.', src: build, cap: 'Swagat Vatika: the first paths, and the city name on the slope', alt: 'Workers laying a curved path on bare soil, with Naya Raipur written in plants on the green slope behind' },
+  { t: 'We plant it', d: 'Lawn, hedges, flowers and trees go in, many of them from our own nursery.', src: garden, cap: 'Swagat Vatika, finished and open to visitors', alt: 'The same place as a finished garden with lawns, curved paths, a fountain and visitors' },
+  { t: 'We look after it', d: 'We come back to cut, feed and water, so it keeps growing the way it was drawn.', src: care, cap: 'Raipur Airport, a morning of mowing', alt: 'A gardener mowing a lawn between flower beds' },
+];
+---
+<section class="way" id="start">
+ <div class="way__hd"><h2 class="up">How we do it</h2><p>Five steps, from bare soil to a garden, all done by us.</p></div>
+ <div class="way__body">
+  <ol class="way__steps">
+   {steps.map((s, i) => (
+    <li>
+     <figure><Image src={s.src} alt={s.alt} widths={[640, 960, 1280, s.src.width]} sizes="(max-width: 1000px) 92vw, 56vw" quality={82} loading="lazy" /><figcaption>{s.cap}</figcaption></figure>
+     <div class="way__t"><b aria-hidden="true">{i + 1}</b><h3>{s.t}</h3><p>{s.d}</p></div>
+    </li>
+   ))}
+  </ol>
+ </div>
+ <Film />
+ <div class="way__end"><p>It begins with one visit.</p><a class="btn" href={company.whatsapp}>Ask for a visit</a></div>
+</section>

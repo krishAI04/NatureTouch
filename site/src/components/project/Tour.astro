@@ -87,6 +87,10 @@ const did = low(p.scope), planted = p.plants && low(p.plants);
     .live .tr__n { position: static; justify-content: space-between; }
     .live .tr__k { display: flex; gap: 8px; margin-top: 16px; }
     .tr__k button { flex: 1 1 0; min-width: 0; max-width: 25%; height: 58px; padding: 0; border: 0; background: var(--panel); opacity: 0.55; transition: opacity 0.4s, box-shadow 0.4s; }
+    /* eight photos or more stand in two rows, so each stays wide enough for a thumb */
+    .tr__k:has(button:nth-child(8)) { flex-wrap: wrap; }
+    .tr__k:has(button:nth-child(8)) button { flex: 0 0 calc(25% - 6px); }
+    .tr__k:has(button:nth-child(9)) button { flex-basis: calc(20% - 6.4px); }
     .tr__k button[aria-pressed='true'] { opacity: 1; box-shadow: 0 3px 0 var(--paper), 0 5px 0 #b87a2e; }
     .tr__k :global(img) { width: 100%; height: 100%; object-fit: cover; }
   }
