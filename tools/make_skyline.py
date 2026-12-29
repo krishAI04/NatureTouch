@@ -32,6 +32,7 @@ SET = {
     "jindal-power-tamnar": ("projects/jindal-power-tamnar/01", 0.5, 26, 66, (0, 0, 1, 1)),
     "circuit-house": ("projects/circuit-house/01", 0.42, 26, 66, (0, 0, 1, 1)),
     "lm-farm": ("projects/lm-farm/01", 0.45, 26, 66, (0, 0, 1, 1)),
+    "menu": ("projects/godrej-greenvale-estate/08", 0.47, 26, 66, (0, 0, 0.8, 1)),                 # the phone menu; shown nowhere else
 }
 
 CLEAR = {"serikhedi": 0.262}                                              # flat horizon: nothing above this line
@@ -41,7 +42,7 @@ OPEN = {"khanuj-khanna": 0.09, "modern-house": 0.07}               # look furthe
 HAZE = {"khanuj-khanna": 26, "jspl-naya-raipur": 45}                                              # a yellowish, hazy sky
 
 # left-over wires and clouds to wipe: x from, x to, down to y; and the smallest leaf cluster to keep (share of the photo)
-WIPE = {"avenue-gardens": [(0.735, 0.9, 0.05), (0.98, 1, 0.16)], "godrej-greenvale-estate": [(0, 1, 0.12), (0, 0.72, 0.17)]}
+WIPE = {"avenue-gardens": [(0.735, 0.9, 0.05), (0.98, 1, 0.16)], "godrej-greenvale-estate": [(0, 1, 0.12), (0, 0.72, 0.17)], "menu": [(0.79, 1, 0.243), (0.6, 0.73, 0.16)]}
 SPECK = {"godrej-greenvale-estate": 0.0006}
 
 

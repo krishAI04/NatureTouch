@@ -1,9 +1,10 @@
-// The trial home page: one bronze line runs along the real stone path in the photo, leaves it, and draws 2010.
+// The home page: one bronze line runs along the real stone path in the photo, leaves it, and draws 2010.
 import { gsap, ScrollTrigger } from './motion';
 import { startFilm } from './film.js';
 import { buildGarden } from './garden-build.js';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],root=$('.nh'),calm=root.classList.contains('calm'),small=innerWidth<=800;
 startFilm($('.film'));
+addEventListener('opened',()=>ScrollTrigger.refresh()); // the loading screen kept the lower pictures out of the page
 
 /* the line (its length is a CSS variable: gsap rounds stroke-dashoffset itself to whole pixels, and here 1 is the whole line) */
 {const ht=$('.ht'),stage=ht.querySelector('.ht__stage'),pic=ht.querySelector('.ht__pic'),who=$('.who'),inn=who.querySelector('.who__in'),lines=who.querySelectorAll('.year__line path'),
