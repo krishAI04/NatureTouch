@@ -47,6 +47,7 @@ import displayUrl from '@fontsource/marcellus/files/marcellus-latin-400-normal.w
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   </head>
   <body>
+    <slot name="start" />
     <a class="skip" href="#main">Skip to content</a>
     <Header />
     <main id="main"><slot /></main>

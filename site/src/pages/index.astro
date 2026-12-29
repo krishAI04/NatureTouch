@@ -4,6 +4,7 @@
 import '../styles/home.css';
 import '../styles/home-sections.css';
 import Base from '../layouts/Base.astro';
+import Loading from '../components/home/Loading.astro';
 import Hero from '../components/home/Hero.astro';
 import Who from '../components/home/Who.astro';
 import Gallery from '../components/home/Gallery.astro';
@@ -14,6 +15,7 @@ import Grown from '../components/home/Grown.astro';
 import Land from '../components/home/Land.astro';
 ---
 <Base fullTitle title="Nature Touch — Landscape Designers & Garden Builders in Raipur" description="Landscape architects in Raipur, Chhattisgarh since 2010. We design and build gardens, lawns, water features, pools, irrigation and lighting, with our own nursery.">
+  <Loading slot="start" />
   <!-- "calm" is the still version: it stays for people without JavaScript or who asked for less motion or less data -->
   <div class="nh calm">
     <script is:inline>if (!matchMedia('(prefers-reduced-motion:reduce)').matches && !navigator.connection?.saveData) document.currentScript.parentNode.classList.remove('calm')</script>
