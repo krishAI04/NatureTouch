@@ -32,14 +32,14 @@ const rates = [
   if (motionOK()) {
     lightWords(document.querySelector<HTMLElement>('[data-light]')!);
     gsap.from('.logos img', { autoAlpha: 0, y: 26, duration: 1.1, ease: 'power3.out', stagger: 0.09, scrollTrigger: { trigger: '.logos', start: 'top 84%', once: true } });
-    // each score counts up while its stars fill to the same point
+    // each score counts up from 3, so a passing glance never reads a bad one, while its stars fill to the same point
     document.querySelectorAll<HTMLElement>('.rates li').forEach((li, i) => {
-      const b = li.querySelector<HTMLElement>('[data-score]')!, u = li.querySelector<HTMLElement>('u')!, to = Number(b.textContent), n = { v: 0 };
+      const b = li.querySelector<HTMLElement>('[data-score]')!, u = li.querySelector<HTMLElement>('u')!, to = Number(b.textContent), n = { v: 3 };
       const wide = innerWidth > 800;
       gsap.timeline({ delay: wide ? i * 0.15 : 0, scrollTrigger: { trigger: li, start: 'top 90%', once: true } })
         .from(li, { autoAlpha: 0, y: 22, duration: 0.8, ease: 'power3.out' }, 0)
         .to(n, { v: to, duration: 1.7, ease: 'power2.out', onUpdate: () => { b.textContent = n.v.toFixed(1); } }, 0.1)
-        .from(u, { width: 0, duration: 1.7, ease: 'power2.out' }, 0.1);
+        .from(u, { width: '60%', duration: 1.7, ease: 'power2.out' }, 0.1);
     });
   }
 </script>

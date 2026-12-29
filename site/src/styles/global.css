@@ -121,5 +121,3 @@ html.js:not(.reduce) [data-reveal].is-in { opacity: 1; transform: none; }
   @view-transition { navigation: none; }
 }
 
-/* the homepage while its opening screen is still on the way: keeps the menu bar from flashing up first */
-.wait body::before { content: ""; position: fixed; inset: 0; z-index: 999; background: #060c1d; }

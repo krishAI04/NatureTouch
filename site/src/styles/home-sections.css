@@ -1,0 +1,56 @@
+/* The home page in clear sections: every section has the same heading line, the same space around it and its own ground. Goes on top of home.css */
+.nh{--air:clamp(76px,7.6vw,136px);--deep:#16210f;
+.gardens,.nursery,.clients{padding-block:var(--air)}
+.work.quiet{padding-block:var(--air)}
+.gardens .hd h2,.work__hd h2,.way__hd h2,.nursery h2,.clients h2{font-size:clamp(34px,4vw,66px)}
+.gardens .hd,.work__hd,.way__hd{align-items:end;margin-bottom:clamp(32px,3.2vw,56px)}
+/* 2010 plays by itself, so it needs no long scroll */
+.who{height:118vh}
+/* what we make: four equal cards on one line */
+.work .made{padding-bottom:0}.work .made article,.work .made article:nth-child(even){display:flex;flex-direction:column;margin:0;min-height:0}
+.work .made .long{aspect-ratio:4/5}
+/* our gardens */
+.gardens{background:#e9e9e1}
+.g a{display:flex;flex-direction:column;height:100%;color:inherit;text-decoration:none;cursor:pointer}.held .g a{cursor:grabbing}
+.g a:focus-visible{outline:3px solid #a06a2c;outline-offset:-3px}
+.g h3{text-decoration:underline 1px transparent;text-underline-offset:6px;transition:text-decoration-color .25s}
+@media(hover:hover){.g a:hover h3{text-decoration-color:#a06a2c}}
+/* how we do it */
+.way{background:var(--deep);color:#f5f5f2;padding:var(--air) var(--gut)}
+.way__hd{display:flex;justify-content:space-between;gap:20px 60px}.way__hd p{max-width:21em;padding-bottom:.4em;color:#c9cdbf}
+.way__steps{list-style:none;margin:0;padding:0;display:grid;gap:clamp(48px,5vw,84px)}
+.way__steps li{display:grid;grid-template-columns:7fr 5fr;gap:clamp(32px,5vw,96px);align-items:center}
+.way figure{margin:0}.way__steps img,.way__frame img{aspect-ratio:3/2;height:auto;border-radius:3px}
+.way__steps figcaption,.way__frame figcaption{margin-top:14px;font-size:16px;line-height:1.4;color:#c9cdbf}
+.way__t b{display:block;font:400 clamp(44px,4.4vw,76px)/1 var(--display);color:#d9a968}
+.way__t h3{margin:14px 0 12px;font-size:clamp(27px,2.5vw,42px)}.way__t p{max-width:23em;color:#d6d9cd}
+/* one frame that stays beside the steps; each photo is drawn up over the one before */
+.way.framed .way__body{display:grid;grid-template-columns:7fr 5fr;gap:clamp(56px,6vw,116px)}
+.way__frame{position:sticky;top:max(84px,calc(50svh - 21vw));align-self:start;display:grid}
+.way__frame figure{grid-area:1/1;background:var(--deep)}
+.way__frame .ph{overflow:hidden;border-radius:3px;clip-path:inset(100% 0 0 0);transition:clip-path .95s cubic-bezier(.65,0,.15,1)}.way__frame .in .ph,.way__frame figure:first-child .ph{clip-path:inset(0)}
+.way__frame figure{background:none}.way__frame figcaption{opacity:0;transition:opacity .4s}.way__frame .now figcaption{opacity:1;transition-delay:.45s}
+.framed .way__steps{position:relative;gap:0;padding-left:clamp(28px,2.8vw,54px)}
+.framed .way__steps::before,.framed .way__steps::after{content:"";position:absolute;left:0;top:0;bottom:0;width:1px;background:#47523c}.framed .way__steps::after{background:#d9a968;width:2px;transform:scaleY(var(--p,0));transform-origin:0 0}
+.framed .way__steps li{display:flex;min-height:54svh}
+.framed .way__t{transition:opacity .5s;opacity:.5}.framed .now .way__t{opacity:1}
+/* the film, part of the same section */
+.way .film{--bronze:#b8854a;padding:clamp(84px,8vw,150px) 0 0}.way .film__hd h3{font-size:clamp(30px,3.2vw,54px)}.way .film__hd p,.way .film figcaption{color:#c9cdbf}
+.film__sound{position:absolute;z-index:4;right:clamp(12px,1.6vw,28px);top:clamp(12px,1.6vw,28px);min-height:44px;padding:0 18px;border:0;border-radius:22px;background:rgba(9,12,9,.62);color:#fff;font:500 16px/1 var(--text);cursor:pointer}.film__sound[hidden],.film__box:not(.begun) .film__sound{display:none}
+.film__sound:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.way__end{display:flex;justify-content:space-between;align-items:center;gap:24px;margin-top:clamp(36px,3.6vw,64px);font:400 clamp(24px,2.2vw,36px)/1.2 var(--display)}.way__end p{margin:0}.way__end .btn{font-family:var(--text)}
+/* our own nursery, then the people we worked for */
+.clients{background:#e9e9e1}.said.quiet{background:#e9e9e1;padding-bottom:var(--air)}.contact{margin-top:0;background:linear-gradient(#e9e9e1,#b9d0e6 16%,#7ba6d6 42%,#7fa9d8)}
+.logos img{mix-blend-mode:multiply}
+@media(max-width:1000px){
+ .work .made{gap:28px}.work .made article,.work .made article:nth-child(even){display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-rows:auto;gap:18px;align-items:center}
+ .work .made .long,.work .made article:nth-child(even) .long{grid-area:1/1;aspect-ratio:1}.work .made .made__t,.work .made article:nth-child(even) .made__t,.work .made article:nth-child(odd) .made__t{grid-area:1/2;align-self:center}
+ .way__steps li{grid-template-columns:minmax(0,1fr);gap:18px}.way__t{display:grid;grid-template-columns:auto 1fr;column-gap:18px}.way__t b{grid-row:1/3;font-size:48px}.way__t h3{margin:6px 0 6px}
+}
+@media(max-width:800px){--air:64px;
+ .gardens .hd{align-items:start}
+ .gardens .hd h2,.work__hd h2,.way__hd h2,.nursery h2,.clients h2{font-size:32px}.way .film__hd h3{font-size:27px}
+ .way__hd{display:block}.way__hd p{margin:10px 0 0;padding:0}.way__end{flex-direction:column;align-items:flex-start}.who{height:108vh}
+}
+&.calm .who{height:auto}
+}

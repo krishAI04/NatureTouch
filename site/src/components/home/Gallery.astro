@@ -1,31 +1,34 @@
 ---
-// Our projects in a row that moves by itself; you can drag it. The height is a share of the screen, r is width / height; on a phone they stand in two rows (home.css).
+// Our projects in a row that moves by itself; you can drag it, and each photo opens its project. The height is a share of the screen, r is width / height; on a phone they stand in two rows (home.css).
 import { Image } from 'astro:assets';
+import pond from '../../assets/projects/raipur-airport/05.jpg';
 const files = import.meta.glob<{ default: ImageMetadata }>('../../assets/home/*.jpg', { eager: true });
-const shots = [
-  { k: 'vatika', h: 56, r: 1.6, name: "Swagat Vatika, Serikhedi", line: "The city's name, written in plants", alt: "Swagat Vatika from the air, with the name Nava Raipur Atal Nagar planted in hedges" },
-  { k: 'romansque', h: 46, r: 1.25, name: "Romansque villas, Raipur", line: "A shared garden between the homes", alt: "Lawn, paths and a red-roofed pavilion between white villas" },
-  { k: 'lakes', h: 56, r: 1.6, name: "Mantralaya, Naya Raipur", line: "The planted road between two lakes", alt: "Tree-lined road between two lakes, seen from above" },
-  { k: 'temple', h: 52, r: 1.6, name: "ISKCON temple, Raipur", line: "The forecourt and its flower beds", alt: "White ISKCON temple with four spires behind a planted forecourt" },
-  { k: 'farmhouse', h: 50, r: 1.5, name: "Farmhouse near Raipur", line: "A lawn that curves around the pool", alt: "White farmhouse with a round pool and a wide curved lawn" },
-  { k: 'walkway', h: 56, r: 0.86, name: "LM Farm, Bilaspur", line: "A covered walk between two pools", alt: "Covered walkway with stone pillars between pools" },
-  { k: 'aerial', h: 56, r: 1.5, name: "Signature Homes, Raipur", line: "A garden planted on top of a concrete slab", alt: "Zigzag garden and pools seen from above" },
-  { k: 'maruti', h: 48, r: 1.45, name: "Avinash Maruti Home, Raipur", line: "Shade trees down a paved walk", alt: "Paved walk lined with shade trees between tiled-roof homes" },
-  { k: 'jpl', h: 50, r: 1.5, name: "JPL campus, Raigarh", line: "Curved beds and clipped hedges", alt: "Curved flower beds edged with clipped hedges on a wide lawn" },
-  { k: 'avenue', h: 46, r: 1.55, name: "Avenue Gardens, Raipur", line: "Red coleus along the lawns", alt: "Bed of red coleus in front of a lawn and trees" },
-  { k: 'kalp', h: 46, r: 1.5, name: "Kalpvriksh Resort and Villas", line: "The planted entrance", alt: "Tiled entrance gate of Kalpvriksh with hedges and trees" },
-  { k: 'roundlawn', h: 56, r: 1.6, name: "Farmhouse, Nakti", line: "Two round lawns and a stone path", alt: "Round lawns edged with a pale stone path" },
+const shots: { k: string; to: string; src?: ImageMetadata; h: number; r: number; name: string; line: string; alt: string }[] = [
+  { k: 'vatika', to: 'serikhedi', h: 56, r: 1.6, name: "Swagat Vatika, Serikhedi", line: "The city's name, written in plants", alt: "Swagat Vatika from the air, with the name Nava Raipur Atal Nagar planted in hedges" },
+  { k: 'romansque', to: 'romansque', h: 46, r: 1.25, name: "Romansque villas, Raipur", line: "A shared garden between the homes", alt: "Lawn, paths and a red-roofed pavilion between white villas" },
+  { k: 'lakes', to: 'mantralaya', h: 56, r: 1.6, name: "Mantralaya, Naya Raipur", line: "The planted road between two lakes", alt: "Tree-lined road between two lakes, seen from above" },
+  { k: 'temple', to: 'iskcon-temple', h: 52, r: 1.6, name: "ISKCON temple, Raipur", line: "The forecourt and its flower beds", alt: "White ISKCON temple with four spires behind a planted forecourt" },
+  { k: 'farmhouse', to: 'vinay-bajaj-farm-house', h: 50, r: 1.5, name: "Farmhouse near Raipur", line: "A lawn that curves around the pool", alt: "White farmhouse with a round pool and a wide curved lawn" },
+  { k: 'walkway', to: 'lm-farm', h: 56, r: 0.86, name: "LM Farm, Bilaspur", line: "A covered walk between two pools", alt: "Covered walkway with stone pillars between pools" },
+  { k: 'pond', to: 'raipur-airport', src: pond, h: 56, r: 1.333, name: "Raipur Airport", line: "A rock island in a curving pond", alt: "Curved pond with a planted rock island and lawns around it, seen from above" },
+  { k: 'maruti', to: 'avinash-maruti-home', h: 48, r: 1.45, name: "Avinash Maruti Home, Raipur", line: "Shade trees down a paved walk", alt: "Paved walk lined with shade trees between tiled-roof homes" },
+  { k: 'jpl', to: 'jindal-power-tamnar', h: 50, r: 1.5, name: "JPL campus, Raigarh", line: "Curved beds and clipped hedges", alt: "Curved flower beds edged with clipped hedges on a wide lawn" },
+  { k: 'avenue', to: 'avenue-gardens', h: 46, r: 1.55, name: "Avenue Gardens, Raipur", line: "Red coleus along the lawns", alt: "Bed of red coleus in front of a lawn and trees" },
+  { k: 'kalp', to: 'kalpvriksh', h: 46, r: 1.5, name: "Kalpvriksh Resort and Villas", line: "The planted entrance", alt: "Tiled entrance gate of Kalpvriksh with hedges and trees" },
+  { k: 'roundlawn', to: 'khanuj-khanna', h: 56, r: 1.6, name: "Farmhouse, Nakti", line: "Two round lawns and a stone path", alt: "Round lawns edged with a pale stone path" },
 ];
 ---
 <section class="gardens" id="gardens">
- <div class="hd"><h2>More of what we have built</h2><div><a href="/projects/">See all projects</a><button type="button" id="still">Pause</button></div></div>
+ <div class="hd"><h2>Gardens we have built</h2><div><a href="/projects/">See all projects</a><button type="button" id="still">Pause</button></div></div>
  <div class="row" tabindex="0" role="group" aria-label="Photos of our gardens. Drag, or use the left and right arrow keys."><div class="track">
   {shots.map((s) => {
-    const src = files[`../../assets/home/${s.k}.jpg`].default;
+    const src = s.src ?? files[`../../assets/home/${s.k}.jpg`].default;
     return (
       <figure class="g" style={`--h:${s.h};--r:${s.r}`}>
-        <Image src={src} alt={s.alt} widths={[480, 800, 1200].filter((w) => w < src.width).concat(src.width)} sizes={`(max-width: 800px) 100vw, ${Math.round(s.h * s.r)}vh`} quality={78} draggable="false" loading="lazy" />
-        <figcaption><h3>{s.name}</h3><p>{s.line}</p></figcaption>
+        <a href={`/projects/${s.to}/`} draggable="false">
+          <Image src={src} alt={s.alt} widths={[480, 800, 1200].filter((w) => w < src.width).concat(src.width)} sizes={`(max-width: 800px) 100vw, ${Math.round(s.h * s.r)}vh`} quality={78} draggable="false" loading="lazy" />
+          <figcaption><h3>{s.name}</h3><p>{s.line}</p></figcaption>
+        </a>
       </figure>
     );
   })}

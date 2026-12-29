@@ -1,32 +1,29 @@
 ---
-import "../styles/home.css";
+// The home page, one subject to a section: the opening garden,
+// who we are, what we make, what we built, how we do it (with the film), our nursery, who we worked for, contact.
+import '../styles/home.css';
+import '../styles/home-sections.css';
 import Base from '../layouts/Base.astro';
-import Opening from '../components/home/Opening.astro';
-import Walk from '../components/home/Walk.astro';
+import Hero from '../components/home/Hero.astro';
 import Who from '../components/home/Who.astro';
 import Gallery from '../components/home/Gallery.astro';
 import Trust from '../components/home/Trust.astro';
-import Film from '../components/home/Film.astro';
-import Start from '../components/home/Start.astro';
+import How from '../components/home/How.astro';
 import Work from '../components/home/Work.astro';
 import Grown from '../components/home/Grown.astro';
 import Land from '../components/home/Land.astro';
 ---
-<Base opening fullTitle title="Nature Touch — Landscape Designers & Garden Builders in Raipur" description="Landscape architects in Raipur, Chhattisgarh since 2010. We design and build gardens, lawns, water features, pools, irrigation and lighting, with our own nursery.">
+<Base fullTitle title="Nature Touch — Landscape Designers & Garden Builders in Raipur" description="Landscape architects in Raipur, Chhattisgarh since 2010. We design and build gardens, lawns, water features, pools, irrigation and lighting, with our own nursery.">
   <!-- "calm" is the still version: it stays for people without JavaScript or who asked for less motion or less data -->
   <div class="nh calm">
-    <script is:inline>if (!matchMedia('(prefers-reduced-motion:reduce)').matches && !navigator.connection?.saveData) document.currentScript.parentNode.classList.remove('calm');if (location.hash) document.currentScript.parentNode.classList.add('opened')</script>
-    <!-- the opening screen: it lifts when the photos of the first walk are ready (src/lib/home.js) -->
-    <Opening />
-    <script is:inline>document.documentElement.classList.remove('wait')</script>
-    <Walk />
+    <script is:inline>if (!matchMedia('(prefers-reduced-motion:reduce)').matches && !navigator.connection?.saveData) document.currentScript.parentNode.classList.remove('calm')</script>
+    <Hero />
     <Who />
-    <Gallery />
-    <Trust />
-    <Film />
-    <Start />
     <Work />
+    <Gallery />
+    <How />
     <Grown />
+    <Trust />
     <Land />
   </div>
   <script>
