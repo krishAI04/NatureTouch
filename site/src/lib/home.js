@@ -7,7 +7,7 @@ startFilm($('.film'));
 addEventListener('opened',()=>ScrollTrigger.refresh()); // the loading screen kept the lower pictures out of the page
 
 /* the line (its length is a CSS variable: gsap rounds stroke-dashoffset itself to whole pixels, and here 1 is the whole line) */
-{const ht=$('.ht'),stage=ht.querySelector('.ht__stage'),pic=ht.querySelector('.ht__pic'),who=$('.who'),inn=who.querySelector('.who__in'),lines=who.querySelectorAll('.year__line path'),
+{const ht=$('.ht'),stage=ht.querySelector('.ht__stage'),hold=ht.querySelector('.ht__hold'),pic=ht.querySelector('.ht__pic'),who=$('.who'),inn=who.querySelector('.who__in'),lines=who.querySelectorAll('.year__line path'),
     run=ht.querySelector('.ht__run'),svg=who.querySelector('.thread'),thread=svg.querySelector('path'),cl=gsap.utils.clamp(0,1);
   let way,cut=1,share=[1,0];
   // where the path leaves the photo, and the way from there to the first stroke of the 2, turning like the garden's own path
@@ -35,12 +35,14 @@ addEventListener('opened',()=>ScrollTrigger.refresh()); // the loading screen ke
     // the garden from above is built by the scroll. Its pieces are cut quietly, after the opening has played
     let grow=()=>{},far=0;const done=()=>ht.classList.add('grown','lit');
     ScrollTrigger.create({trigger:stage,start:'top 82%',onEnter:()=>ht.classList.add('seen')});
-    gsap.to(st,{g:1,ease:'none',scrollTrigger:{trigger:stage,start:'top 66%',end:'bottom bottom+=4%',scrub:.9},onUpdate:()=>{st.i=gsap.utils.clamp(0,1,st.g/.62);far=st.g;grow(far);if(far>=.999)ht.classList.add('lit');draw()}});
-    let begun=0;const prepare=()=>{if(begun++)return;pic.querySelector('img').loading='eager';buildGarden(ht,{tall:way.ownerSVGElement.classList.contains('tall')}).then(f=>{grow=f;f(far)}).catch(done)};
+    gsap.to(st,{g:1,ease:'none',scrollTrigger:{trigger:hold,start:'top 66%',end:'bottom bottom+=4%',scrub:.35}});
+    // the garden follows the scroll, but never faster than the year 2010 writes itself (2.4 seconds from bare to full), however fast the scroll or late the pieces
+    let ready=false;gsap.ticker.add((t,ms)=>{if(!ready||far>=st.g)return;far=hold.getBoundingClientRect().bottom<0?st.g:Math.min(st.g,far+Math.min(ms,50)/2400);st.i=cl(far/.62);grow(far);if(far>=.999)ht.classList.add('lit');draw()});
+    let begun=0;const prepare=()=>{if(begun++)return;pic.querySelector('img').loading='eager';buildGarden(ht,{tall:way.ownerSVGElement.classList.contains('tall')}).then(f=>{grow=f;ready=true}).catch(()=>{done();ready=true})};
     addEventListener('load',()=>setTimeout(prepare,2300));if(document.readyState=='complete')setTimeout(prepare,2300);
     addEventListener('scroll',()=>{if(scrollY>innerHeight*.15)prepare()},{passive:true});
     // the photo's part while its foot is still in view, then the page's part, then the year: one stroke in the hand of the scroll
-    const make=()=>gsap.timeline({defaults:{ease:'none'},scrollTrigger:{trigger:stage,start:'bottom bottom',endTrigger:who,end:'top 52%',scrub:.35},onUpdate:draw})
+    const make=()=>gsap.timeline({defaults:{ease:'none'},scrollTrigger:{trigger:hold,start:'bottom bottom',endTrigger:who,end:'top 52%',scrub:.35},onUpdate:draw})
       .to(st,{s:1,duration:.3},0).fromTo(thread,{'--o':1},{'--o':0,duration:.49},.3);
     make();draw();
     const p=$('.read'),own=$('.own'),li=[...own.children];
@@ -81,7 +83,9 @@ if(!calm){
       x=gsap.utils.wrap(-W,0,x);tr.style.transform=`translate3d(${x}px,0,0)`});
     row.addEventListener('pointerdown',e=>{if(e.button)return;held={x:e.clientX,t:performance.now()};from=e.clientX;far=false;v=0});
     row.addEventListener('pointermove',e=>{if(!held)return;if(!far&&Math.abs(e.clientX-from)>6){far=true;row.setPointerCapture(e.pointerId);row.classList.add('held')}if(!far)return;const n=performance.now(),dx=e.clientX-held.x,dt=Math.max(n-held.t,4)/1000;x+=dx;v=v*.6+gsap.utils.clamp(-2600,2600,dx/dt)*.4;held={x:e.clientX,t:n}});
-    const drop=()=>{held=null;row.classList.remove('held')};['pointerup','pointercancel','lostpointercapture'].forEach(k=>row.addEventListener(k,drop));row.addEventListener('pointerleave',()=>{if(!far)drop()});
+    const drop=()=>{held=null;row.classList.remove('held')};['pointerup','pointercancel'].forEach(k=>row.addEventListener(k,drop));
+    // a finger is first held by the photo it touches: when the row takes it over, the photo's own "lost" is not the end of the drag
+    row.addEventListener('lostpointercapture',e=>{if(e.target===row)drop()});row.addEventListener('pointerleave',()=>{if(!far)drop()});
     // a press opens the project, a drag does not. With the keyboard the row brings the chosen photo into view and waits
     row.addEventListener('click',e=>{if(far){e.preventDefault();far=false}},true);row.addEventListener('dragstart',e=>e.preventDefault());
     let looked=false;row.addEventListener('focusin',e=>{const g=e.target.closest('.g');if(!g||!e.target.matches(':focus-visible'))return;looked=true;row.scrollLeft=0;v=0;x=innerWidth*.08-g.offsetLeft});row.addEventListener('focusout',()=>{looked=false});

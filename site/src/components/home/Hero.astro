@@ -48,7 +48,7 @@ const views = [
    <div class="ht__r"><p>We draw it, build it and look after it, in Raipur and across Chhattisgarh.</p><a class="btn" href="/projects/">See our gardens</a></div></div>
  </div>
  <div class="hg"><picture><source srcset={a.hedge} sizes="(max-width:767px) 220vw, 100vw" type="image/avif" /><img src={hedge.src} srcset={flowers} sizes="(max-width:767px) 220vw, 100vw" width={hedge.width} height={hedge.height} alt="Red ixora in flower behind a low golden hedge" /></picture></div>
- <div class="ht__stage">
+ <div class="ht__hold"><div class="ht__stage">
  <div class="ht__win"><div class="ht__pic">
   <picture>
    <source media="(max-width:767px) and (orientation:portrait)" srcset={a.phone} sizes="100vw" type="image/avif" />
@@ -66,10 +66,12 @@ const views = [
   ))}
  </div></div>
  <i class="ht__run" aria-hidden="true"></i>
-</div></section>
+</div></div></section>
 
 <style is:global>
 .nh .ht{position:relative;z-index:1;background:#16210f}
+/* the garden from above stands still for half a screen while it grows, so the scroll has time to build it */
+.js .nh:not(.calm) .ht__hold::after{content:"";display:block;height:50svh}.js .nh:not(.calm) .ht__stage{position:sticky;top:0}
 .ht__stage{position:relative;height:100vh;height:100svh;min-height:480px;overflow:hidden;color:#fff}
 /* the photo is always laid out whole, so the line, the stones and the water sit on it exactly at every screen size */
 .ht__win{position:absolute;inset:0;overflow:hidden;container-type:size}
@@ -136,7 +138,7 @@ const views = [
  .nh .ht__t,html:not(.js) .nh .ht__t{height:auto;top:auto;bottom:62px;display:block}
  .nh .ht h1{font-size:clamp(33px,9.6vw,44px)}.ht__r{padding:0}.ht__r p{margin:8px 0 16px;font-size:17.5px;line-height:1.45}.nh .ht .btn{min-height:50px}
  .hg{margin:-58px 0 -24px}.nh .hg img{width:220vw;max-width:none;margin-left:-62vw}
- .ht__stage{height:74svh;min-height:460px}
+ .ht__stage{height:74svh;min-height:460px}.js .nh:not(.calm) .ht__stage{height:100svh}
  .ht__pic{--W:max(100cqw,100cqh*.67272);top:auto;bottom:0;left:calc((100cqw - var(--W))*.7);aspect-ratio:1038/1543}
  .ht__pool{-webkit-mask-image:var(--pt);mask-image:var(--pt)}.ht__light{left:8%;top:0;width:76%;height:40%}
  .ht__light i{background-size:110px;animation-name:water3}.ht__light i+i{background-size:80px;animation-name:water4}
